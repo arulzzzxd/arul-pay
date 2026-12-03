@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>ArulzXD Pay — GoPay Merchant Automated Payment Gateway</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <meta name="theme-color" content="#FFDF4F">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800;900&family=Space+Grotesk:wght@700;800&family=JetBrains+Mono:wght@600;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                        cyber: ['"Space Grotesk"', 'sans-serif'],
+                        mono: ['"JetBrains Mono"', 'monospace'],
+                    },
+                    colors: {
+                        neoBg: '#FAF9F2',
+                        neoYellow: '#FFDF4F',
+                        neoCyan: '#1AE5FF',
+                        neoGreen: '#2CE875',
+                        neoPink: '#FF4D6D',
+                        neoPurple: '#D896FF',
+                    }
+                }
+            }
+        }
+    </script>
+
+    
+    <style>
+        body {
+            background-color: #FAF9F2;
+            color: #000000;
+            -webkit-tap-highlight-color: transparent;
+            overflow-x: hidden;
+            background-image: radial-gradient(#00000018 1px, transparent 1px);
+            background-size: 16px 16px;
+        }
+        .neo-rect {
+            border: 3px solid #000000;
+            box-shadow: 6px 6px 0px #000000;
+            border-radius: 0px;
+            transition: transform 0.14s ease, box-shadow 0.14s ease;
+        }
+        .neo-box {
+            background-color: #FFFFFF;
+            border: 3px solid #000000;
+            box-shadow: 5px 5px 0px #000000;
+            border-radius: 0px;
+        }
+        .neo-btn-rect {
+            border: 3px solid #000000;
+            box-shadow: 4px 4px 0px #000000;
+            border-radius: 0px;
+            transition: all 0.12s cubic-bezier(0.25, 1, 0.5, 1);
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .neo-btn-rect:hover {
+            transform: translate(-1.5px, -1.5px);
+            box-shadow: 5.5px 5.5px 0px #000000;
+        }
+        .neo-btn-rect:active {
+            transform: translate(3px, 3px);
+            box-shadow: 1px 1px 0px #000000;
+        }
+        .cyber-swal {
+            border: 3px solid #000000 !important;
+            border-radius: 0px !important;
+            box-shadow: 6px 6px 0px #000000 !important;
+            background: #FAF9F2 !important;
+            color: #000000 !important;
+        }
+
+        /* =========================================================
+           LIQUID NOTCH CURVE BOTTOM NAVIGATION (IDENTIK DEPOSIT.HTML)
+           ========================================================= */
+        .liquid-nav-wrapper {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            width: 100%;
+            max-width: 100%;
+            margin: 0;
+            z-index: 40;
+            height: 66px;
+            user-select: none;
+            padding-bottom: env(safe-area-inset-bottom, 0px);
+            background: transparent;
+        }
+        .liquid-nav-bg {
+            position: absolute;
+            inset: 0;
+            filter: drop-shadow(0px -3px 0px rgba(0, 0, 0, 0.08));
+            pointer-events: none;
+        }
+        .liquid-nav-svg {
+            width: 100%;
+            height: 100%;
+            display: block;
+            overflow: visible;
+        }
+        .liquid-floating-orb {
+            position: absolute;
+            top: -24px;
+            width: 44px;
+            height: 44px;
+            margin-left: -22px;
+            border-radius: 9999px;
+            background-color: #FFDF4F;
+            border: 3px solid #000000;
+            box-shadow: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #000000;
+            pointer-events: none;
+            will-change: left, transform;
+            transition: left 0.48s cubic-bezier(0.34, 1.38, 0.64, 1);
+        }
+        .liquid-floating-orb.orb-bounce {
+            animation: orbJump 0.48s cubic-bezier(0.34, 1.5, 0.64, 1);
+        }
+        @keyframes orbJump {
+            0% { transform: translate3d(0, 14px, 0) scale(0.82); }
+            55% { transform: translate3d(0, -5px, 0) scale(1.06); }
+            100% { transform: translate3d(0, 0px, 0) scale(1); }
+        }
+        .liquid-nav-items {
+            position: relative;
+            z-index: 10;
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            height: 66px;
+            align-items: center;
+        }
+        .liquid-nav-item {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            color: rgba(0, 0, 0, 0.72);
+            text-decoration: none;
+            transition: color 0.25s ease;
+        }
+        .liquid-nav-item svg {
+            width: 18px;
+            height: 18px;
+            transition: opacity 0.2s ease, transform 0.32s ease;
+        }
+        .liquid-nav-item span.nav-label {
+            font-size: 10px;
+            font-weight: 800;
+            margin-top: 3px;
+            letter-spacing: -0.01em;
+            transition: opacity 0.2s ease, transform 0.32s ease, color 0.25s ease;
+        }
+        .liquid-nav-item.active svg {
+            opacity: 0;
+            transform: translateY(-16px) scale(0.4);
+        }
+        .liquid-nav-item.active span.nav-label {
+            opacity: 1;
+            color: #000000;
+            font-weight: 900;
+            transform: translateY(3px);
+        }
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                scroll-behavior: auto !important;
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+        @media (hover: none) {
+            .neo-btn-rect:hover, .neo-rect:hover, .neo-box:hover {
+                transform: none;
+            }
+        }
+    </style>
+
+</head>
+<body class="font-sans antialiased text-black min-h-screen pb-32 selection:bg-neoYellow selection:text-black">
+
+    
+    <!-- TOP HEADER (IDENTIK DENGAN DEPOSIT.HTML) -->
+    <header class="sticky top-0 z-40 bg-neoYellow border-b-[3px] border-black shadow-[0_4px_0_#000]">
+        <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+            <a href="/" class="flex items-center gap-2">
+                <svg class="w-5 h-5 text-black" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"/>
+                </svg>
+                <span class="font-cyber font-extrabold text-xl tracking-tight text-black">
+                    ArulzXD <span class="bg-black text-white px-2 py-0.5 rounded-md">Pay</span>
+                </span>
+            </a>
+            <div class="flex items-center gap-2">
+                <span class="hidden sm:inline-flex bg-white border-2 border-black px-2.5 py-1 rounded-none text-[11px] font-extrabold shadow-[2px_2px_0px_#000] items-center gap-1.5 uppercase font-cyber">
+                    <span class="w-2.5 h-2.5 bg-neoGreen border border-black animate-pulse"></span>
+                    <span>GOPAY GATEWAY</span>
+                </span>
+                <a href="/dashboard" class="neo-btn-rect bg-white text-black px-3 py-1.5 text-[11px] font-cyber font-extrabold uppercase">
+                    Dashboard
+                </a>
+            </div>
+        </div>
+    </header>
+
+
+    <main class="max-w-6xl mx-auto px-4 py-8 space-y-12">
+        <!-- HERO SECTION -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+            <div class="lg:col-span-7 space-y-5">
+                <span class="inline-flex items-center gap-2 bg-neoGreen border-2 border-black px-3 py-1 font-cyber font-extrabold text-xs uppercase shadow-[3px_3px_0_#000]">
+                    <span class="w-2.5 h-2.5 bg-black"></span> 0% FEE POTONGAN • LANGSUNG KE GOPAY MERCHANT
+                </span>
+                <h1 class="font-cyber font-extrabold text-3xl sm:text-5xl leading-tight uppercase tracking-tight">
+                    Payment Gateway QRIS Otomatis Berbasis <span class="bg-neoYellow px-2 border-[3px] border-black inline-block">GoPay Merchant</span>
+                </h1>
+                <p class="text-sm sm:text-base font-bold text-slate-800 leading-relaxed">
+                    Hubungkan akun GoBiz / GoPay Merchant Anda dalam 30 detik. Generate QRIS dinamis nominal otomatis, deteksi mutasi real-time, webhook HMAC-SHA256, dan API Console siap pakai tanpa pihak ketiga.
+                </p>
+                <div class="flex flex-wrap gap-3 pt-1">
+                    <a href="/login" class="neo-btn-rect bg-neoYellow px-6 py-3.5 font-cyber font-extrabold text-sm uppercase gap-2">
+                        <span>Mulai Gratis Sekarang</span>
+                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+                    </a>
+                    <a href="/docs" class="neo-btn-rect bg-white px-6 py-3.5 font-cyber font-extrabold text-sm uppercase">
+                        Dokumentasi API
+                    </a>
+                </div>
+            </div>
+
+            <div class="lg:col-span-5 neo-rect bg-white overflow-hidden">
+                <div class="bg-black text-neoYellow px-4 py-2.5 font-mono text-xs font-extrabold flex items-center justify-between">
+                    <span>POST /api/v1/qris/create</span>
+                    <span class="bg-neoGreen text-black px-2 py-0.5 text-[10px]">200 OK • 42ms</span>
+                </div>
+                <pre class="p-4 text-xs font-mono font-bold bg-neoBg overflow-x-auto leading-relaxed text-black">{
+  "status": true,
+  "data": {
+    "invoice_id": "INV-1796281920-A4F1",
+    "merchant_name": "ARULZXD STORE",
+    "amount": 25000,
+    "unique_code": 7,
+    "total_amount": 25007,
+    "status": "pending",
+    "qris_string": "00020101021226610014ID..."
+  }
+}</pre>
+            </div>
+        </section>
+
+        <!-- FITUR UTAMA -->
+        <section id="features" class="grid grid-cols-1 md:grid-cols-3 gap-5">
+            <div class="neo-rect bg-neoCyan p-5 space-y-2.5">
+                <div class="w-11 h-11 bg-white border-[2.5px] border-black flex items-center justify-center shadow-[3px_3px_0_#000]">
+                    <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM18 18h3v3h-3z"/></svg>
+                </div>
+                <h2 class="font-cyber font-extrabold text-lg uppercase">QRIS Dinamis Instan</h2>
+                <p class="text-xs font-bold leading-relaxed">Konversi otomatis QRIS statis GoPay Merchant Anda menjadi QRIS dinamis dengan checksum CRC16 resmi &amp; kode unik anti-bentrok.</p>
+            </div>
+            <div class="neo-rect bg-neoYellow p-5 space-y-2.5">
+                <div class="w-11 h-11 bg-white border-[2.5px] border-black flex items-center justify-center shadow-[3px_3px_0_#000]">
+                    <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4"/></svg>
+                </div>
+                <h2 class="font-cyber font-extrabold text-lg uppercase">Auto Cek &amp; Webhook</h2>
+                <p class="text-xs font-bold leading-relaxed">Sistem membaca jurnal mutasi masuk GoBiz secara real-time dan mengirim notifikasi webhook bertanda tangan HMAC-SHA256 ke server Anda.</p>
+            </div>
+            <div class="neo-rect bg-neoPurple p-5 space-y-2.5">
+                <div class="w-11 h-11 bg-white border-[2.5px] border-black flex items-center justify-center shadow-[3px_3px_0_#000]">
+                    <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+                </div>
+                <h2 class="font-cyber font-extrabold text-lg uppercase">API Console &amp; Statistik</h2>
+                <p class="text-xs font-bold leading-relaxed">Pantau limit kuota harian, grafik latensi request, log status HTTP, serta uji endpoint secara langsung melalui API Console interaktif.</p>
+            </div>
+        </section>
+
+        <!-- PRICE PLAN -->
+        <section id="pricing" class="space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+                <div>
+                    <span class="bg-black text-neoYellow font-cyber font-extrabold text-xs px-2.5 py-1 uppercase">PRICE PLAN</span>
+                    <h2 class="font-cyber font-extrabold text-3xl uppercase mt-2">Pilih Paket Kuota API</h2>
+                </div>
+                <p class="text-xs font-bold text-slate-700">Dana transaksi masuk 100% langsung ke saldo GoPay Merchant Anda.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="neo-rect bg-white p-6 flex flex-col justify-between space-y-6">
+                    <div class="space-y-4">
+                        <span class="bg-neoBg border-2 border-black px-2.5 py-0.5 font-cyber font-extrabold text-xs uppercase">STARTER FREE</span>
+                        <div class="font-cyber font-extrabold text-3xl">Rp 0 <span class="text-xs font-sans text-slate-600">/ selamanya</span></div>
+                        <ul class="space-y-2 text-xs font-bold border-t-2 border-dashed border-black pt-4">
+                            <li>• Limit 100 Request API / Hari</li>
+                            <li>• 1 Koneksi Akun GoPay Merchant</li>
+                            <li>• QRIS Dinamis + Auto Cek Mutasi</li>
+                            <li>• Webhook HMAC-SHA256 &amp; API Console</li>
+                        </ul>
+                    </div>
+                    <a href="/login" class="neo-btn-rect w-full bg-neoBg py-3 font-cyber font-extrabold text-xs uppercase">Pilih Starter Free</a>
+                </div>
+
+                <div class="neo-rect bg-neoYellow p-6 flex flex-col justify-between space-y-6">
+                    <div class="space-y-4">
+                        <div class="flex items-center justify-between">
+                            <span class="bg-black text-neoYellow px-2.5 py-0.5 font-cyber font-extrabold text-xs uppercase">PRO MERCHANT</span>
+                            <span class="bg-neoPink text-white border-2 border-black px-2 py-0.5 font-cyber font-extrabold text-[10px]">POPULER</span>
+                        </div>
+                        <div class="font-cyber font-extrabold text-3xl">Rp 49.000 <span class="text-xs font-sans text-black/80">/ bulan</span></div>
+                        <ul class="space-y-2 text-xs font-bold border-t-2 border-dashed border-black pt-4">
+                            <li>• Limit 5.000 Request API / Hari</li>
+                            <li>• Auto Refresh Token GoBiz 24 Jam</li>
+                            <li>• Prioritas Webhook Retry Otomatis</li>
+                            <li>• Statistik &amp; Retensi Log 30 Hari</li>
+                        </ul>
+                    </div>
+                    <a href="/dashboard" class="neo-btn-rect w-full bg-neoGreen py-3 font-cyber font-extrabold text-xs uppercase">Aktifkan Pro Merchant</a>
+                </div>
+
+                <div class="neo-rect bg-neoCyan p-6 flex flex-col justify-between space-y-6">
+                    <div class="space-y-4">
+                        <span class="bg-white border-2 border-black px-2.5 py-0.5 font-cyber font-extrabold text-xs uppercase">BUSINESS SCALE</span>
+                        <div class="font-cyber font-extrabold text-3xl">Rp 149.000 <span class="text-xs font-sans text-black/80">/ bulan</span></div>
+                        <ul class="space-y-2 text-xs font-bold border-t-2 border-dashed border-black pt-4">
+                            <li>• Limit 50.000 Request API / Hari</li>
+                            <li>• High-Concurrency Invoice Generator</li>
+                            <li>• Dedicated Rate-Limit Throughput</li>
+                            <li>• Dukungan Teknis Integrasi Langsung</li>
+                        </ul>
+                    </div>
+                    <a href="/dashboard" class="neo-btn-rect w-full bg-white py-3 font-cyber font-extrabold text-xs uppercase">Aktifkan Business</a>
+                </div>
+            </div>
+        </section>
+
+        <!-- FOOTER -->
+        <footer class="neo-rect bg-white overflow-hidden">
+            <div class="bg-black text-white px-5 py-3.5 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs font-mono font-bold">
+                <span class="text-neoYellow">© 2026 ArulzXD Pay. Hak cipta dilindungi.</span>
+                <span class="text-white/80">GoPay Merchant Payment Gateway • Vercel &amp; VPS Ready</span>
+            </div>
+        </footer>
+    </main>
+
+    
+    <!-- BOTTOM NAVIGATION 5-MENU DENGAN LEKUKAN LIQUID NOTCH (IDENTIK DEPOSIT.HTML) -->
+    <nav class="liquid-nav-wrapper" id="liquidBottomNav" aria-label="Navigasi Utama">
+        <div class="liquid-nav-bg">
+            <svg class="liquid-nav-svg" id="liquidNavSvg" xmlns="http://www.w3.org/2000/svg">
+                <path id="liquidNavPath" d="" fill="#FFFFFF" stroke="#000000" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" />
+            </svg>
+        </div>
+
+        <div class="liquid-floating-orb" id="liquidFloatingOrb" style="left: 10.000%;">
+            <span id="liquidOrbIcon" class="w-5 h-5 flex items-center justify-center"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square"><path d="M3 10.5L12 3l9 7.5V21h-6v-6H9v6H3V10.5z"/></svg></span>
+        </div>
+
+        <div class="liquid-nav-items">
+            <a href="/" data-index="0" onclick="handleLiquidNavClick(event, this)" class="liquid-nav-item active">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square"><path d="M3 10.5L12 3l9 7.5V21h-6v-6H9v6H3V10.5z"/></svg>
+                <span class="nav-label">Home</span>
+            </a>
+            <a href="/dashboard" data-index="1" onclick="handleLiquidNavClick(event, this)" class="liquid-nav-item">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+                <span class="nav-label">Dashboard</span>
+            </a>
+            <a href="/console" data-index="2" onclick="handleLiquidNavClick(event, this)" class="liquid-nav-item">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
+                <span class="nav-label">Console</span>
+            </a>
+            <a href="/docs" data-index="3" onclick="handleLiquidNavClick(event, this)" class="liquid-nav-item">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square"><path d="M14 2H6v20h12V8l-4-6z"/><polyline points="14 2 14 8 18 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>
+                <span class="nav-label">Docs</span>
+            </a>
+            <a href="/login" data-index="4" onclick="handleLiquidNavClick(event, this)" class="liquid-nav-item">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a6 6 0 0 1 12 0v2"/></svg>
+                <span class="nav-label">Akun</span>
+            </a>
+        </div>
+    </nav>
+
+    <script>
+        const TOTAL_NAV_ITEMS = 5;
+        let liquidNavAnimationFrame = null;
+        let currentNotchPixelX = 0;
+        let activeNavIndex = 0;
+
+        function buildPixelNotchPath(cx, totalW, totalH) {
+            const notchHalfW = 40;
+            const notchDepth = 26;
+            const c1 = 18;
+            const c2 = 16;
+            const leftEdge = Math.max(2, cx - notchHalfW);
+            const rightEdge = Math.min(totalW - 2, cx + notchHalfW);
+            return [
+                `M 0,1.5`,
+                `L ${leftEdge},1.5`,
+                `C ${leftEdge + c1},1.5 ${cx - c2},${notchDepth} ${cx},${notchDepth}`,
+                `C ${cx + c2},${notchDepth} ${rightEdge - c1},1.5 ${rightEdge},1.5`,
+                `L ${totalW},1.5`,
+                `L ${totalW},${totalH}`,
+                `L 0,${totalH}`,
+                `Z`
+            ].join(' ');
+        }
+
+        function syncSvgViewBox() {
+            const nav = document.getElementById('liquidBottomNav');
+            const svg = document.getElementById('liquidNavSvg');
+            if (!nav || !svg) return { w: 360, h: 66 };
+            const rect = nav.getBoundingClientRect();
+            const w = Math.max(300, Math.round(rect.width));
+            const h = Math.max(66, Math.round(rect.height));
+            svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+            svg.setAttribute('preserveAspectRatio', 'none');
+            return { w, h };
+        }
+
+        function animateLiquidNotchTo(targetPxX) {
+            if (liquidNavAnimationFrame) cancelAnimationFrame(liquidNavAnimationFrame);
+            const pathEl = document.getElementById('liquidNavPath');
+            if (!pathEl) return;
+            const { w, h } = syncSvgViewBox();
+            const startPxX = currentNotchPixelX || targetPxX;
+            const distance = targetPxX - startPxX;
+            const duration = 450;
+            const startTime = performance.now();
+
+            function easeOutBack(t) {
+                const c1 = 1.4;
+                const c3 = c1 + 1;
+                return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2);
+            }
+
+            function step(now) {
+                const elapsed = Math.min((now - startTime) / duration, 1);
+                const eased = easeOutBack(elapsed);
+                currentNotchPixelX = startPxX + distance * eased;
+                pathEl.setAttribute('d', buildPixelNotchPath(currentNotchPixelX, w, h));
+                if (elapsed < 1) {
+                    liquidNavAnimationFrame = requestAnimationFrame(step);
+                } else {
+                    currentNotchPixelX = targetPxX;
+                    pathEl.setAttribute('d', buildPixelNotchPath(targetPxX, w, h));
+                }
+            }
+            liquidNavAnimationFrame = requestAnimationFrame(step);
+        }
+
+        function setLiquidNavActive(index, animate = true) {
+            activeNavIndex = index;
+            const items = document.querySelectorAll('.liquid-nav-item');
+            const orb = document.getElementById('liquidFloatingOrb');
+            const orbIcon = document.getElementById('liquidOrbIcon');
+            const pathEl = document.getElementById('liquidNavPath');
+            if (!items.length || !orb || !orbIcon || !pathEl) return;
+
+            items.forEach((item, idx) => item.classList.toggle('active', idx === index));
+            const activeItem = items[index];
+            if (!activeItem) return;
+
+            const { w, h } = syncSvgViewBox();
+            const percentLeft = ((index + 0.5) / TOTAL_NAV_ITEMS) * 100;
+            const targetPxX = ((index + 0.5) / TOTAL_NAV_ITEMS) * w;
+
+            orb.style.left = `${percentLeft}%`;
+            const svgEl = activeItem.querySelector('svg');
+            if (svgEl) orbIcon.innerHTML = svgEl.outerHTML;
+
+            if (animate) {
+                orb.classList.remove('orb-bounce');
+                void orb.offsetWidth;
+                orb.classList.add('orb-bounce');
+                animateLiquidNotchTo(targetPxX);
+            } else {
+                currentNotchPixelX = targetPxX;
+                pathEl.setAttribute('d', buildPixelNotchPath(targetPxX, w, h));
+            }
+        }
+
+        function handleLiquidNavClick(e, el) {
+            const targetHref = el.getAttribute('href');
+            const index = Number(el.dataset.index);
+            const currentPath = window.location.pathname;
+            setLiquidNavActive(index, true);
+            if (targetHref && targetHref !== currentPath) {
+                e.preventDefault();
+                setTimeout(() => { window.location.href = targetHref; }, 300);
+            } else {
+                e.preventDefault();
+            }
+        }
+
+        window.addEventListener('resize', () => setLiquidNavActive(activeNavIndex, false));
+        document.addEventListener('DOMContentLoaded', () => setLiquidNavActive(activeNavIndex, false));
+    </script>
+
+</body>
+</html>
