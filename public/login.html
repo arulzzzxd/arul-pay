@@ -5,7 +5,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Masuk / Daftar — ArulzXD Pay</title>
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-    <script src="https://accounts.google.com/gsi/client" async defer></script>
     
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -34,7 +33,6 @@
         }
     </script>
 
-    
     <style>
         body {
             background-color: #FAF9F2;
@@ -83,7 +81,7 @@
         }
 
         /* =========================================================
-           LIQUID NOTCH CURVE BOTTOM NAVIGATION (IDENTIK DEPOSIT.HTML)
+           LIQUID NOTCH CURVE BOTTOM NAVIGATION
            ========================================================= */
         .liquid-nav-wrapper {
             position: fixed;
@@ -192,12 +190,10 @@
             }
         }
     </style>
-
 </head>
 <body class="font-sans antialiased text-black min-h-screen pb-32 selection:bg-neoYellow selection:text-black">
 
-    
-    <!-- TOP HEADER (IDENTIK DENGAN DEPOSIT.HTML) -->
+    <!-- TOP HEADER -->
     <header class="sticky top-0 z-40 bg-neoYellow border-b-[3px] border-black shadow-[0_4px_0_#000]">
         <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
             <a href="/" class="flex items-center gap-2">
@@ -219,7 +215,6 @@
             </div>
         </div>
     </header>
-
 
     <main class="max-w-md mx-auto px-4 py-10">
         <div class="neo-rect bg-white overflow-hidden">
@@ -279,7 +274,16 @@
                     <div class="flex-grow border-t-2 border-dashed border-black"></div>
                 </div>
 
-                <div id="googleBtnContainer" class="flex justify-center"></div>
+                <!-- TOMBOL LOGIN GOOGLE REDIRECT OAUTH2 (/auth/google) SEPERTI INDEX2.JS -->
+                <a href="/auth/google" class="w-full neo-btn-rect bg-white py-3 px-4 font-cyber font-extrabold text-xs sm:text-sm uppercase gap-2.5 text-black">
+                    <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24">
+                        <path fill="#EA4335" d="M12 5c1.6 0 3 .6 4.1 1.6l3.1-3.1C17.3 1.7 14.8 1 12 1 7.4 1 3.5 3.6 1.6 7.4l3.7 2.8C6.2 7.2 8.9 5 12 5z"/>
+                        <path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.7-.2-2.5H12v4.8h6.5c-.3 1.5-1.1 2.8-2.4 3.6l3.7 2.9c2.2-2 3.7-5 3.7-8.8z"/>
+                        <path fill="#FBBC05" d="M5.3 14.8c-.2-.7-.4-1.5-.4-2.3s.2-1.6.4-2.3L1.6 7.4C.6 9.4 0 11.6 0 14s.6 4.6 1.6 6.6l3.7-2.8z"/>
+                        <path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-3l-3.7-2.9c-1.1.7-2.5 1.2-4.3 1.2-3.1 0-5.8-2.1-6.7-5l-3.7 2.8C3.5 21 7.4 24 12 24z"/>
+                    </svg>
+                    <span>Lanjutkan dengan Google</span>
+                </a>
             </div>
         </div>
     </main>
@@ -328,40 +332,22 @@
             }
         }
 
-        async function handleGoogleCredential(response) {
-            const res = await fetch('/api/auth/google', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ credential: response.credential })
-            });
-            const data = await res.json();
-            if (data.status) {
-                window.location.href = '/dashboard';
-            } else {
-                Swal.fire({ icon: 'error', title: 'Google Login Gagal', text: data.message, customClass: { popup: 'cyber-swal' } });
+        window.addEventListener('DOMContentLoaded', () => {
+            const params = new URLSearchParams(window.location.search);
+            const err = params.get('error');
+            if (err) {
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Autentikasi Gagal',
+                    text: err,
+                    customClass: { popup: 'cyber-swal' }
+                });
+                window.history.replaceState({}, document.title, '/login');
             }
-        }
-
-        window.addEventListener('load', async () => {
-            try {
-                const res = await fetch('/api/auth/config');
-                const cfg = await res.json();
-                if (cfg.googleClientId && window.google) {
-                    google.accounts.id.initialize({
-                        client_id: cfg.googleClientId,
-                        callback: handleGoogleCredential
-                    });
-                    google.accounts.id.renderButton(
-                        document.getElementById('googleBtnContainer'),
-                        { theme: 'outline', size: 'large', width: 340, shape: 'rectangular' }
-                    );
-                }
-            } catch {}
         });
     </script>
 
-    
-    <!-- BOTTOM NAVIGATION 5-MENU DENGAN LEKUKAN LIQUID NOTCH (IDENTIK DEPOSIT.HTML) -->
+    <!-- BOTTOM NAVIGATION 5-MENU DENGAN LEKUKAN LIQUID NOTCH -->
     <nav class="liquid-nav-wrapper" id="liquidBottomNav" aria-label="Navigasi Utama">
         <div class="liquid-nav-bg">
             <svg class="liquid-nav-svg" id="liquidNavSvg" xmlns="http://www.w3.org/2000/svg">
