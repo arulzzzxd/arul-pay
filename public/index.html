@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>ArulzXD Pay — GoPay Merchant Automated Payment Gateway</title>
-
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <meta name="theme-color" content="#FFDF4F">
@@ -77,6 +77,8 @@
             background: #FAF9F2 !important;
             color: #000000 !important;
         }
+
+        /* LIQUID NOTCH CURVE BOTTOM NAVIGATION */
         .liquid-nav-wrapper {
             position: fixed;
             bottom: 0;
@@ -170,16 +172,24 @@
             font-weight: 900;
             transform: translateY(3px);
         }
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                scroll-behavior: auto !important;
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
         @media (hover: none) {
             .neo-btn-rect:hover, .neo-rect:hover, .neo-box:hover {
                 transform: none;
             }
         }
     </style>
-
 </head>
 <body class="font-sans antialiased text-black min-h-screen pb-32 selection:bg-neoYellow selection:text-black">
 
+    <!-- TOP HEADER -->
     <header class="sticky top-0 z-40 bg-neoYellow border-b-[3px] border-black shadow-[0_4px_0_#000]">
         <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
             <a href="/" class="flex items-center gap-2">
@@ -216,8 +226,8 @@
                     Hubungkan akun GoBiz / GoPay Merchant Anda dalam 30 detik. Generate QRIS dinamis nominal otomatis, deteksi mutasi real-time, webhook HMAC-SHA256, dan API Console siap pakai tanpa pihak ketiga.
                 </p>
                 <div class="flex flex-wrap gap-3 pt-1">
-                    <a id="heroStartBtn" href="/login" class="neo-btn-rect bg-neoYellow px-6 py-3.5 font-cyber font-extrabold text-sm uppercase gap-2">
-                        <span id="heroStartText">Mulai Gratis Sekarang</span>
+                    <a id="heroPrimaryCta" href="/login" class="neo-btn-rect bg-neoYellow px-6 py-3.5 font-cyber font-extrabold text-sm uppercase gap-2">
+                        <span id="heroPrimaryCtaLabel">Mulai Gratis Sekarang</span>
                         <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
                     </a>
                     <a href="/docs" class="neo-btn-rect bg-white px-6 py-3.5 font-cyber font-extrabold text-sm uppercase">
@@ -277,11 +287,11 @@
                 <div>
                     <div class="flex flex-wrap items-center gap-2">
                         <span class="bg-black text-neoYellow font-cyber font-extrabold text-xs px-2.5 py-1 uppercase">PRICE PLAN</span>
-                        <span class="bg-neoPink text-white border-2 border-black font-cyber font-extrabold text-[10px] px-2 py-0.5 uppercase">ORDER MANUAL VIA WA / TELEGRAM</span>
+                        <span class="bg-neoPink text-white border-2 border-black font-mono font-extrabold text-[10px] px-2 py-0.5 uppercase">TAHAP PENGEMBANGAN • ORDER MANUAL WA / TELEGRAM</span>
                     </div>
                     <h2 class="font-cyber font-extrabold text-3xl uppercase mt-2">Pilih Paket Kuota API</h2>
                 </div>
-                <p class="text-xs font-bold text-slate-700">Beli paket terlebih dahulu via WhatsApp/Telegram, akun otomatis aktif setelah konfirmasi.</p>
+                <p class="text-xs font-bold text-slate-700">Beli paket terlebih dahulu untuk aktivasi kuota otomatis pada akun Anda.</p>
             </div>
 
             <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -296,7 +306,7 @@
                             <li>• Webhook HMAC-SHA256 &amp; API Console</li>
                         </ul>
                     </div>
-                    <a href="/login" class="neo-btn-rect w-full bg-neoBg py-3 font-cyber font-extrabold text-xs uppercase">Pilih Starter Free</a>
+                    <a href="/login" id="btnPlanFree" class="neo-btn-rect w-full bg-neoBg py-3 font-cyber font-extrabold text-xs uppercase">Gunakan Starter Free</a>
                 </div>
 
                 <div class="neo-rect bg-neoYellow p-6 flex flex-col justify-between space-y-6">
@@ -305,7 +315,7 @@
                             <span class="bg-black text-neoYellow px-2.5 py-0.5 font-cyber font-extrabold text-xs uppercase">PRO MERCHANT</span>
                             <span class="bg-neoPink text-white border-2 border-black px-2 py-0.5 font-cyber font-extrabold text-[10px]">POPULER</span>
                         </div>
-                        <div id="priceProText" class="font-cyber font-extrabold text-3xl">Rp 20.000 <span class="text-xs font-sans text-black/80">/ 30 hari</span></div>
+                        <div class="font-cyber font-extrabold text-3xl">Rp 20.000 <span class="text-xs font-sans text-black/80">/ 30 hari</span></div>
                         <ul class="space-y-2 text-xs font-bold border-t-2 border-dashed border-black pt-4">
                             <li>• Limit 5.000 Request API / Hari</li>
                             <li>• Auto Refresh Token GoBiz 24 Jam</li>
@@ -313,13 +323,13 @@
                             <li>• Statistik &amp; Retensi Log 30 Hari</li>
                         </ul>
                     </div>
-                    <button type="button" onclick="selectPlanForPurchase('pro')" class="neo-btn-rect w-full bg-neoGreen py-3 font-cyber font-extrabold text-xs uppercase">Beli Pro Merchant</button>
+                    <button type="button" onclick="handleHomePlanClick('pro')" class="neo-btn-rect w-full bg-neoGreen py-3 font-cyber font-extrabold text-xs uppercase">Beli Pro Merchant</button>
                 </div>
 
                 <div class="neo-rect bg-neoCyan p-6 flex flex-col justify-between space-y-6">
                     <div class="space-y-4">
                         <span class="bg-white border-2 border-black px-2.5 py-0.5 font-cyber font-extrabold text-xs uppercase">BUSINESS SCALE</span>
-                        <div id="priceBizText" class="font-cyber font-extrabold text-3xl">Rp 35.000 <span class="text-xs font-sans text-black/80">/ 30 hari</span></div>
+                        <div class="font-cyber font-extrabold text-3xl">Rp 35.000 <span class="text-xs font-sans text-black/80">/ 30 hari</span></div>
                         <ul class="space-y-2 text-xs font-bold border-t-2 border-dashed border-black pt-4">
                             <li>• Limit 50.000 Request API / Hari</li>
                             <li>• High-Concurrency Invoice Generator</li>
@@ -327,7 +337,7 @@
                             <li>• Dukungan Teknis Integrasi Langsung</li>
                         </ul>
                     </div>
-                    <button type="button" onclick="selectPlanForPurchase('business')" class="neo-btn-rect w-full bg-white py-3 font-cyber font-extrabold text-xs uppercase">Beli Business Scale</button>
+                    <button type="button" onclick="handleHomePlanClick('business')" class="neo-btn-rect w-full bg-white py-3 font-cyber font-extrabold text-xs uppercase">Beli Business Scale</button>
                 </div>
             </div>
         </section>
@@ -342,40 +352,31 @@
     </main>
 
     <script>
-        window.onAuthStateReady = function(user) {
-            if (user) {
-                const btn = document.getElementById('heroStartBtn');
-                const txt = document.getElementById('heroStartText');
-                if (btn) btn.setAttribute('href', '/dashboard');
-                if (txt) txt.textContent = 'Buka Dashboard Merchant';
+        function handleHomePlanClick(planKey) {
+            if (!window.__currentAuthUser) {
+                window.location.href = `/login?returnTo=${encodeURIComponent('/dashboard?buy=' + planKey)}`;
+                return;
             }
-        };
-
-        function selectPlanForPurchase(planId) {
-            if (window.__currentUser) {
-                window.location.href = `/dashboard?buy=${encodeURIComponent(planId)}`;
-            } else {
-                window.location.href = `/login?returnTo=${encodeURIComponent('/dashboard?buy=' + planId)}`;
-            }
+            window.location.href = `/dashboard?buy=${encodeURIComponent(planKey)}`;
         }
 
         document.addEventListener('DOMContentLoaded', async () => {
-            try {
-                const res = await fetch('/api/plans');
-                const data = await res.json();
-                if (data?.status && data.plans) {
-                    if (data.plans.pro) {
-                        document.getElementById('priceProText').innerHTML = `Rp ${Number(data.plans.pro.price).toLocaleString('id-ID')} <span class="text-xs font-sans text-black/80">/ 30 hari</span>`;
-                    }
-                    if (data.plans.business) {
-                        document.getElementById('priceBizText').innerHTML = `Rp ${Number(data.plans.business.price).toLocaleString('id-ID')} <span class="text-xs font-sans text-black/80">/ 30 hari</span>`;
-                    }
+            const data = await syncAccountToProfileNav();
+            if (data?.user) {
+                const heroCta = document.getElementById('heroPrimaryCta');
+                const heroLabel = document.getElementById('heroPrimaryCtaLabel');
+                const btnFree = document.getElementById('btnPlanFree');
+                if (heroCta) heroCta.setAttribute('href', '/dashboard');
+                if (heroLabel) heroLabel.innerText = 'Buka Dashboard';
+                if (btnFree) {
+                    btnFree.setAttribute('href', '/dashboard');
+                    btnFree.innerText = 'Kelola di Dashboard';
                 }
-            } catch {}
+            }
         });
     </script>
 
-
+    <!-- BOTTOM NAVIGATION 5-MENU DENGAN LEKUKAN LIQUID NOTCH -->
     <nav class="liquid-nav-wrapper" id="liquidBottomNav" aria-label="Navigasi Utama">
         <div class="liquid-nav-bg">
             <svg class="liquid-nav-svg" id="liquidNavSvg" xmlns="http://www.w3.org/2000/svg">
@@ -404,7 +405,7 @@
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square"><path d="M14 2H6v20h12V8l-4-6z"/><polyline points="14 2 14 8 18 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>
                 <span class="nav-label">Docs</span>
             </a>
-            <a href="/login" data-index="4" id="navAccountLink" onclick="handleLiquidNavClick(event, this)" class="liquid-nav-item">
+            <a href="/login" id="navAccountItem" data-index="4" onclick="handleLiquidNavClick(event, this)" class="liquid-nav-item">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a6 6 0 0 1 12 0v2"/></svg>
                 <span id="navAccountLabel" class="nav-label">Akun</span>
             </a>
@@ -416,6 +417,7 @@
         let liquidNavAnimationFrame = null;
         let currentNotchPixelX = 0;
         let activeNavIndex = 0;
+        window.__currentAuthUser = null;
 
         function buildPixelNotchPath(cx, totalW, totalH) {
             const notchHalfW = 40;
@@ -517,37 +519,45 @@
             setLiquidNavActive(index, true);
             if (targetHref && targetHref !== currentPath) {
                 e.preventDefault();
-                setTimeout(() => { window.location.href = targetHref; }, 260);
+                setTimeout(() => { window.location.href = targetHref; }, 300);
             } else {
                 e.preventDefault();
             }
         }
 
-        // Otomatis ubah menu "Akun" (/login) menjadi "Profile" (/profile) saat sudah login
-        async function syncAccountNavToProfile() {
+        async function syncAccountToProfileNav() {
             try {
-                const res = await fetch('/api/auth/me');
-                if (!res.ok) return;
+                const res = await fetch('/api/dashboard/me');
+                if (!res.ok) return null;
                 const data = await res.json();
-                const linkEl = document.getElementById('navAccountLink');
-                const labelEl = document.getElementById('navAccountLabel');
-                if (data?.authenticated && linkEl && labelEl) {
-                    linkEl.setAttribute('href', '/profile');
-                    labelEl.textContent = 'Profile';
-                    window.__currentUser = data.user;
-                    if (typeof window.onAuthStateReady === 'function') {
-                        window.onAuthStateReady(data.user);
+                if (data?.status && data?.user) {
+                    window.__currentAuthUser = data.user;
+                    const navAcc = document.getElementById('navAccountItem');
+                    const navLbl = document.getElementById('navAccountLabel');
+                    if (navAcc) {
+                        navAcc.setAttribute('href', '/profile');
+                        const profileSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square"><rect x="3" y="4" width="18" height="16"/><circle cx="9" cy="10" r="2.5"/><path d="M5.5 17c.7-2 2.1-3 3.5-3s2.8 1 3.5 3"/><line x1="14.5" y1="9" x2="18.5" y2="9"/><line x1="14.5" y1="13" x2="18.5" y2="13"/></svg>`;
+                        const oldSvg = navAcc.querySelector('svg');
+                        if (oldSvg) oldSvg.outerHTML = profileSvg;
+                        if (activeNavIndex === 4) {
+                            const orbIcon = document.getElementById('liquidOrbIcon');
+                            if (orbIcon) orbIcon.innerHTML = profileSvg;
+                        }
                     }
+                    if (navLbl) {
+                        navLbl.innerText = 'Profile';
+                    }
+                    return data;
                 }
             } catch {}
+            return null;
         }
 
         window.addEventListener('resize', () => setLiquidNavActive(activeNavIndex, false));
         document.addEventListener('DOMContentLoaded', () => {
             setLiquidNavActive(activeNavIndex, false);
-            syncAccountNavToProfile();
+            syncAccountToProfileNav();
         });
     </script>
-
 </body>
 </html>

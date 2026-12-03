@@ -5,7 +5,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Profile Akun — ArulzXD Pay</title>
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <meta name="theme-color" content="#FFDF4F">
@@ -78,6 +77,8 @@
             background: #FAF9F2 !important;
             color: #000000 !important;
         }
+
+        /* LIQUID NOTCH CURVE BOTTOM NAVIGATION */
         .liquid-nav-wrapper {
             position: fixed;
             bottom: 0;
@@ -171,16 +172,24 @@
             font-weight: 900;
             transform: translateY(3px);
         }
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                scroll-behavior: auto !important;
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
         @media (hover: none) {
             .neo-btn-rect:hover, .neo-rect:hover, .neo-box:hover {
                 transform: none;
             }
         }
     </style>
-
 </head>
 <body class="font-sans antialiased text-black min-h-screen pb-32 selection:bg-neoYellow selection:text-black">
 
+    <!-- TOP HEADER -->
     <header class="sticky top-0 z-40 bg-neoYellow border-b-[3px] border-black shadow-[0_4px_0_#000]">
         <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
             <a href="/" class="flex items-center gap-2">
@@ -203,144 +212,233 @@
     </header>
 
     <main class="max-w-4xl mx-auto px-4 py-6 space-y-6">
-        <!-- PROFILE HEADER CARD -->
+        <!-- PROFILE CARD -->
         <section class="neo-rect bg-white overflow-hidden">
             <div class="bg-neoCyan border-b-[3px] border-black px-5 py-3 flex items-center justify-between">
-                <h1 class="font-cyber font-extrabold text-sm uppercase">Profile Akun Merchant</h1>
+                <h1 class="font-cyber font-extrabold text-sm uppercase">Profile Merchant &amp; Akun</h1>
                 <span id="profilePlanBadge" class="bg-black text-neoYellow font-mono text-[10px] font-extrabold px-2.5 py-0.5 uppercase">STARTER FREE</span>
             </div>
-            <div class="p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+            <div class="p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-5">
                 <div class="flex items-center gap-4">
-                    <div id="profileAvatarBox" class="w-16 h-16 bg-neoYellow border-[3px] border-black shadow-[3px_3px_0_#000] flex items-center justify-center font-cyber font-extrabold text-2xl uppercase overflow-hidden shrink-0">
-                        A
+                    <div id="profileAvatarBox" class="w-16 h-16 bg-neoYellow border-[3px] border-black shadow-[4px_4px_0px_#000] flex items-center justify-center font-cyber font-extrabold text-2xl shrink-0 overflow-hidden">
+                        AX
                     </div>
-                    <div>
-                        <h2 id="profileNameTitle" class="font-cyber font-extrabold text-xl">-</h2>
-                        <p id="profileEmailText" class="font-mono text-xs font-bold text-slate-700">-</p>
-                        <p id="profileJoinedText" class="text-[11px] font-bold text-slate-500 mt-1">-</p>
+                    <div class="space-y-1">
+                        <h2 id="profileName" class="font-cyber font-extrabold text-xl sm:text-2xl uppercase">Memuat...</h2>
+                        <p id="profileEmail" class="font-mono text-xs font-bold text-slate-700">-</p>
+                        <p id="profileJoined" class="text-[11px] font-bold text-slate-600">Bergabung: -</p>
                     </div>
                 </div>
-                <div class="w-full sm:w-auto flex flex-col sm:items-end gap-1.5 bg-neoBg border-2 border-black p-3">
-                    <span class="text-[10px] font-black uppercase">KUOTA HARIAN</span>
-                    <span id="profileQuotaText" class="font-cyber font-extrabold text-base">0 / 100 req</span>
-                    <span id="profileExpiryText" class="text-[10px] font-mono font-bold text-slate-600">Paket Gratis Selamanya</span>
+                <div class="w-full sm:w-auto flex gap-2">
+                    <button type="button" onclick="editProfileName()" class="flex-1 sm:flex-none neo-btn-rect bg-neoYellow px-4 py-2.5 font-cyber font-extrabold text-xs uppercase">
+                        Edit Nama
+                    </button>
+                    <button type="button" onclick="logout()" class="flex-1 sm:flex-none neo-btn-rect bg-neoPink text-white px-4 py-2.5 font-cyber font-extrabold text-xs uppercase">
+                        Logout
+                    </button>
                 </div>
             </div>
         </section>
 
-        <!-- EDIT PROFILE & UPGRADE PAKET -->
-        <section class="grid grid-cols-1 md:grid-cols-12 gap-6">
-            <div class="md:col-span-6 neo-rect bg-white overflow-hidden">
-                <div class="bg-neoYellow border-b-[3px] border-black px-5 py-3">
-                    <h2 class="font-cyber font-extrabold text-sm uppercase">Pengaturan Profil</h2>
-                </div>
-                <form onsubmit="updateProfile(event)" class="p-5 space-y-4">
-                    <div>
-                        <label class="block text-xs font-extrabold uppercase mb-1">Nama Merchant / Tampilan</label>
-                        <input type="text" id="editNameInput" required class="w-full px-3 py-2.5 bg-neoBg border-[3px] border-black font-bold text-sm shadow-[3px_3px_0px_#000]">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-extrabold uppercase mb-1">Email Akun (Tidak Dapat Diubah)</label>
-                        <input type="email" id="editEmailInput" readonly class="w-full px-3 py-2.5 bg-slate-100 border-2 border-black font-mono text-xs font-bold text-slate-600">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-extrabold uppercase mb-1">Password Baru (Opsional)</label>
-                        <input type="password" id="editPasswordInput" minlength="6" placeholder="Kosongkan jika tidak ingin mengganti" class="w-full px-3 py-2.5 bg-neoBg border-[3px] border-black font-bold text-sm shadow-[3px_3px_0px_#000]">
-                    </div>
-                    <button type="submit" class="w-full neo-btn-rect bg-neoGreen py-3 font-cyber font-extrabold text-xs uppercase">
-                        Simpan Perubahan Profil
-                    </button>
-                </form>
-            </div>
-
-            <div class="md:col-span-6 neo-rect bg-white overflow-hidden">
-                <div class="bg-neoPurple border-b-[3px] border-black px-5 py-3 flex items-center justify-between">
-                    <h2 class="font-cyber font-extrabold text-sm uppercase">Status Paket &amp; Pembelian</h2>
-                    <span class="bg-black text-white font-mono text-[10px] font-extrabold px-2 py-0.5">MANUAL WA / TG</span>
+        <!-- DETAIL PLAN & QUOTA -->
+        <section class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div class="neo-rect bg-white overflow-hidden">
+                <div class="bg-neoYellow border-b-[3px] border-black px-5 py-3 flex items-center justify-between">
+                    <h3 class="font-cyber font-extrabold text-sm uppercase">Status Langganan Plan</h3>
+                    <span class="bg-neoPink text-white border border-black font-mono text-[9px] font-extrabold px-2 py-0.5">MANUAL WA/TG</span>
                 </div>
                 <div class="p-5 space-y-4">
-                    <p class="text-xs font-bold text-slate-700">Untuk menggunakan paket <strong>Pro Merchant (5.000 req/hr)</strong> atau <strong>Business Scale (50.000 req/hr)</strong>, silakan beli paket terlebih dahulu via WhatsApp/Telegram.</p>
-                    <div class="grid grid-cols-2 gap-2.5">
-                        <a href="/dashboard?buy=pro" class="neo-btn-rect bg-neoYellow py-3 px-2 font-cyber font-extrabold text-xs uppercase text-center">
-                            Beli Pro (Rp 20rb)
-                        </a>
-                        <a href="/dashboard?buy=business" class="neo-btn-rect bg-neoCyan py-3 px-2 font-cyber font-extrabold text-xs uppercase text-center">
-                            Beli Business (Rp 35rb)
-                        </a>
+                    <div class="bg-neoBg border-2 border-black p-3.5 space-y-1.5">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-extrabold uppercase">Paket Saat Ini</span>
+                            <span id="detailPlanName" class="font-cyber font-extrabold text-base uppercase">Starter Free</span>
+                        </div>
+                        <div class="flex items-center justify-between text-xs font-bold">
+                            <span>Limit Kuota Harian</span>
+                            <span id="detailQuotaLimit" class="font-mono font-extrabold">0 / 100 req</span>
+                        </div>
+                        <div class="flex items-center justify-between text-xs font-bold">
+                            <span>Masa Aktif</span>
+                            <span id="detailPlanExpiry" class="font-mono">Selamanya</span>
+                        </div>
                     </div>
-                    <div class="border-t-2 border-dashed border-black pt-3 space-y-2">
-                        <p class="text-[10px] font-black uppercase">Riwayat Pembelian Paket:</p>
-                        <div id="profilePlanOrders" class="space-y-2 max-h-48 overflow-y-auto"></div>
+
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <button type="button" onclick="orderPlanFromProfile('pro')" class="neo-btn-rect bg-neoGreen py-2.5 px-2 flex-col text-center font-cyber font-extrabold text-[11px]">
+                            <span>UPGRADE PRO</span>
+                            <span class="text-[9px] font-mono">Rp 20.000 / 30hr</span>
+                        </button>
+                        <button type="button" onclick="orderPlanFromProfile('business')" class="neo-btn-rect bg-neoPurple py-2.5 px-2 flex-col text-center font-cyber font-extrabold text-[11px]">
+                            <span>UPGRADE BIZ</span>
+                            <span class="text-[9px] font-mono">Rp 35.000 / 30hr</span>
+                        </button>
                     </div>
                 </div>
+            </div>
+
+            <div class="neo-rect bg-white overflow-hidden">
+                <div class="bg-neoGreen border-b-[3px] border-black px-5 py-3 flex items-center justify-between">
+                    <h3 class="font-cyber font-extrabold text-sm uppercase">Kredensial &amp; Merchant</h3>
+                    <span id="profileMerchantTag" class="bg-black text-neoYellow font-mono text-[10px] font-extrabold px-2 py-0.5">CHECK</span>
+                </div>
+                <div class="p-5 space-y-3">
+                    <div>
+                        <label class="block text-[11px] font-extrabold uppercase mb-1">X-API-KEY</label>
+                        <div class="flex gap-2">
+                            <input type="text" id="profileApiKey" readonly class="flex-1 px-3 py-2 bg-neoBg border-2 border-black font-mono text-xs font-bold">
+                            <button type="button" onclick="copyProfileApiKey()" class="neo-btn-rect bg-neoYellow px-3 py-2 font-cyber font-extrabold text-xs">Salin</button>
+                        </div>
+                    </div>
+                    <div class="bg-neoBg border-2 border-black p-3 text-xs space-y-1">
+                        <div class="font-extrabold uppercase">GoPay Merchant (GoBiz):</div>
+                        <div id="profileMerchantInfo" class="font-mono font-bold text-slate-700">Belum terhubung</div>
+                    </div>
+                    <a href="/dashboard" class="w-full neo-btn-rect bg-neoCyan py-2.5 font-cyber font-extrabold text-xs uppercase">
+                        Kelola GoBiz &amp; Webhook di Dashboard
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <!-- RIWAYAT PEMBELIAN PLAN -->
+        <section class="neo-rect bg-white overflow-hidden">
+            <div class="bg-neoPurple border-b-[3px] border-black px-5 py-3 flex items-center justify-between">
+                <h3 class="font-cyber font-extrabold text-sm uppercase">Riwayat Pembelian Paket</h3>
+                <span class="font-mono text-[10px] font-extrabold bg-white border border-black px-2 py-0.5">MANUAL CHECKOUT</span>
+            </div>
+            <div id="profilePlanOrders" class="p-5 space-y-2.5">
+                <p class="text-xs font-bold text-slate-500">Memuat riwayat order...</p>
             </div>
         </section>
     </main>
 
     <script>
         const formatRp = (n) => 'Rp ' + Number(n || 0).toLocaleString('id-ID');
+        let currentProfileUser = null;
 
         async function loadProfile() {
             const res = await fetch('/api/dashboard/me');
             if (res.status === 401) {
-                window.location.href = '/login';
+                window.location.href = '/login?returnTo=/profile';
                 return;
             }
             const json = await res.json();
             if (!json.status) return;
 
             const { user, planOrders } = json;
-            document.getElementById('profileNameTitle').innerText = user.name;
-            document.getElementById('profileEmailText').innerText = user.email;
-            document.getElementById('profileJoinedText').innerText = 'Bergabung sejak ' + new Date(user.createdAt).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
-            document.getElementById('profilePlanBadge').innerText = (user.planInfo?.name || user.plan).toUpperCase();
-            document.getElementById('profileQuotaText').innerText = `${user.dailyQuotaUsed} / ${user.dailyQuotaLimit} req`;
-            document.getElementById('profileExpiryText').innerText = user.planExpiredAt
-                ? 'Aktif s/d ' + new Date(user.planExpiredAt).toLocaleDateString('id-ID')
-                : 'Paket Gratis Selamanya';
+            currentProfileUser = user;
+
+            document.getElementById('profileName').innerText = user.name;
+            document.getElementById('profileEmail').innerText = user.email;
+            document.getElementById('profileJoined').innerText = 'Bergabung: ' + new Date(user.createdAt).toLocaleDateString('id-ID', { day: '2-digit', month: 'long', year: 'numeric' });
+            document.getElementById('profilePlanBadge').innerText = user.planInfo?.name || user.plan;
+            document.getElementById('detailPlanName').innerText = user.planInfo?.name || user.plan;
+            document.getElementById('detailQuotaLimit').innerText = `${user.dailyQuotaUsed} / ${user.dailyQuotaLimit} req`;
+            document.getElementById('detailPlanExpiry').innerText = user.planExpiredAt
+                ? new Date(user.planExpiredAt).toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' })
+                : 'Selamanya';
+            document.getElementById('profileApiKey').value = user.apiKey;
 
             const avatarBox = document.getElementById('profileAvatarBox');
             if (user.avatar) {
-                avatarBox.innerHTML = `<img src="${user.avatar}" alt="Avatar" class="w-full h-full object-cover">`;
+                avatarBox.innerHTML = `<img src="${user.avatar}" alt="${user.name}" class="w-full h-full object-cover">`;
             } else {
-                avatarBox.textContent = (user.name || 'A').charAt(0).toUpperCase();
+                avatarBox.innerText = (user.name || 'AX').slice(0, 2).toUpperCase();
             }
 
-            document.getElementById('editNameInput').value = user.name;
-            document.getElementById('editEmailInput').value = user.email;
+            const gm = user.gopayMerchant;
+            document.getElementById('profileMerchantTag').innerText = gm.isConnected ? 'CONNECTED' : 'DISCONNECTED';
+            document.getElementById('profileMerchantInfo').innerText = gm.isConnected
+                ? `${gm.merchantName} (+${gm.phoneNumber})`
+                : 'Belum terhubung — hubungkan di Dashboard';
 
             const ordersEl = document.getElementById('profilePlanOrders');
-            ordersEl.innerHTML = (planOrders || []).map(o => `
-                <div class="bg-neoBg border-2 border-black p-2.5 flex items-center justify-between text-xs font-mono">
-                    <div>
-                        <div class="font-extrabold">${o.orderId} • ${o.planName}</div>
-                        <div class="text-[10px] text-slate-600">${formatRp(o.amount)} • ${new Date(o.createdAt).toLocaleDateString('id-ID')}</div>
+            ordersEl.innerHTML = (planOrders || []).length ? planOrders.map(o => {
+                const badge = o.status === 'paid' ? 'bg-neoGreen' : o.status === 'cancelled' ? 'bg-neoPink text-white' : 'bg-neoYellow';
+                return `
+                    <div class="bg-neoBg border-2 border-black p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <span class="font-mono font-extrabold text-xs">${o.orderId}</span>
+                                <span class="border border-black px-1.5 py-0.5 text-[10px] font-cyber font-extrabold uppercase ${badge}">${o.status === 'paid' ? 'AKTIF' : 'MENUNGGU PEMBAYARAN'}</span>
+                            </div>
+                            <p class="font-cyber font-extrabold text-sm mt-1">${o.planName} — ${formatRp(o.amount)}</p>
+                        </div>
+                        <span class="text-[10px] font-mono font-bold text-slate-600">${new Date(o.createdAt).toLocaleString('id-ID')}</span>
                     </div>
-                    <span class="border border-black px-2 py-0.5 text-[10px] font-cyber font-extrabold uppercase ${o.status === 'paid' ? 'bg-neoGreen' : 'bg-neoYellow'}">${o.status}</span>
-                </div>
-            `).join('') || '<p class="text-xs font-bold text-slate-500">Belum ada riwayat pembelian paket.</p>';
+                `;
+            }).join('') : '<p class="text-xs font-bold text-slate-500">Belum ada riwayat pembelian paket.</p>';
         }
 
-        async function updateProfile(e) {
-            e.preventDefault();
-            const name = document.getElementById('editNameInput').value.trim();
-            const newPassword = document.getElementById('editPasswordInput').value;
-            const res = await fetch('/api/profile/update', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ name, newPassword })
-            });
-            const data = await res.json();
-            Swal.fire({
-                icon: data.status ? 'success' : 'error',
-                title: data.status ? 'Berhasil' : 'Gagal',
-                text: data.message,
+        async function editProfileName() {
+            if (!currentProfileUser) return;
+            const { value: newName } = await Swal.fire({
+                title: 'Ubah Nama Akun',
+                input: 'text',
+                inputValue: currentProfileUser.name,
+                showCancelButton: true,
+                confirmButtonText: 'Simpan',
+                cancelButtonText: 'Batal',
+                confirmButtonColor: '#000000',
                 customClass: { popup: 'cyber-swal' }
             });
+            if (!newName || newName.trim().length < 2) return;
+
+            const res = await fetch('/api/dashboard/settings', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ name: newName.trim() })
+            });
+            const data = await res.json();
             if (data.status) {
-                document.getElementById('editPasswordInput').value = '';
+                Swal.fire({ icon: 'success', title: 'Nama Diperbarui', timer: 1400, showConfirmButton: false, customClass: { popup: 'cyber-swal' } });
                 loadProfile();
             }
+        }
+
+        async function orderPlanFromProfile(plan) {
+            const res = await fetch('/api/dashboard/plan/order', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ plan })
+            });
+            const data = await res.json();
+            if (!data.status) return;
+            const o = data.order;
+            await loadProfile();
+
+            Swal.fire({
+                title: 'Pembelian Paket Manual',
+                html: `
+                    <div class="text-left space-y-3 font-sans text-xs">
+                        <div class="bg-neoYellow border-2 border-black p-2.5 font-bold">
+                            Checkout otomatis masih tahap pengembangan. Silakan order manual via <b>WhatsApp</b> atau <b>Telegram</b> di bawah agar paket otomatis aktif pada profile Anda.
+                        </div>
+                        <div class="bg-white border-2 border-black p-3 font-mono space-y-1">
+                            <div><b>Order ID:</b> ${o.orderId}</div>
+                            <div><b>Paket:</b> ${o.planName}</div>
+                            <div><b>Harga:</b> ${formatRp(o.amount)}</div>
+                            <div><b>Akun:</b> ${o.userEmail}</div>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+                            <a href="${data.whatsappUrl}" target="_blank" rel="noopener" class="neo-btn-rect bg-neoGreen text-black py-3 px-3 font-cyber font-extrabold text-xs uppercase">
+                                Beli via WhatsApp
+                            </a>
+                            <a href="${data.telegramUrl}" target="_blank" rel="noopener" class="neo-btn-rect bg-neoCyan text-black py-3 px-3 font-cyber font-extrabold text-xs uppercase">
+                                Beli via Telegram
+                            </a>
+                        </div>
+                    </div>
+                `,
+                confirmButtonText: 'Tutup',
+                confirmButtonColor: '#000000',
+                customClass: { popup: 'cyber-swal' }
+            });
+        }
+
+        function copyProfileApiKey() {
+            navigator.clipboard.writeText(document.getElementById('profileApiKey').value);
+            Swal.fire({ toast: true, position: 'top-end', icon: 'success', title: 'API Key disalin!', showConfirmButton: false, timer: 1400 });
         }
 
         async function logout() {
@@ -348,10 +446,12 @@
             window.location.href = '/login';
         }
 
-        document.addEventListener('DOMContentLoaded', loadProfile);
+        document.addEventListener('DOMContentLoaded', () => {
+            loadProfile();
+        });
     </script>
 
-
+    <!-- BOTTOM NAVIGATION 5-MENU DENGAN LEKUKAN LIQUID NOTCH -->
     <nav class="liquid-nav-wrapper" id="liquidBottomNav" aria-label="Navigasi Utama">
         <div class="liquid-nav-bg">
             <svg class="liquid-nav-svg" id="liquidNavSvg" xmlns="http://www.w3.org/2000/svg">
@@ -380,7 +480,7 @@
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square"><path d="M14 2H6v20h12V8l-4-6z"/><polyline points="14 2 14 8 18 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>
                 <span class="nav-label">Docs</span>
             </a>
-            <a href="/login" data-index="4" id="navAccountLink" onclick="handleLiquidNavClick(event, this)" class="liquid-nav-item active">
+            <a href="/login" id="navAccountItem" data-index="4" onclick="handleLiquidNavClick(event, this)" class="liquid-nav-item active">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a6 6 0 0 1 12 0v2"/></svg>
                 <span id="navAccountLabel" class="nav-label">Akun</span>
             </a>
@@ -392,6 +492,7 @@
         let liquidNavAnimationFrame = null;
         let currentNotchPixelX = 0;
         let activeNavIndex = 4;
+        window.__currentAuthUser = null;
 
         function buildPixelNotchPath(cx, totalW, totalH) {
             const notchHalfW = 40;
@@ -493,37 +594,45 @@
             setLiquidNavActive(index, true);
             if (targetHref && targetHref !== currentPath) {
                 e.preventDefault();
-                setTimeout(() => { window.location.href = targetHref; }, 260);
+                setTimeout(() => { window.location.href = targetHref; }, 300);
             } else {
                 e.preventDefault();
             }
         }
 
-        // Otomatis ubah menu "Akun" (/login) menjadi "Profile" (/profile) saat sudah login
-        async function syncAccountNavToProfile() {
+        async function syncAccountToProfileNav() {
             try {
-                const res = await fetch('/api/auth/me');
-                if (!res.ok) return;
+                const res = await fetch('/api/dashboard/me');
+                if (!res.ok) return null;
                 const data = await res.json();
-                const linkEl = document.getElementById('navAccountLink');
-                const labelEl = document.getElementById('navAccountLabel');
-                if (data?.authenticated && linkEl && labelEl) {
-                    linkEl.setAttribute('href', '/profile');
-                    labelEl.textContent = 'Profile';
-                    window.__currentUser = data.user;
-                    if (typeof window.onAuthStateReady === 'function') {
-                        window.onAuthStateReady(data.user);
+                if (data?.status && data?.user) {
+                    window.__currentAuthUser = data.user;
+                    const navAcc = document.getElementById('navAccountItem');
+                    const navLbl = document.getElementById('navAccountLabel');
+                    if (navAcc) {
+                        navAcc.setAttribute('href', '/profile');
+                        const profileSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square"><rect x="3" y="4" width="18" height="16"/><circle cx="9" cy="10" r="2.5"/><path d="M5.5 17c.7-2 2.1-3 3.5-3s2.8 1 3.5 3"/><line x1="14.5" y1="9" x2="18.5" y2="9"/><line x1="14.5" y1="13" x2="18.5" y2="13"/></svg>`;
+                        const oldSvg = navAcc.querySelector('svg');
+                        if (oldSvg) oldSvg.outerHTML = profileSvg;
+                        if (activeNavIndex === 4) {
+                            const orbIcon = document.getElementById('liquidOrbIcon');
+                            if (orbIcon) orbIcon.innerHTML = profileSvg;
+                        }
                     }
+                    if (navLbl) {
+                        navLbl.innerText = 'Profile';
+                    }
+                    return data;
                 }
             } catch {}
+            return null;
         }
 
         window.addEventListener('resize', () => setLiquidNavActive(activeNavIndex, false));
         document.addEventListener('DOMContentLoaded', () => {
             setLiquidNavActive(activeNavIndex, false);
-            syncAccountNavToProfile();
+            syncAccountToProfileNav();
         });
     </script>
-
 </body>
 </html>
