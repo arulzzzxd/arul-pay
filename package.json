@@ -1,12 +1,12 @@
 {
   "name": "arulzxd-pay-gateway",
   "version": "1.1.0",
-  "description": "ArulzXD Pay — GoPay Merchant Automated QRIS Payment Gateway",
+  "description": "ArulzXD Pay \u2014 GoPay Merchant Automated QRIS Payment Gateway",
   "type": "module",
   "main": "api/index.js",
   "scripts": {
     "start": "node api/index.js",
-    "dev": "node --watch api/index.js"
+    "dev": "node api/index.js"
   },
   "dependencies": {
     "bcryptjs": "^2.4.3",
