@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Masuk / Daftar — ArulzXD Pay</title>
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-    
+
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <meta name="theme-color" content="#FFDF4F">
@@ -32,7 +32,6 @@
             }
         }
     </script>
-
     <style>
         body {
             background-color: #FAF9F2;
@@ -79,10 +78,6 @@
             background: #FAF9F2 !important;
             color: #000000 !important;
         }
-
-        /* =========================================================
-           LIQUID NOTCH CURVE BOTTOM NAVIGATION
-           ========================================================= */
         .liquid-nav-wrapper {
             position: fixed;
             bottom: 0;
@@ -176,24 +171,16 @@
             font-weight: 900;
             transform: translateY(3px);
         }
-        @media (prefers-reduced-motion: reduce) {
-            *, *::before, *::after {
-                scroll-behavior: auto !important;
-                animation-duration: 0.01ms !important;
-                animation-iteration-count: 1 !important;
-                transition-duration: 0.01ms !important;
-            }
-        }
         @media (hover: none) {
             .neo-btn-rect:hover, .neo-rect:hover, .neo-box:hover {
                 transform: none;
             }
         }
     </style>
+
 </head>
 <body class="font-sans antialiased text-black min-h-screen pb-32 selection:bg-neoYellow selection:text-black">
 
-    <!-- TOP HEADER -->
     <header class="sticky top-0 z-40 bg-neoYellow border-b-[3px] border-black shadow-[0_4px_0_#000]">
         <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
             <a href="/" class="flex items-center gap-2">
@@ -274,8 +261,7 @@
                     <div class="flex-grow border-t-2 border-dashed border-black"></div>
                 </div>
 
-                <!-- TOMBOL LOGIN GOOGLE REDIRECT OAUTH2 (/auth/google) SEPERTI INDEX2.JS -->
-                <a href="/auth/google" class="w-full neo-btn-rect bg-white py-3 px-4 font-cyber font-extrabold text-xs sm:text-sm uppercase gap-2.5 text-black">
+                <a id="googleOauthBtn" href="/auth/google" class="w-full neo-btn-rect bg-white py-3 px-4 font-cyber font-extrabold text-xs sm:text-sm uppercase gap-2.5 text-black">
                     <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24">
                         <path fill="#EA4335" d="M12 5c1.6 0 3 .6 4.1 1.6l3.1-3.1C17.3 1.7 14.8 1 12 1 7.4 1 3.5 3.6 1.6 7.4l3.7 2.8C6.2 7.2 8.9 5 12 5z"/>
                         <path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.7-.2-2.5H12v4.8h6.5c-.3 1.5-1.1 2.8-2.4 3.6l3.7 2.9c2.2-2 3.7-5 3.7-8.8z"/>
@@ -289,6 +275,18 @@
     </main>
 
     <script>
+        function getReturnUrl() {
+            const params = new URLSearchParams(window.location.search);
+            const rt = params.get('returnTo');
+            return rt && rt.startsWith('/') && !rt.startsWith('//') ? rt : '/dashboard';
+        }
+
+        window.onAuthStateReady = function(user) {
+            if (user) {
+                window.location.href = '/profile';
+            }
+        };
+
         function switchAuthTab(mode) {
             const isLogin = mode === 'login';
             document.getElementById('loginForm').classList.toggle('hidden', !isLogin);
@@ -308,7 +306,7 @@
             });
             const data = await res.json();
             if (data.status) {
-                window.location.href = '/dashboard';
+                window.location.href = getReturnUrl();
             } else {
                 Swal.fire({ icon: 'error', title: 'Gagal Masuk', text: data.message, customClass: { popup: 'cyber-swal' } });
             }
@@ -326,7 +324,7 @@
             });
             const data = await res.json();
             if (data.status) {
-                window.location.href = '/dashboard';
+                window.location.href = getReturnUrl();
             } else {
                 Swal.fire({ icon: 'error', title: 'Gagal Daftar', text: data.message, customClass: { popup: 'cyber-swal' } });
             }
@@ -334,6 +332,10 @@
 
         window.addEventListener('DOMContentLoaded', () => {
             const params = new URLSearchParams(window.location.search);
+            const rt = params.get('returnTo');
+            if (rt) {
+                document.getElementById('googleOauthBtn').setAttribute('href', `/auth/google?returnTo=${encodeURIComponent(rt)}`);
+            }
             const err = params.get('error');
             if (err) {
                 Swal.fire({
@@ -347,7 +349,7 @@
         });
     </script>
 
-    <!-- BOTTOM NAVIGATION 5-MENU DENGAN LEKUKAN LIQUID NOTCH -->
+
     <nav class="liquid-nav-wrapper" id="liquidBottomNav" aria-label="Navigasi Utama">
         <div class="liquid-nav-bg">
             <svg class="liquid-nav-svg" id="liquidNavSvg" xmlns="http://www.w3.org/2000/svg">
@@ -376,9 +378,9 @@
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square"><path d="M14 2H6v20h12V8l-4-6z"/><polyline points="14 2 14 8 18 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>
                 <span class="nav-label">Docs</span>
             </a>
-            <a href="/login" data-index="4" onclick="handleLiquidNavClick(event, this)" class="liquid-nav-item active">
+            <a href="/login" data-index="4" id="navAccountLink" onclick="handleLiquidNavClick(event, this)" class="liquid-nav-item active">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a6 6 0 0 1 12 0v2"/></svg>
-                <span class="nav-label">Akun</span>
+                <span id="navAccountLabel" class="nav-label">Akun</span>
             </a>
         </div>
     </nav>
@@ -489,14 +491,36 @@
             setLiquidNavActive(index, true);
             if (targetHref && targetHref !== currentPath) {
                 e.preventDefault();
-                setTimeout(() => { window.location.href = targetHref; }, 300);
+                setTimeout(() => { window.location.href = targetHref; }, 260);
             } else {
                 e.preventDefault();
             }
         }
 
+        // Otomatis ubah menu "Akun" (/login) menjadi "Profile" (/profile) saat sudah login
+        async function syncAccountNavToProfile() {
+            try {
+                const res = await fetch('/api/auth/me');
+                if (!res.ok) return;
+                const data = await res.json();
+                const linkEl = document.getElementById('navAccountLink');
+                const labelEl = document.getElementById('navAccountLabel');
+                if (data?.authenticated && linkEl && labelEl) {
+                    linkEl.setAttribute('href', '/profile');
+                    labelEl.textContent = 'Profile';
+                    window.__currentUser = data.user;
+                    if (typeof window.onAuthStateReady === 'function') {
+                        window.onAuthStateReady(data.user);
+                    }
+                }
+            } catch {}
+        }
+
         window.addEventListener('resize', () => setLiquidNavActive(activeNavIndex, false));
-        document.addEventListener('DOMContentLoaded', () => setLiquidNavActive(activeNavIndex, false));
+        document.addEventListener('DOMContentLoaded', () => {
+            setLiquidNavActive(activeNavIndex, false);
+            syncAccountNavToProfile();
+        });
     </script>
 
 </body>

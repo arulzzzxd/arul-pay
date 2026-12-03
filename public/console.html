@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>API Console — ArulzXD Pay</title>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-    
+
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <meta name="theme-color" content="#FFDF4F">
@@ -32,8 +32,6 @@
             }
         }
     </script>
-
-    
     <style>
         body {
             background-color: #FAF9F2;
@@ -80,10 +78,6 @@
             background: #FAF9F2 !important;
             color: #000000 !important;
         }
-
-        /* =========================================================
-           LIQUID NOTCH CURVE BOTTOM NAVIGATION (IDENTIK DEPOSIT.HTML)
-           ========================================================= */
         .liquid-nav-wrapper {
             position: fixed;
             bottom: 0;
@@ -177,14 +171,6 @@
             font-weight: 900;
             transform: translateY(3px);
         }
-        @media (prefers-reduced-motion: reduce) {
-            *, *::before, *::after {
-                scroll-behavior: auto !important;
-                animation-duration: 0.01ms !important;
-                animation-iteration-count: 1 !important;
-                transition-duration: 0.01ms !important;
-            }
-        }
         @media (hover: none) {
             .neo-btn-rect:hover, .neo-rect:hover, .neo-box:hover {
                 transform: none;
@@ -195,8 +181,6 @@
 </head>
 <body class="font-sans antialiased text-black min-h-screen pb-32 selection:bg-neoYellow selection:text-black">
 
-    
-    <!-- TOP HEADER (IDENTIK DENGAN DEPOSIT.HTML) -->
     <header class="sticky top-0 z-40 bg-neoYellow border-b-[3px] border-black shadow-[0_4px_0_#000]">
         <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
             <a href="/" class="flex items-center gap-2">
@@ -218,7 +202,6 @@
             </div>
         </div>
     </header>
-
 
     <main class="max-w-6xl mx-auto px-4 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
         <section class="lg:col-span-6 neo-rect bg-white overflow-hidden">
@@ -304,37 +287,49 @@
             let url = '/api/v1/qris/create';
             let opts = { headers: { 'Content-Type': 'application/json', 'x-api-key': apiKey } };
 
-            if (mode === 'create') {
+            if (mode === 'create' || mode === 'decode') {
+                url = mode === 'create' ? '/api/v1/qris/create' : '/api/v1/qris/decode';
                 opts.method = 'POST';
-                opts.body = document.getElementById('consoleBody').value;
-            } else if (mode === 'decode') {
-                url = '/api/v1/qris/decode';
-                opts.method = 'POST';
-                opts.body = document.getElementById('consoleBody').value;
+                const rawJson = document.getElementById('consoleBody').value;
+                try {
+                    JSON.parse(rawJson);
+                } catch (e) {
+                    tagEl.innerText = 'INVALID JSON';
+                    tagEl.className = 'font-mono text-[10px] font-extrabold px-2 py-0.5 bg-neoPink text-white';
+                    outEl.textContent = 'Format JSON Request Body tidak valid: ' + e.message;
+                    return;
+                }
+                opts.body = rawJson;
             } else {
                 const inv = document.getElementById('consoleInvoiceId').value.trim();
                 url = `/api/v1/qris/invoice/${encodeURIComponent(inv)}`;
                 opts.method = 'GET';
             }
 
-            const t0 = performance.now();
-            const res = await fetch(url, opts);
-            const ms = Math.round(performance.now() - t0);
-            const json = await res.json();
+            try {
+                const t0 = performance.now();
+                const res = await fetch(url, opts);
+                const ms = Math.round(performance.now() - t0);
+                const json = await res.json().catch(() => ({ status: false, message: 'Non-JSON response from server' }));
 
-            tagEl.innerText = `HTTP ${res.status} • ${ms}ms`;
-            tagEl.className = `font-mono text-[10px] font-extrabold px-2 py-0.5 ${res.ok ? 'bg-neoGreen text-black' : 'bg-neoPink text-white'}`;
-            outEl.textContent = JSON.stringify(json, null, 2);
+                tagEl.innerText = `HTTP ${res.status} • ${ms}ms`;
+                tagEl.className = `font-mono text-[10px] font-extrabold px-2 py-0.5 ${res.ok ? 'bg-neoGreen text-black' : 'bg-neoPink text-white'}`;
+                outEl.textContent = JSON.stringify(json, null, 2);
 
-            if (json?.data?.invoice_id) {
-                document.getElementById('consoleInvoiceId').value = json.data.invoice_id;
-            }
-            if (json?.data?.qris_string) {
-                qrBox.classList.remove('hidden');
-                qrCanvas.innerHTML = '';
-                new QRCode(qrCanvas, { text: json.data.qris_string, width: 180, height: 180 });
-            } else {
-                qrBox.classList.add('hidden');
+                if (json?.data?.invoice_id) {
+                    document.getElementById('consoleInvoiceId').value = json.data.invoice_id;
+                }
+                if (json?.data?.qris_string) {
+                    qrBox.classList.remove('hidden');
+                    qrCanvas.innerHTML = '';
+                    new QRCode(qrCanvas, { text: json.data.qris_string, width: 180, height: 180 });
+                } else {
+                    qrBox.classList.add('hidden');
+                }
+            } catch (err) {
+                tagEl.innerText = 'NETWORK ERROR';
+                tagEl.className = 'font-mono text-[10px] font-extrabold px-2 py-0.5 bg-neoPink text-white';
+                outEl.textContent = err.message;
             }
         }
 
@@ -349,8 +344,7 @@
         });
     </script>
 
-    
-    <!-- BOTTOM NAVIGATION 5-MENU DENGAN LEKUKAN LIQUID NOTCH (IDENTIK DEPOSIT.HTML) -->
+
     <nav class="liquid-nav-wrapper" id="liquidBottomNav" aria-label="Navigasi Utama">
         <div class="liquid-nav-bg">
             <svg class="liquid-nav-svg" id="liquidNavSvg" xmlns="http://www.w3.org/2000/svg">
@@ -379,9 +373,9 @@
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square"><path d="M14 2H6v20h12V8l-4-6z"/><polyline points="14 2 14 8 18 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>
                 <span class="nav-label">Docs</span>
             </a>
-            <a href="/login" data-index="4" onclick="handleLiquidNavClick(event, this)" class="liquid-nav-item">
+            <a href="/login" data-index="4" id="navAccountLink" onclick="handleLiquidNavClick(event, this)" class="liquid-nav-item">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a6 6 0 0 1 12 0v2"/></svg>
-                <span class="nav-label">Akun</span>
+                <span id="navAccountLabel" class="nav-label">Akun</span>
             </a>
         </div>
     </nav>
@@ -492,14 +486,36 @@
             setLiquidNavActive(index, true);
             if (targetHref && targetHref !== currentPath) {
                 e.preventDefault();
-                setTimeout(() => { window.location.href = targetHref; }, 300);
+                setTimeout(() => { window.location.href = targetHref; }, 260);
             } else {
                 e.preventDefault();
             }
         }
 
+        // Otomatis ubah menu "Akun" (/login) menjadi "Profile" (/profile) saat sudah login
+        async function syncAccountNavToProfile() {
+            try {
+                const res = await fetch('/api/auth/me');
+                if (!res.ok) return;
+                const data = await res.json();
+                const linkEl = document.getElementById('navAccountLink');
+                const labelEl = document.getElementById('navAccountLabel');
+                if (data?.authenticated && linkEl && labelEl) {
+                    linkEl.setAttribute('href', '/profile');
+                    labelEl.textContent = 'Profile';
+                    window.__currentUser = data.user;
+                    if (typeof window.onAuthStateReady === 'function') {
+                        window.onAuthStateReady(data.user);
+                    }
+                }
+            } catch {}
+        }
+
         window.addEventListener('resize', () => setLiquidNavActive(activeNavIndex, false));
-        document.addEventListener('DOMContentLoaded', () => setLiquidNavActive(activeNavIndex, false));
+        document.addEventListener('DOMContentLoaded', () => {
+            setLiquidNavActive(activeNavIndex, false);
+            syncAccountNavToProfile();
+        });
     </script>
 
 </body>
