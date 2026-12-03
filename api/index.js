@@ -5,7 +5,6 @@ import crypto from 'crypto';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import cookieParser from 'cookie-parser';
-import { OAuth2Client } from 'google-auth-library';
 
 import { config, PLANS } from '../lib/config.js';
 import { connectDB } from '../lib/db.js';
@@ -23,26 +22,54 @@ const __dirname = path.dirname(__filename);
 const publicDir = path.join(__dirname, '..', 'public');
 
 const app = express();
-const googleClient = new OAuth2Client(config.googleClientId);
+app.set('trust proxy', 1);
+
+const GOOGLE_CLIENT_ID = config.googleClientId || process.env.GOOGLE_CLIENT_ID || '';
+const GOOGLE_CLIENT_SECRET = config.googleClientSecret || process.env.GOOGLE_CLIENT_SECRET || '';
+
+function getBaseUrl(req) {
+    const envBase = (config.baseUrl || process.env.BASE_URL || '').replace(/\/$/, '');
+    if (envBase) return envBase;
+    const proto = (req.headers['x-forwarded-proto'] || req.protocol || 'https').split(',')[0].trim();
+    const host = req.headers['x-forwarded-host'] || req.get('host');
+    return `${proto}://${host}`;
+}
+
+function getGoogleCallbackUrl(req) {
+    return (config.googleCallbackUrl || process.env.GOOGLE_CALLBACK_URL || `${getBaseUrl(req)}/auth/google/callback`).trim();
+}
+
+function sanitizeReturnTo(rawUrl, fallback = '/dashboard') {
+    if (!rawUrl || typeof rawUrl !== 'string') return fallback;
+    const trimmed = rawUrl.trim();
+    if (!trimmed.startsWith('/') || trimmed.startsWith('//')) return fallback;
+    return trimmed;
+}
 
 app.use(express.json({ limit: '2mb' }));
+app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());
 app.use(express.static(publicDir));
 
-app.use('/api', async (req, res, next) => {
+// Pastikan koneksi database aktif untuk /api dan /auth (termasuk callback OAuth)
+app.use(['/api', '/auth'], async (req, res, next) => {
     try {
         await connectDB();
         next();
     } catch (err) {
+        if (req.originalUrl.startsWith('/auth')) {
+            return res.redirect('/login?error=' + encodeURIComponent('Koneksi database gagal, silakan coba lagi.'));
+        }
         res.status(500).json({ status: false, message: 'Database connection error: ' + err.message });
     }
 });
 
 function setAuthCookie(res, userId) {
-    const token = jwt.sign({ uid: userId }, config.jwtSecret, { expiresIn: '7d' });
+    const token = jwt.sign({ uid: userId }, config.jwtSecret || process.env.JWT_SECRET, { expiresIn: '7d' });
+    const isSecure = Boolean(config.isProd || process.env.VERCEL || process.env.NODE_ENV === 'production');
     res.cookie('axp_session', token, {
         httpOnly: true,
-        secure: config.isProd,
+        secure: isSecure,
         sameSite: 'lax',
         maxAge: 7 * 24 * 60 * 60 * 1000
     });
@@ -54,7 +81,7 @@ async function requireUser(req, res, next) {
         const token = req.cookies?.axp_session || (req.headers.authorization || '').replace('Bearer ', '');
         if (!token) return res.status(401).json({ status: false, message: 'Sesi tidak valid. Silakan login.' });
 
-        const decoded = jwt.verify(token, config.jwtSecret);
+        const decoded = jwt.verify(token, config.jwtSecret || process.env.JWT_SECRET);
         const user = await User.findById(decoded.uid);
         if (!user) return res.status(401).json({ status: false, message: 'Akun tidak ditemukan.' });
 
@@ -164,10 +191,13 @@ async function dispatchMerchantWebhook(user, trx) {
 }
 
 /* =========================================================================
-   1. AUTH ROUTES (EMAIL+PASSWORD & GOOGLE OAUTH)
+   1. AUTH ROUTES (EMAIL+PASSWORD & GOOGLE OAUTH REDIRECT SEPERTI INDEX2.JS)
    ========================================================================= */
 app.get('/api/auth/config', (req, res) => {
-    res.json({ status: true, googleClientId: config.googleClientId });
+    res.json({
+        status: true,
+        googleEnabled: Boolean(GOOGLE_CLIENT_ID && GOOGLE_CLIENT_SECRET)
+    });
 });
 
 app.post('/api/auth/register', async (req, res) => {
@@ -215,38 +245,112 @@ app.post('/api/auth/login', async (req, res) => {
     }
 });
 
-app.post('/api/auth/google', async (req, res) => {
+/* OAuth Google — Alur Redirect & Callback identik index2.js */
+app.get('/auth/google', (req, res) => {
+    if (!GOOGLE_CLIENT_ID || !GOOGLE_CLIENT_SECRET) {
+        return res.redirect('/login?error=' + encodeURIComponent('GOOGLE_CLIENT_ID atau GOOGLE_CLIENT_SECRET belum dikonfigurasi di server.'));
+    }
+
+    const returnTo = sanitizeReturnTo(req.query.returnTo, '');
+    const isSecure = Boolean(config.isProd || process.env.VERCEL || process.env.NODE_ENV === 'production');
+
+    if (returnTo) {
+        res.cookie('oauth_return_to', returnTo, {
+            maxAge: 10 * 60 * 1000,
+            httpOnly: true,
+            secure: isSecure,
+            sameSite: 'lax'
+        });
+    }
+
+    const state = returnTo ? JSON.stringify({ returnTo }) : '';
+    const callbackUrl = getGoogleCallbackUrl(req);
+    const params = new URLSearchParams({
+        client_id: GOOGLE_CLIENT_ID,
+        redirect_uri: callbackUrl,
+        response_type: 'code',
+        scope: 'profile email'
+    });
+    if (state) params.set('state', state);
+
+    return res.redirect(`https://accounts.google.com/o/oauth2/v2/auth?${params.toString()}`);
+});
+
+app.get('/auth/google/callback', async (req, res) => {
+    const { code, state } = req.query;
+    let returnTo = sanitizeReturnTo(req.cookies?.oauth_return_to, '/dashboard');
+    res.clearCookie('oauth_return_to');
+
+    if (state) {
+        try {
+            const parsedState = JSON.parse(decodeURIComponent(state));
+            if (parsedState.returnTo) returnTo = sanitizeReturnTo(parsedState.returnTo, returnTo);
+        } catch {}
+    }
+
+    if (!code) {
+        return res.redirect('/login?error=' + encodeURIComponent('Autentikasi Google gagal: kode otorisasi tidak ditemukan.'));
+    }
+
     try {
-        const { credential } = req.body;
-        if (!credential || !config.googleClientId) {
-            return res.status(400).json({ status: false, message: 'Google Client ID belum dikonfigurasi.' });
+        const callbackUrl = getGoogleCallbackUrl(req);
+        const tokenParams = new URLSearchParams({
+            client_id: GOOGLE_CLIENT_ID,
+            client_secret: GOOGLE_CLIENT_SECRET,
+            code: String(code),
+            grant_type: 'authorization_code',
+            redirect_uri: callbackUrl
+        });
+
+        const tokenResponse = await fetch('https://oauth2.googleapis.com/token', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+            body: tokenParams.toString()
+        });
+        const tokenData = await tokenResponse.json();
+
+        if (!tokenResponse.ok || !tokenData.access_token) {
+            throw new Error(tokenData.error_description || tokenData.error || 'Gagal mendapatkan access token Google.');
         }
 
-        const ticket = await googleClient.verifyIdToken({
-            idToken: credential,
-            audience: config.googleClientId
+        const userResponse = await fetch('https://www.googleapis.com/oauth2/v2/userinfo', {
+            headers: { Authorization: `Bearer ${tokenData.access_token}` }
         });
-        const payload = ticket.getPayload();
-        const email = payload.email.toLowerCase();
+        const userData = await userResponse.json();
+
+        if (!userResponse.ok || !userData.email) {
+            throw new Error('Gagal mengambil profil akun Google.');
+        }
+
+        const email = userData.email.toLowerCase().trim();
+        const displayName = (userData.name || email.split('@')[0]).trim();
 
         let user = await User.findOne({ email });
         if (!user) {
             user = await User.create({
-                name: payload.name || email.split('@')[0],
+                name: displayName,
                 email,
-                googleId: payload.sub,
-                avatar: payload.picture || ''
+                googleId: String(userData.id),
+                avatar: userData.picture || ''
             });
-        } else if (!user.googleId) {
-            user.googleId = payload.sub;
-            if (payload.picture) user.avatar = payload.picture;
-            await user.save();
+        } else {
+            let dirty = false;
+            if (!user.googleId) {
+                user.googleId = String(userData.id);
+                dirty = true;
+            }
+            if (userData.picture && user.avatar !== userData.picture) {
+                user.avatar = userData.picture;
+                dirty = true;
+            }
+            if (dirty) await user.save();
         }
 
         setAuthCookie(res, user._id);
-        res.json({ status: true, message: 'Login Google berhasil!' });
+        return res.redirect(returnTo);
     } catch (err) {
-        res.status(401).json({ status: false, message: 'Verifikasi Google gagal: ' + err.message });
+        console.error('Google Auth Callback Error:', err.message);
+        return res.redirect('/login?error=' + encodeURIComponent('Login Google gagal: ' + err.message));
     }
 });
 
