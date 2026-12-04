@@ -199,7 +199,7 @@
             <div class="flex items-center gap-2">
                 <span class="hidden sm:inline-flex bg-white border-2 border-black px-2.5 py-1 text-[10px] font-mono font-extrabold items-center gap-1.5">
                     <span class="w-2 h-2 bg-neoGreen border border-black animate-pulse"></span>
-                    AUTO-SYNC 10s
+                    AUTO-SYNC 15s
                 </span>
                 <a href="/profile" class="neo-btn-rect bg-white text-black px-3 py-1.5 text-[11px] font-cyber font-extrabold uppercase">
                     Profile
@@ -324,7 +324,7 @@
                                     <input type="file" accept="image/*" onchange="decodeQrisFile(this)" class="hidden">
                                 </label>
                             </div>
-                            <textarea id="gobizStaticQris" oninput="previewStaticQrisName()" rows="3" placeholder="00020101021126610014ID.CO.GOPAY..." class="w-full p-3 bg-neoBg border-[3px] border-black font-mono text-xs font-bold shadow-[3px_3px_0px_#000]"></textarea>
+                            <textarea id="gobizStaticQris" oninput="previewStaticQrisName()" rows="3" placeholder="00020101021126610014COM.GO-JEK.WWW..." class="w-full p-3 bg-neoBg border-[3px] border-black font-mono text-xs font-bold shadow-[3px_3px_0px_#000]"></textarea>
                             <p id="qrisMerchantPreview" class="hidden text-[11px] font-mono font-extrabold text-emerald-700 mt-1"></p>
                         </div>
 
@@ -366,7 +366,7 @@
                     <div class="pt-3 border-t-2 border-dashed border-black space-y-2.5">
                         <div class="flex flex-wrap items-center justify-between gap-1">
                             <p class="text-xs font-extrabold uppercase">Beli / Upgrade Price Plan:</p>
-                            <span class="bg-neoGreen border border-black px-2 py-0.5 text-[10px] font-cyber font-extrabold uppercase">AKTIVASI OTOMATIS</span>
+                            <span class="bg-neoGreen border border-black px-2 py-0.5 text-[10px] font-cyber font-extrabold uppercase">AKTIVASI OTOMATIS • 0 FEE</span>
                         </div>
                         <div class="grid grid-cols-3 gap-2.5">
                             <button type="button" id="btnPlanFree" onclick="selectPlanAction('free')" class="neo-btn-rect bg-white py-2.5 px-2 text-center font-cyber font-extrabold text-[11px] flex-col">
@@ -415,7 +415,7 @@
         </section>
     </main>
 
-    <!-- MODAL QRIS INVOICE (IDENTIK DENGAN deposit.html) -->
+    <!-- MODAL QRIS INVOICE (IDENTIK DENGAN deposit.html — BEBAS FEE) -->
     <div id="dashboardQrisModal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
         <div class="bg-neoBg border-[3px] border-black rounded-none w-full max-w-md shadow-[8px_8px_0px_#000] overflow-hidden my-auto">
             <div class="bg-neoYellow border-b-[3px] border-black px-4 py-3 flex items-center justify-between">
@@ -449,20 +449,20 @@
                             <span class="bg-neoYellow text-black font-cyber font-black text-[11px] px-2 py-0.5 border border-black tracking-wider">QRIS</span>
                             <span id="dashModalMerchantName" class="text-[11px] font-cyber font-black tracking-wide uppercase text-white">ARULZXD PAY</span>
                         </div>
-                        <span id="dashModalCardBadge" class="text-[10px] font-mono font-extrabold bg-neoCyan text-black px-2 py-0.5 border border-black">GOPAY QRIS</span>
+                        <span id="dashModalCardBadge" class="text-[10px] font-mono font-extrabold bg-neoGreen text-black px-2 py-0.5 border border-black">BEBAS FEE • RP 0</span>
                     </div>
 
-                    <div class="p-4 flex flex-col items-center justify-center bg-white">
-                        <div id="dashModalQrContainer" class="p-3.5 bg-white border-2 border-black inline-flex items-center justify-center"></div>
-                        <p class="text-[11px] font-extrabold text-center text-slate-700 mt-2.5">
-                            Scan QRIS di atas dengan e-Wallet / Mobile Banking Anda
+                    <div class="p-5 flex flex-col items-center justify-center bg-white">
+                        <div id="dashModalQrContainer" class="p-4 bg-white border-2 border-black inline-flex items-center justify-center"></div>
+                        <p class="text-[11px] font-extrabold text-center text-slate-700 mt-3">
+                            Scan QRIS di atas dengan GoPay / DANA / OVO / ShopeePay / Mobile Banking
                         </p>
                     </div>
 
                     <div class="bg-neoBg border-t-2 border-dashed border-black px-4 py-2.5 flex items-center justify-between">
                         <div>
                             <span class="text-[11px] font-black uppercase text-slate-700 block">TOTAL PEMBAYARAN</span>
-                            <span id="dashModalSubAmountInfo" class="text-[10px] font-bold text-slate-600">Pokok: Rp 0 • Kode Unik: Rp 0</span>
+                            <span id="dashModalSubAmountInfo" class="text-[10px] font-bold text-slate-600">Nominal: Rp 0 • Fee: Rp 0</span>
                         </div>
                         <div class="flex items-center gap-2">
                             <span id="dashModalAmountDisplay" class="font-cyber font-black text-lg text-black">Rp 0</span>
@@ -488,9 +488,10 @@
         let currentDashboardData = null;
         let currentConnectMode = 'password';
         let autoDashboardPollTimer = null;
+        let isDashboardSyncing = false;
         let activeDashModalTrx = null;
 
-        function renderCrispQris(containerEl, qrisText, size = 240) {
+        function renderCrispQris(containerEl, qrisText, displaySize = 240) {
             if (!containerEl) return;
             containerEl.innerHTML = '';
             if (!qrisText) return;
@@ -498,24 +499,31 @@
             const cleanPayload = String(qrisText).trim().replace(/\s+/g, '');
             new QRCode(containerEl, {
                 text: cleanPayload,
-                width: size,
-                height: size,
+                width: 600,
+                height: 600,
                 colorDark: '#000000',
                 colorLight: '#ffffff',
-                correctLevel: QRCode.CorrectLevel.L
+                correctLevel: QRCode.CorrectLevel.M
             });
 
-            const el = containerEl.querySelector('canvas, img');
-            if (el) {
-                el.style.display = 'block';
-                el.style.width = `${size}px`;
-                el.style.height = `${size}px`;
-                el.style.imageRendering = 'pixelated';
+            const canvas = containerEl.querySelector('canvas');
+            const img = containerEl.querySelector('img');
+            if (canvas) {
+                canvas.style.display = 'block';
+                canvas.style.width = `${displaySize}px`;
+                canvas.style.height = `${displaySize}px`;
+                canvas.style.imageRendering = 'pixelated';
+                if (img) img.style.display = 'none';
+            } else if (img) {
+                img.style.display = 'block';
+                img.style.width = `${displaySize}px`;
+                img.style.height = `${displaySize}px`;
+                img.style.imageRendering = 'pixelated';
             }
         }
 
         /* =========================================================
-           DOWNLOAD POSTER QRIS 1440x2020 IDENTIK DENGAN deposit.html
+           DOWNLOAD POSTER QRIS 1440x2020 (BEBAS FEE / RP 0)
            ========================================================= */
         function generateNeoQrisPosterPng({ qrSourceEl, orderId, totalAmount, baseAmount, feeAmount, badgeLabel, brandTitle }) {
             if (!qrSourceEl) return;
@@ -821,7 +829,7 @@
             ctx.fillStyle = '#000000';
             ctx.font = '900 22px "Space Grotesk", sans-serif';
             ctx.textAlign = 'center';
-            ctx.fillText(badgeLabel || 'GOPAY QRIS • INSTAN', cardX + cardW - 189, cardY + 56);
+            ctx.fillText(badgeLabel || 'GOPAY QRIS • 0 FEE', cardX + cardW - 189, cardY + 56);
 
             ctx.fillStyle = '#000000';
             ctx.font = '900 46px "Space Grotesk", sans-serif';
@@ -830,7 +838,7 @@
 
             ctx.font = '800 20px "Plus Jakarta Sans", sans-serif';
             ctx.fillStyle = '#1E293B';
-            ctx.fillText('GERBANG PEMBAYARAN DIGITAL OTOMATIS • TERVERIFIKASI', W / 2, cardY + 178);
+            ctx.fillText('GERBANG PEMBAYARAN DIGITAL OTOMATIS • BEBAS BIAYA ADMIN', W / 2, cardY + 178);
 
             const metaY = cardY + headerH + 36;
             drawNeoRect(cardX + 46, metaY, cardW - 92, 114, '#FAF9F2', 10, 5);
@@ -887,7 +895,7 @@
             ctx.stroke();
 
             ctx.imageSmoothingEnabled = false;
-            const qrDrawSize = 604;
+            const qrDrawSize = 600;
             const qrDrawX = (W - qrDrawSize) / 2;
             const qrDrawY = qrFrameY + (qrFrameH - qrDrawSize) / 2 + 6;
             ctx.drawImage(qrSourceEl, qrDrawX, qrDrawY, qrDrawSize, qrDrawSize);
@@ -910,7 +918,7 @@
             ctx.fillText(`Nominal Pokok: ${formatRp(baseAmount)}`, cardX + 80, payBoxY + 102);
 
             ctx.textAlign = 'right';
-            ctx.fillText(`Kode Unik: ${formatRp(feeAmount)}`, cardX + cardW - 80, payBoxY + 102);
+            ctx.fillText(`Biaya Admin / Fee: ${formatRp(feeAmount)}`, cardX + cardW - 80, payBoxY + 102);
 
             ctx.strokeStyle = '#000000';
             ctx.lineWidth = 4;
@@ -1000,8 +1008,10 @@
             document.getElementById('dashModalOrderId').innerText = trx.invoiceId || '-';
             document.getElementById('dashModalStatus').innerText = String(trx.status || 'PENDING').toUpperCase();
             document.getElementById('dashModalMerchantName').innerText = merchantName;
-            document.getElementById('dashModalCardBadge').innerText = uniqueCode > 0 ? `+KODE UNIK RP ${uniqueCode}` : 'GOPAY QRIS';
-            document.getElementById('dashModalSubAmountInfo').innerText = `Pokok: ${formatRp(baseAmount)} • Kode Unik: ${formatRp(uniqueCode)}`;
+            document.getElementById('dashModalCardBadge').innerText = uniqueCode > 0 ? `+KODE UNIK RP ${uniqueCode}` : 'BEBAS FEE • RP 0';
+            document.getElementById('dashModalSubAmountInfo').innerText = uniqueCode > 0
+                ? `Nominal: ${formatRp(baseAmount)} • Kode Unik: ${formatRp(uniqueCode)}`
+                : `Nominal: ${formatRp(baseAmount)} • Fee: Rp 0`;
             document.getElementById('dashModalAmountDisplay').innerText = formatRp(totalAmount);
 
             renderCrispQris(document.getElementById('dashModalQrContainer'), trx.qrisString, 240);
@@ -1035,7 +1045,7 @@
                 totalAmount,
                 baseAmount,
                 feeAmount: uniqueCode,
-                badgeLabel: 'GOPAY QRIS • INSTAN',
+                badgeLabel: 'GOPAY QRIS • 0 FEE',
                 brandTitle: 'QRIS PEMBAYARAN - ARULZXD PAY'
             });
         }
@@ -1065,7 +1075,7 @@
         }
 
         function extractQrisMerchantName(qris) {
-            const str = String(qris || '').trim();
+            const str = String(qris || '').trim().replace(/\s+/g, '');
             let idx = 0;
             while (idx + 4 <= str.length) {
                 const tag = str.slice(idx, idx + 2);
@@ -1078,7 +1088,7 @@
         }
 
         function previewStaticQrisName() {
-            const val = document.getElementById('gobizStaticQris').value.trim();
+            const val = document.getElementById('gobizStaticQris').value.trim().replace(/\s+/g, '');
             const prevEl = document.getElementById('qrisMerchantPreview');
             if (val.startsWith('000201')) {
                 const mName = extractQrisMerchantName(val);
@@ -1090,134 +1100,140 @@
         }
 
         async function loadDashboard(showToast = false) {
-            const res = await fetch('/api/dashboard/me');
-            if (res.status === 401) {
-                window.location.href = '/login';
-                return;
-            }
-            const json = await res.json();
-            if (!json.status) return;
+            if (isDashboardSyncing && !showToast) return;
+            isDashboardSyncing = true;
+            try {
+                const res = await fetch('/api/dashboard/me');
+                if (res.status === 401) {
+                    window.location.href = '/login';
+                    return;
+                }
+                const json = await res.json();
+                if (!json.status) return;
 
-            currentDashboardData = json;
-            const { user, summary, recentTransactions, dailyLogs, recentLogs, planOrders } = json;
+                currentDashboardData = json;
+                const { user, summary, recentTransactions, dailyLogs, recentLogs, planOrders } = json;
 
-            document.getElementById('statTotalVolume').innerText = formatRp(summary.totalVolume);
-            document.getElementById('statPaidCount').innerText = `${summary.totalPaidCount} transaksi berhasil`;
-            document.getElementById('statQuotaText').innerText = `${user.dailyQuotaUsed} / ${user.dailyQuotaLimit}`;
-            const pct = Math.min(100, Math.round((user.dailyQuotaUsed / Math.max(1, user.dailyQuotaLimit)) * 100));
-            document.getElementById('statQuotaBar').style.width = pct + '%';
-            document.getElementById('statPlanName').innerText = user.planInfo?.name || user.plan;
-            document.getElementById('statPlanExpiry').innerText = user.planExpiredAt
-                ? 'Aktif s/d ' + new Date(user.planExpiredAt).toLocaleDateString('id-ID')
-                : 'Reset kuota tiap 00:00 UTC';
+                document.getElementById('statTotalVolume').innerText = formatRp(summary.totalVolume);
+                document.getElementById('statPaidCount').innerText = `${summary.totalPaidCount} transaksi berhasil`;
+                document.getElementById('statQuotaText').innerText = `${user.dailyQuotaUsed} / ${user.dailyQuotaLimit}`;
+                const pct = Math.min(100, Math.round((user.dailyQuotaUsed / Math.max(1, user.dailyQuotaLimit)) * 100));
+                document.getElementById('statQuotaBar').style.width = pct + '%';
+                document.getElementById('statPlanName').innerText = user.planInfo?.name || user.plan;
+                document.getElementById('statPlanExpiry').innerText = user.planExpiredAt
+                    ? 'Aktif s/d ' + new Date(user.planExpiredAt).toLocaleDateString('id-ID')
+                    : 'Reset kuota tiap 00:00 UTC';
 
-            document.getElementById('apiKeyInput').value = user.apiKey;
-            if (document.activeElement !== document.getElementById('webhookUrlInput')) {
-                document.getElementById('webhookUrlInput').value = user.webhookUrl || '';
-            }
-            document.getElementById('webhookSecretInput').value = user.webhookSecret || '';
+                document.getElementById('apiKeyInput').value = user.apiKey;
+                if (document.activeElement !== document.getElementById('webhookUrlInput')) {
+                    document.getElementById('webhookUrlInput').value = user.webhookUrl || '';
+                }
+                document.getElementById('webhookSecretInput').value = user.webhookSecret || '';
 
-            document.getElementById('btnPlanFree').innerHTML = user.plan === 'free'
-                ? '<span>FREE (AKTIF)</span><span class="text-[10px] font-mono">100/hr • Rp 0</span>'
-                : '<span>FREE</span><span class="text-[10px] font-mono">100/hr • Rp 0</span>';
-            document.getElementById('btnPlanPro').innerHTML = user.plan === 'pro'
-                ? '<span>PRO (AKTIF)</span><span class="text-[10px] font-mono">5.000/hr</span>'
-                : '<span>BELI PRO</span><span class="text-[10px] font-mono">5.000/hr • 20rb</span>';
-            document.getElementById('btnPlanBiz').innerHTML = user.plan === 'business'
-                ? '<span>BIZ (AKTIF)</span><span class="text-[10px] font-mono">50.000/hr</span>'
-                : '<span>BELI BIZ</span><span class="text-[10px] font-mono">50.000/hr • 35rb</span>';
+                document.getElementById('btnPlanFree').innerHTML = user.plan === 'free'
+                    ? '<span>FREE (AKTIF)</span><span class="text-[10px] font-mono">100/hr • Rp 0</span>'
+                    : '<span>FREE</span><span class="text-[10px] font-mono">100/hr • Rp 0</span>';
+                document.getElementById('btnPlanPro').innerHTML = user.plan === 'pro'
+                    ? '<span>PRO (AKTIF)</span><span class="text-[10px] font-mono">5.000/hr</span>'
+                    : '<span>BELI PRO</span><span class="text-[10px] font-mono">5.000/hr • 20rb</span>';
+                document.getElementById('btnPlanBiz').innerHTML = user.plan === 'business'
+                    ? '<span>BIZ (AKTIF)</span><span class="text-[10px] font-mono">50.000/hr</span>'
+                    : '<span>BELI BIZ</span><span class="text-[10px] font-mono">50.000/hr • 35rb</span>';
 
-            const ordersBox = document.getElementById('planOrdersBox');
-            const ordersList = document.getElementById('planOrdersList');
-            if (Array.isArray(planOrders) && planOrders.length > 0) {
-                ordersBox.classList.remove('hidden');
-                ordersList.innerHTML = planOrders.slice(0, 3).map(o => {
-                    const stBadge = o.status === 'paid'
-                        ? '<span class="bg-neoGreen border border-black px-1.5 py-0.5 text-[9px] font-cyber font-extrabold uppercase">LUNAS / AKTIF</span>'
-                        : '<span class="bg-neoYellow border border-black px-1.5 py-0.5 text-[9px] font-cyber font-extrabold uppercase">MENUNGGU</span>';
-                    return `
-                        <div class="bg-neoBg border-2 border-black px-2.5 py-2 flex items-center justify-between gap-2 text-[11px] font-mono">
-                            <div class="truncate">
-                                <span class="font-extrabold">${o.orderId}</span> • ${o.planName} (${formatRp(o.amount)})
+                const ordersBox = document.getElementById('planOrdersBox');
+                const ordersList = document.getElementById('planOrdersList');
+                if (Array.isArray(planOrders) && planOrders.length > 0) {
+                    ordersBox.classList.remove('hidden');
+                    ordersList.innerHTML = planOrders.slice(0, 3).map(o => {
+                        const stBadge = o.status === 'paid'
+                            ? '<span class="bg-neoGreen border border-black px-1.5 py-0.5 text-[9px] font-cyber font-extrabold uppercase">LUNAS / AKTIF</span>'
+                            : '<span class="bg-neoYellow border border-black px-1.5 py-0.5 text-[9px] font-cyber font-extrabold uppercase">MENUNGGU</span>';
+                        return `
+                            <div class="bg-neoBg border-2 border-black px-2.5 py-2 flex items-center justify-between gap-2 text-[11px] font-mono">
+                                <div class="truncate">
+                                    <span class="font-extrabold">${o.orderId}</span> • ${o.planName} (${formatRp(o.amount)})
+                                </div>
+                                ${stBadge}
                             </div>
-                            ${stBadge}
+                        `;
+                    }).join('');
+                } else {
+                    ordersBox.classList.add('hidden');
+                }
+
+                const gm = user.gopayMerchant;
+                if (gm.isConnected) {
+                    document.getElementById('statMerchantStatus').innerText = 'TERHUBUNG';
+                    document.getElementById('statMerchantName').innerText = gm.merchantName;
+                    document.getElementById('merchantBadge').innerText = 'CONNECTED';
+                    document.getElementById('merchantConnectedBox').classList.remove('hidden');
+                    document.getElementById('merchantConnectForm').classList.add('hidden');
+                    document.getElementById('connectedMerchantTitle').innerText = gm.merchantName;
+                    document.getElementById('connectedMerchantPhone').innerText = gm.phoneNumber;
+                } else {
+                    document.getElementById('statMerchantStatus').innerText = 'BELUM TERHUBUNG';
+                    document.getElementById('statMerchantName').innerText = 'Hubungkan GoBiz Anda';
+                    document.getElementById('merchantBadge').innerText = 'DISCONNECTED';
+                    document.getElementById('merchantConnectedBox').classList.add('hidden');
+                    document.getElementById('merchantConnectForm').classList.remove('hidden');
+                }
+
+                const chartEl = document.getElementById('dailyChartContainer');
+                const maxReq = Math.max(10, ...dailyLogs.map(d => d.requests));
+                chartEl.innerHTML = dailyLogs.length ? dailyLogs.map(d => {
+                    const h = Math.max(12, Math.round((d.requests / maxReq) * 100));
+                    return `
+                        <div class="flex flex-col items-center justify-end h-full gap-1">
+                            <span class="text-[9px] font-mono font-extrabold">${d.requests}</span>
+                            <div class="w-full bg-neoCyan border-2 border-black" style="height:${h}%"></div>
+                            <span class="text-[9px] font-mono font-bold">${d._id.slice(5)}</span>
                         </div>
                     `;
-                }).join('');
-            } else {
-                ordersBox.classList.add('hidden');
-            }
+                }).join('') : '<p class="col-span-7 text-center text-xs font-mono font-bold text-slate-500 self-center">Belum ada traffic API</p>';
 
-            const gm = user.gopayMerchant;
-            if (gm.isConnected) {
-                document.getElementById('statMerchantStatus').innerText = 'TERHUBUNG';
-                document.getElementById('statMerchantName').innerText = gm.merchantName;
-                document.getElementById('merchantBadge').innerText = 'CONNECTED';
-                document.getElementById('merchantConnectedBox').classList.remove('hidden');
-                document.getElementById('merchantConnectForm').classList.add('hidden');
-                document.getElementById('connectedMerchantTitle').innerText = gm.merchantName;
-                document.getElementById('connectedMerchantPhone').innerText = gm.phoneNumber;
-            } else {
-                document.getElementById('statMerchantStatus').innerText = 'BELUM TERHUBUNG';
-                document.getElementById('statMerchantName').innerText = 'Hubungkan GoBiz Anda';
-                document.getElementById('merchantBadge').innerText = 'DISCONNECTED';
-                document.getElementById('merchantConnectedBox').classList.add('hidden');
-                document.getElementById('merchantConnectForm').classList.remove('hidden');
-            }
-
-            const chartEl = document.getElementById('dailyChartContainer');
-            const maxReq = Math.max(10, ...dailyLogs.map(d => d.requests));
-            chartEl.innerHTML = dailyLogs.length ? dailyLogs.map(d => {
-                const h = Math.max(12, Math.round((d.requests / maxReq) * 100));
-                return `
-                    <div class="flex flex-col items-center justify-end h-full gap-1">
-                        <span class="text-[9px] font-mono font-extrabold">${d.requests}</span>
-                        <div class="w-full bg-neoCyan border-2 border-black" style="height:${h}%"></div>
-                        <span class="text-[9px] font-mono font-bold">${d._id.slice(5)}</span>
-                    </div>
-                `;
-            }).join('') : '<p class="col-span-7 text-center text-xs font-mono font-bold text-slate-500 self-center">Belum ada traffic API</p>';
-
-            document.getElementById('apiLogsList').innerHTML = recentLogs.map(l => `
-                <div class="flex items-center justify-between bg-neoBg border-2 border-black px-3 py-2 text-xs font-mono">
-                    <div class="truncate">
-                        <span class="font-extrabold ${l.statusCode < 400 ? 'text-emerald-700' : 'text-rose-600'}">[${l.statusCode}]</span>
-                        <span class="font-bold">${l.method} ${l.endpoint}</span>
-                    </div>
-                    <span class="text-[10px] font-extrabold shrink-0">${l.latencyMs}ms</span>
-                </div>
-            `).join('') || '<p class="text-xs font-bold text-slate-500">Belum ada log API.</p>';
-
-            document.getElementById('transactionsList').innerHTML = recentTransactions.map(t => {
-                const badge = t.status === 'paid' ? 'bg-neoGreen' : t.status === 'expired' ? 'bg-neoPink text-white' : 'bg-neoYellow';
-                const qrBtn = t.qrisString
-                    ? `<button type="button" onclick="openTransactionQrById('${t.invoiceId}')" class="neo-btn-rect bg-neoYellow px-2 py-0.5 text-[9px] font-cyber font-extrabold uppercase">QRIS</button>`
-                    : '';
-                const checkBtn = t.status === 'pending'
-                    ? `<button type="button" onclick="checkSingleTrx('${t.invoiceId}')" class="neo-btn-rect bg-neoCyan px-2 py-0.5 text-[9px] font-cyber font-extrabold uppercase">Cek Mutasi</button>`
-                    : '';
-                return `
-                    <div class="bg-neoBg border-2 border-black p-3 flex items-center justify-between gap-2">
-                        <div>
-                            <div class="flex items-center gap-2">
-                                <span class="font-mono font-extrabold text-xs">${t.invoiceId}</span>
-                                <span class="border border-black px-1.5 py-0.5 text-[10px] font-cyber font-extrabold uppercase ${badge}">${t.status}</span>
-                            </div>
-                            <p class="font-cyber font-extrabold text-sm mt-1">${formatRp(t.totalAmount)} <span class="text-[10px] font-sans text-slate-600">(Pokok ${formatRp(t.amount)})</span></p>
+                document.getElementById('apiLogsList').innerHTML = recentLogs.map(l => `
+                    <div class="flex items-center justify-between bg-neoBg border-2 border-black px-3 py-2 text-xs font-mono">
+                        <div class="truncate">
+                            <span class="font-extrabold ${l.statusCode < 400 ? 'text-emerald-700' : 'text-rose-600'}">[${l.statusCode}]</span>
+                            <span class="font-bold">${l.method} ${l.endpoint}</span>
                         </div>
-                        <div class="flex flex-col items-end gap-1">
-                            <span class="text-[10px] font-mono font-bold text-slate-600">${new Date(t.createdAt).toLocaleTimeString('id-ID')}</span>
-                            <div class="flex items-center gap-1">
-                                ${qrBtn}
-                                ${checkBtn}
+                        <span class="text-[10px] font-extrabold shrink-0">${l.latencyMs}ms</span>
+                    </div>
+                `).join('') || '<p class="text-xs font-bold text-slate-500">Belum ada log API.</p>';
+
+                document.getElementById('transactionsList').innerHTML = recentTransactions.map(t => {
+                    const badge = t.status === 'paid' ? 'bg-neoGreen' : t.status === 'expired' ? 'bg-neoPink text-white' : 'bg-neoYellow';
+                    const qrBtn = t.qrisString
+                        ? `<button type="button" onclick="openTransactionQrById('${t.invoiceId}')" class="neo-btn-rect bg-neoYellow px-2 py-0.5 text-[9px] font-cyber font-extrabold uppercase">QRIS</button>`
+                        : '';
+                    const checkBtn = t.status === 'pending'
+                        ? `<button type="button" onclick="checkSingleTrx('${t.invoiceId}')" class="neo-btn-rect bg-neoCyan px-2 py-0.5 text-[9px] font-cyber font-extrabold uppercase">Cek Mutasi</button>`
+                        : '';
+                    return `
+                        <div class="bg-neoBg border-2 border-black p-3 flex items-center justify-between gap-2">
+                            <div>
+                                <div class="flex items-center gap-2">
+                                    <span class="font-mono font-extrabold text-xs">${t.invoiceId}</span>
+                                    <span class="border border-black px-1.5 py-0.5 text-[10px] font-cyber font-extrabold uppercase ${badge}">${t.status}</span>
+                                </div>
+                                <p class="font-cyber font-extrabold text-sm mt-1">${formatRp(t.totalAmount)} <span class="text-[10px] font-sans text-slate-600">(Fee Rp 0)</span></p>
+                            </div>
+                            <div class="flex flex-col items-end gap-1">
+                                <span class="text-[10px] font-mono font-bold text-slate-600">${new Date(t.createdAt).toLocaleTimeString('id-ID')}</span>
+                                <div class="flex items-center gap-1">
+                                    ${qrBtn}
+                                    ${checkBtn}
+                                </div>
                             </div>
                         </div>
-                    </div>
-                `;
-            }).join('') || '<p class="text-xs font-bold text-slate-500">Belum ada transaksi QRIS.</p>';
+                    `;
+                }).join('') || '<p class="text-xs font-bold text-slate-500">Belum ada transaksi QRIS.</p>';
 
-            if (showToast) {
-                Swal.fire({ toast: true, position: 'top-end', icon: 'success', title: 'Data diperbarui', showConfirmButton: false, timer: 1200 });
+                if (showToast) {
+                    Swal.fire({ toast: true, position: 'top-end', icon: 'success', title: 'Data diperbarui', showConfirmButton: false, timer: 1200 });
+                }
+            } finally {
+                isDashboardSyncing = false;
             }
         }
 
@@ -1292,18 +1308,18 @@
                                 <span class="bg-neoYellow text-black font-cyber font-black text-[10px] px-1.5 py-0.5 border border-black">QRIS</span>
                                 <span class="text-[10px] font-cyber font-black uppercase text-white">${autoQris.merchantName || 'ARULZXD PAY'}</span>
                             </div>
-                            <span class="text-[9px] font-mono font-extrabold bg-neoGreen text-black px-1.5 py-0.5 border border-black">AUTO AKTIF</span>
+                            <span class="text-[9px] font-mono font-extrabold bg-neoGreen text-black px-1.5 py-0.5 border border-black">0 FEE</span>
                         </div>
-                        <div class="p-3.5 flex flex-col items-center justify-center bg-white">
-                            <div id="planAutoQrContainer" class="p-3.5 bg-white border-2 border-black inline-flex items-center justify-center"></div>
-                            <p class="text-[10px] font-extrabold text-center text-slate-700 mt-2">
+                        <div class="p-4 flex flex-col items-center justify-center bg-white">
+                            <div id="planAutoQrContainer" class="p-4 bg-white border-2 border-black inline-flex items-center justify-center"></div>
+                            <p class="text-[10px] font-extrabold text-center text-slate-700 mt-2.5">
                                 Scan QRIS di atas dengan e-Wallet / Mobile Banking Anda
                             </p>
                         </div>
                         <div class="bg-neoBg border-t-2 border-dashed border-black px-3 py-2 flex items-center justify-between">
                             <div>
                                 <span class="text-[10px] font-black uppercase text-slate-700 block">TOTAL PEMBAYARAN</span>
-                                <span class="text-[9px] font-bold text-slate-600">Pokok: ${formatRp(autoQris.amount || order.amount)} • Unik: ${formatRp(autoQris.uniqueCode || 0)}</span>
+                                <span class="text-[9px] font-bold text-slate-600">Nominal: ${formatRp(autoQris.amount || order.amount)} • Fee: Rp 0</span>
                             </div>
                             <span class="font-cyber font-black text-base text-black">${formatRp(autoQris.totalAmount)}</span>
                         </div>
@@ -1327,7 +1343,7 @@
                         <div class="bg-white border-2 border-black p-3 font-mono space-y-1">
                             <div>Order ID : <span class="font-extrabold">${order.orderId}</span></div>
                             <div>Paket    : <span class="font-extrabold">${order.planName}</span></div>
-                            <div>Harga    : <span class="font-extrabold">${formatRp(order.amount)}</span></div>
+                            <div>Harga    : <span class="font-extrabold">${formatRp(order.amount)} (Fee Rp 0)</span></div>
                         </div>
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
                             <a href="${checkoutLinks.whatsapp}" target="_blank" rel="noopener" class="neo-btn-rect bg-neoGreen py-3 px-3 font-cyber font-extrabold text-xs uppercase text-black text-center">
@@ -1358,7 +1374,7 @@
                                 totalAmount: totalAmt,
                                 baseAmount: baseAmt,
                                 feeAmount: uniqueAmt,
-                                badgeLabel: 'UPGRADE PLAN • INSTAN',
+                                badgeLabel: 'UPGRADE PLAN • 0 FEE',
                                 brandTitle: 'QRIS PEMBAYARAN - ARULZXD PAY'
                             });
                         });
@@ -1385,7 +1401,7 @@
                     const imgData = ctx.getImageData(0, 0, c.width, c.height);
                     const code = jsQR(imgData.data, c.width, c.height);
                     if (code?.data && code.data.startsWith('000201')) {
-                        document.getElementById('gobizStaticQris').value = code.data;
+                        document.getElementById('gobizStaticQris').value = code.data.trim();
                         previewStaticQrisName();
                         Swal.fire({ icon: 'success', title: 'QRIS Terbaca!', text: 'String QRIS merchant berhasil diekstrak.', timer: 1600, showConfirmButton: false, customClass: { popup: 'cyber-swal' } });
                     } else {
@@ -1429,7 +1445,7 @@
         }
 
         async function submitConnectMerchant() {
-            const staticQris = document.getElementById('gobizStaticQris').value.trim();
+            const staticQris = document.getElementById('gobizStaticQris').value.trim().replace(/\s+/g, '');
             if (!staticQris.startsWith('000201')) {
                 Swal.fire({ icon: 'warning', title: 'QRIS Statis Belum Diisi', text: 'Isi atau scan gambar QRIS statis GoPay Merchant Anda terlebih dahulu.', customClass: { popup: 'cyber-swal' } });
                 return;
@@ -1531,7 +1547,7 @@
 
         document.addEventListener('DOMContentLoaded', async () => {
             await loadDashboard();
-            autoDashboardPollTimer = setInterval(() => loadDashboard(false), 10000);
+            autoDashboardPollTimer = setInterval(() => loadDashboard(false), 15000);
 
             const params = new URLSearchParams(window.location.search);
             const buyPlan = params.get('buy');
