@@ -304,54 +304,108 @@ async function requireUser(req, res, next) {
     }
 }
 
-async function requireApiKey(req, res, next) {
-    const startTime = Date.now();
-    const apiKey = req.headers['x-api-key'];
-    if (!apiKey) {
-        return res.status(401).json({ status: false, message: 'Header x-api-key wajib disertakan.' });
-    }
+function sendApiError(res, httpStatus, errorCode, message, extra = {}) {
+    return res.status(httpStatus).json({
+        status: false,
+        provider: 'ArulzXD Pay',
+        error_code: errorCode,
+        message,
+        ...extra
+    });
+}
 
-    const user = await User.findOne({ apiKey: String(apiKey).trim() });
-    if (!user) {
-        return res.status(403).json({ status: false, message: 'API Key tidak valid.' });
-    }
-
-    await syncUserQuotaAndPlan(user);
-
-    if (user.dailyQuotaUsed >= user.dailyQuotaLimit) {
-        await ApiLog.create({
-            userId: user._id,
-            endpoint: req.originalUrl.split('?')[0],
-            method: req.method,
-            statusCode: 429,
-            latencyMs: Date.now() - startTime,
-            ip: req.ip || ''
-        });
-        return res.status(429).json({
-            status: false,
-            message: `Kuota API harian (${user.dailyQuotaLimit} request/hari) telah habis. Beli upgrade paket untuk menambah kuota.`
-        });
-    }
-
+async function chargeSingleApiQuotaAndLog(user, req, statusCode, startTime) {
     const quotaUpdate = await User.findOneAndUpdate(
         { _id: user._id, dailyQuotaUsed: { $lt: user.dailyQuotaLimit } },
         { $inc: { dailyQuotaUsed: 1 } },
         { new: true }
     );
-    if (!quotaUpdate) return res.status(429).json({ status: false, message: 'Kuota API harian telah habis.' });
+    if (!quotaUpdate) return false;
     user.dailyQuotaUsed = quotaUpdate.dailyQuotaUsed;
+    await ApiLog.create({
+        userId: user._id,
+        endpoint: req.originalUrl.split('?')[0],
+        method: req.method,
+        statusCode,
+        latencyMs: Math.max(1, Date.now() - startTime),
+        ip: req.ip || ''
+    }).catch(() => {});
+    return true;
+}
 
+async function requireApiKey(req, res, next) {
+    const startTime = Date.now();
+    req.apiStartTime = startTime;
+    const apiKey = req.headers['x-api-key'];
+    if (!apiKey || !String(apiKey).trim()) {
+        return sendApiError(
+            res,
+            401,
+            'MISSING_API_KEY',
+            'Header X-API-Key wajib disertakan pada setiap permintaan API ArulzXD Pay.',
+            { hint: 'Sertakan header X-API-Key: axp_live_xxx dari Dashboard Anda.' }
+        );
+    }
+
+    const user = await User.findOne({ apiKey: String(apiKey).trim() });
+    if (!user) {
+        return sendApiError(
+            res,
+            401,
+            'INVALID_API_KEY',
+            'API Key ArulzXD Pay tidak valid atau sudah di-reset. Silakan periksa kembali API Key di Dashboard Anda.',
+            { hint: 'Pastikan format API Key diawali axp_live_ tanpa spasi tambahan.' }
+        );
+    }
+
+    await syncUserQuotaAndPlan(user);
     req.merchantUser = user;
-    res.on('finish', () => {
-        ApiLog.create({
-            userId: user._id,
-            endpoint: req.originalUrl.split('?')[0],
-            method: req.method,
-            statusCode: res.statusCode,
-            latencyMs: Date.now() - startTime,
-            ip: req.ip || ''
-        }).catch(() => {});
-    });
+
+    const cleanPath = req.originalUrl.split('?')[0];
+    const isBackgroundPoll = req.headers['x-background-poll'] === '1' || req.query?.background === '1';
+    const isInvoiceStatusRoute = req.method === 'GET' && cleanPath.startsWith('/api/v1/qris/invoice/');
+
+    // Background polling atau pengecekan status invoice berulang tidak memakan kuota & tidak memenuhi log
+    if (isBackgroundPoll || isInvoiceStatusRoute) {
+        req.skipAutoQuotaLog = true;
+        return next();
+    }
+
+    if (user.dailyQuotaUsed >= user.dailyQuotaLimit) {
+        return sendApiError(
+            res,
+            429,
+            'QUOTA_EXCEEDED',
+            `Kuota API harian ArulzXD Pay Anda (${user.dailyQuotaLimit} request/hari) telah habis. Silakan upgrade ke paket PRO atau BIZ untuk menambah kuota.`,
+            {
+                quota: {
+                    used: user.dailyQuotaUsed,
+                    limit: user.dailyQuotaLimit,
+                    plan: user.plan,
+                    reset_info: 'Reset otomatis setiap pukul 00:00 UTC'
+                },
+                upgrade_url: '/plans'
+            }
+        );
+    }
+
+    const charged = await chargeSingleApiQuotaAndLog(user, req, 200, startTime);
+    if (!charged) {
+        return sendApiError(
+            res,
+            429,
+            'QUOTA_EXCEEDED',
+            `Kuota API harian ArulzXD Pay Anda (${user.dailyQuotaLimit} request/hari) telah habis.`,
+            {
+                quota: {
+                    used: user.dailyQuotaUsed,
+                    limit: user.dailyQuotaLimit,
+                    plan: user.plan
+                },
+                upgrade_url: '/plans'
+            }
+        );
+    }
 
     next();
 }
@@ -1257,10 +1311,13 @@ app.post('/api/v1/qris/create', requireApiKey, async (req, res) => {
     try {
         const user = req.merchantUser;
         if (!user.gopayMerchant.isConnected || !user.gopayMerchant.staticQris) {
-            return res.status(400).json({
-                status: false,
-                message: 'Akun GoPay Merchant belum terhubung di dashboard.'
-            });
+            return sendApiError(
+                res,
+                400,
+                'MERCHANT_NOT_CONNECTED',
+                'Akun GoPay Merchant (GoBiz) belum terhubung di Dashboard ArulzXD Pay.',
+                { hint: 'Hubungkan akun GoBiz dan QRIS Statis di menu Dashboard terlebih dahulu.' }
+            );
         }
 
         const amount = Math.round(Number(req.body.amount || 0));
@@ -1348,7 +1405,44 @@ app.get('/api/v1/qris/invoice/:invoiceId', requireApiKey, async (req, res) => {
         });
 
         if (!trx) {
-            return res.status(404).json({ status: false, message: 'Invoice tidak ditemukan.' });
+            return sendApiError(
+                res,
+                404,
+                'INVOICE_NOT_FOUND',
+                `Invoice ID "${req.params.invoiceId}" tidak ditemukan atau bukan milik akun API Key ini.`
+            );
+        }
+
+        const isBackgroundPoll = req.headers['x-background-poll'] === '1' || req.query?.background === '1';
+        let quotaChargedNow = false;
+
+        // Hanya pakai 1 kuota API & 1 log request per transaksi untuk cek status invoice
+        if (!isBackgroundPoll) {
+            const firstHit = await Transaction.findOneAndUpdate(
+                { _id: trx._id, invoiceApiQuotaCharged: { $ne: true } },
+                { $set: { invoiceApiQuotaCharged: true } },
+                { new: true }
+            );
+            if (firstHit) {
+                if (user.dailyQuotaUsed >= user.dailyQuotaLimit) {
+                    await Transaction.updateOne({ _id: trx._id }, { $set: { invoiceApiQuotaCharged: false } }).catch(() => {});
+                    return sendApiError(
+                        res,
+                        429,
+                        'QUOTA_EXCEEDED',
+                        `Kuota API harian ArulzXD Pay Anda (${user.dailyQuotaLimit} request/hari) telah habis.`,
+                        {
+                            quota: {
+                                used: user.dailyQuotaUsed,
+                                limit: user.dailyQuotaLimit,
+                                plan: user.plan
+                            },
+                            upgrade_url: '/plans'
+                        }
+                    );
+                }
+                quotaChargedNow = await chargeSingleApiQuotaAndLog(user, req, 200, req.apiStartTime || Date.now());
+            }
         }
 
         await verifySingleTransaction(user, trx);
@@ -1369,7 +1463,9 @@ app.get('/api/v1/qris/invoice/:invoiceId', requireApiKey, async (req, res) => {
             expired_at: trx.expiredAt,
             qris_string: trx.qrisString,
             qris: trx.qrisString,
-            qr_string: trx.qrisString
+            qr_string: trx.qrisString,
+            quota_charged: quotaChargedNow,
+            background_poll: isBackgroundPoll || !quotaChargedNow
         };
 
         res.json({
@@ -1378,7 +1474,112 @@ app.get('/api/v1/qris/invoice/:invoiceId', requireApiKey, async (req, res) => {
             data: responseData
         });
     } catch (err) {
+        res.status(500).json({ status: false, error_code: 'INTERNAL_SERVER_ERROR', message: err.message });
+    }
+});
+
+// Endpoint background polling otomatis per user login (0 kuota API, 0 spam ApiLog)
+app.get('/api/dashboard/invoices/poll-background', requireUser, async (req, res) => {
+    try {
+        const pendingTrxs = await Transaction.find({
+            userId: req.user._id,
+            status: 'pending'
+        }).sort({ createdAt: -1 }).limit(10);
+
+        const updates = [];
+        for (const trx of pendingTrxs) {
+            await verifySingleTransaction(req.user, trx);
+            updates.push({
+                invoiceId: trx.invoiceId,
+                status: trx.status,
+                paidAt: trx.paidAt || null
+            });
+        }
+        res.json({ status: true, checked: updates.length, updates });
+    } catch (err) {
         res.status(500).json({ status: false, message: err.message });
+    }
+});
+
+// Endpoint wajib Canvas untuk menampilkan & mengekstrak QRIS (/api/v1/qris/extract)
+async function buildQrisCanvasExtractResponse(user, body) {
+    const rawQris = String(body?.qris_string || body?.qris || '').trim().replace(/\s+/g, '');
+    const invoiceId = String(body?.invoice_id || body?.invoiceId || '').trim();
+    let targetQris = rawQris;
+    let trxRef = null;
+
+    if (!targetQris && invoiceId) {
+        trxRef = await Transaction.findOne({ invoiceId, userId: user._id });
+        if (!trxRef) {
+            const e = new Error(`Invoice ID "${invoiceId}" tidak ditemukan.`);
+            e.code = 'INVOICE_NOT_FOUND';
+            e.httpStatus = 404;
+            throw e;
+        }
+        targetQris = trxRef.qrisString;
+    }
+
+    if (!targetQris) {
+        const e = new Error('Parameter qris_string atau invoice_id wajib diisi untuk merender Canvas QRIS.');
+        e.code = 'CANVAS_REQUIRED';
+        e.httpStatus = 400;
+        throw e;
+    }
+
+    const decoded = decodeQrisPayload(targetQris);
+    if (!decoded.isValidCrc) {
+        const e = new Error('Checksum CRC16 QRIS tidak valid sehingga Canvas QRIS ditolak.');
+        e.code = 'INVALID_QRIS_PAYLOAD';
+        e.httpStatus = 400;
+        throw e;
+    }
+
+    const themeId = Math.max(1, Math.min(10, Number.parseInt(body?.theme_id || user.premiumQrisTheme || 1, 10) || 1));
+    const merchantName = String(body?.merchant_name || decoded.merchantName || user.gopayMerchant?.merchantName || 'ARULZXD PAY').toUpperCase();
+
+    const qrBuffer = await QRCode.toBuffer(targetQris, {
+        type: 'png',
+        errorCorrectionLevel: 'M',
+        margin: 2,
+        width: 560,
+        color: { dark: '#000000', light: '#FFFFFFFF' }
+    });
+    const bgBuffer = await sharp(qrisThemeSvg(themeId, merchantName)).png().toBuffer();
+    const canvasBuffer = await sharp(bgBuffer)
+        .composite([{ input: qrBuffer, left: 320, top: 510 }])
+        .png()
+        .toBuffer();
+
+    const dataUrl = `data:image/png;base64,${canvasBuffer.toString('base64')}`;
+
+    return {
+        canvas_required: true,
+        render_mode: 'canvas',
+        invoice_id: trxRef?.invoiceId || invoiceId || null,
+        merchant_name: merchantName,
+        amount: trxRef?.amount ?? decoded.amount ?? null,
+        total_amount: trxRef?.totalAmount ?? decoded.amount ?? null,
+        qris_string: targetQris,
+        qris_canvas_base64: dataUrl,
+        extracted: decoded
+    };
+}
+
+app.post('/api/v1/qris/extract', requireApiKey, async (req, res) => {
+    try {
+        const data = await buildQrisCanvasExtractResponse(req.merchantUser, req.body || {});
+        res.json({
+            status: true,
+            ...data,
+            data
+        });
+    } catch (err) {
+        return sendApiError(
+            res,
+            err.httpStatus || 400,
+            err.code || 'INVALID_QRIS_PAYLOAD',
+            err.message || 'Gagal mengekstrak & merender Canvas QRIS.'
+        );
     }
 });
 
@@ -1386,12 +1587,12 @@ app.post('/api/v1/qris/decode', requireApiKey, (req, res) => {
     try {
         const { qris_string } = req.body;
         if (!qris_string) {
-            return res.status(400).json({ status: false, message: 'Parameter qris_string wajib diisi.' });
+            return sendApiError(res, 400, 'INVALID_QRIS_PAYLOAD', 'Parameter qris_string wajib diisi.');
         }
         const decoded = decodeQrisPayload(qris_string);
         res.json({ status: true, data: decoded });
     } catch (err) {
-        res.status(400).json({ status: false, message: err.message });
+        return sendApiError(res, 400, 'INVALID_QRIS_PAYLOAD', err.message);
     }
 });
 
