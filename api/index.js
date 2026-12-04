@@ -362,12 +362,27 @@ async function requireApiKey(req, res, next) {
     req.merchantUser = user;
 
     const cleanPath = req.originalUrl.split('?')[0];
-    const isBackgroundPoll = req.headers['x-background-poll'] === '1' || req.query?.background === '1';
-    const isInvoiceStatusRoute = req.method === 'GET' && cleanPath.startsWith('/api/v1/qris/invoice/');
+    const isInvoiceStatusRoute = req.method === 'GET' && (
+        cleanPath.startsWith('/api/v1/qris/invoice/') ||
+        cleanPath.startsWith('/api/v1/qris/status/')
+    );
 
-    // Background polling atau pengecekan status invoice berulang tidak memakan kuota & tidak memenuhi log
-    if (isBackgroundPoll || isInvoiceStatusRoute) {
-        req.skipAutoQuotaLog = true;
+    const isCreateRoute = req.method === 'POST' && cleanPath === '/api/v1/qris/create';
+
+    // Kedua endpoint ini melakukan charge di handler setelah transaksi valid dibuat/
+    // ditemukan. Status memakai marker idempotensi per invoice.
+    if (isInvoiceStatusRoute) {
+        // Handler memutuskan berdasarkan marker invoice. Invoice yang sudah pernah
+        // ditagih tetap boleh dicek walaupun kuota harian akun telah habis.
+        return next();
+    }
+    if (isCreateRoute) {
+        if (user.dailyQuotaUsed >= user.dailyQuotaLimit) {
+            return sendApiError(res, 429, 'QUOTA_EXCEEDED',
+                `Kuota API harian ArulzXD Pay Anda (${user.dailyQuotaLimit} request/hari) telah habis.`,
+                { quota: { used: user.dailyQuotaUsed, limit: user.dailyQuotaLimit, plan: user.plan }, upgrade_url: '/plans' });
+        }
+        req.deferApiQuotaCharge = true;
         return next();
     }
 
@@ -1324,11 +1339,11 @@ app.post('/api/v1/qris/create', requireApiKey, async (req, res) => {
         const referenceId = String(req.body.reference_id || '').trim().slice(0, 100);
         const useUniqueCode = req.body.unique_code !== false && req.body.unique_code !== 'false';
         const requestedExpiry = req.body.expiry_minutes == null ? 15 : Number(req.body.expiry_minutes);
-        if (!Number.isFinite(requestedExpiry) || requestedExpiry !== 15) return res.status(400).json({ status: false, message: 'Masa berlaku invoice ditetapkan 15 menit.' });
+        if (!Number.isFinite(requestedExpiry) || requestedExpiry !== 15) return sendApiError(res, 400, 'INVALID_EXPIRY', 'Masa berlaku invoice ditetapkan 15 menit.');
         const expiryMinutes = 15;
 
         if (!Number.isSafeInteger(amount) || amount < 100 || amount > 100000000) {
-            return res.status(400).json({ status: false, message: 'Minimal nominal transaksi adalah Rp 100.' });
+            return sendApiError(res, 400, 'INVALID_AMOUNT', 'Nominal transaksi harus berupa bilangan bulat antara Rp100 dan Rp100.000.000.');
         }
 
         let uniqueCode = 0;
@@ -1369,6 +1384,16 @@ app.post('/api/v1/qris/create', requireApiKey, async (req, res) => {
             expiredAt
         });
 
+        // Charge hanya setelah invoice berhasil dibuat: request invalid/gagal tidak
+        // menghabiskan kuota dan tidak membuat baris log request.
+        const createCharged = await chargeSingleApiQuotaAndLog(user, req, 200, req.apiStartTime || Date.now());
+        if (!createCharged) {
+            await Transaction.deleteOne({ _id: trx._id }).catch(() => {});
+            return sendApiError(res, 429, 'QUOTA_EXCEEDED',
+                `Kuota API harian ArulzXD Pay Anda (${user.dailyQuotaLimit} request/hari) telah habis.`,
+                { quota: { used: user.dailyQuotaUsed, limit: user.dailyQuotaLimit, plan: user.plan }, upgrade_url: '/plans' });
+        }
+
         const responseData = {
             invoice_id: trx.invoiceId,
             invoiceId: trx.invoiceId,
@@ -1392,11 +1417,11 @@ app.post('/api/v1/qris/create', requireApiKey, async (req, res) => {
             data: responseData
         });
     } catch (err) {
-        res.status(500).json({ status: false, message: err.message });
+        sendApiError(res, 500, 'INVOICE_CREATE_FAILED', 'Gagal membuat invoice QRIS. Silakan coba kembali.');
     }
 });
 
-app.get('/api/v1/qris/invoice/:invoiceId', requireApiKey, async (req, res) => {
+async function handleInvoiceStatus(req, res) {
     try {
         const user = req.merchantUser;
         const trx = await Transaction.findOne({
@@ -1405,48 +1430,35 @@ app.get('/api/v1/qris/invoice/:invoiceId', requireApiKey, async (req, res) => {
         });
 
         if (!trx) {
-            return sendApiError(
-                res,
-                404,
-                'INVOICE_NOT_FOUND',
-                `Invoice ID "${req.params.invoiceId}" tidak ditemukan atau bukan milik akun API Key ini.`
-            );
+            return sendApiError(res, 404, 'INVOICE_NOT_FOUND',
+                `Invoice ID "${req.params.invoiceId}" tidak ditemukan atau bukan milik akun API Key ini.`);
         }
 
-        const isBackgroundPoll = req.headers['x-background-poll'] === '1' || req.query?.background === '1';
+        // Satu invoice hanya dapat menagih satu kuota dan menghasilkan satu log,
+        // meskipun client melakukan polling berulang. Marker disimpan di schema MongoDB.
         let quotaChargedNow = false;
+        const firstHit = await Transaction.findOneAndUpdate(
+            { _id: trx._id, invoiceApiQuotaCharged: { $ne: true } },
+            { $set: { invoiceApiQuotaCharged: true } },
+            { new: true }
+        );
 
-        // Hanya pakai 1 kuota API & 1 log request per transaksi untuk cek status invoice
-        if (!isBackgroundPoll) {
-            const firstHit = await Transaction.findOneAndUpdate(
-                { _id: trx._id, invoiceApiQuotaCharged: { $ne: true } },
-                { $set: { invoiceApiQuotaCharged: true } },
-                { new: true }
-            );
-            if (firstHit) {
-                if (user.dailyQuotaUsed >= user.dailyQuotaLimit) {
-                    await Transaction.updateOne({ _id: trx._id }, { $set: { invoiceApiQuotaCharged: false } }).catch(() => {});
-                    return sendApiError(
-                        res,
-                        429,
-                        'QUOTA_EXCEEDED',
-                        `Kuota API harian ArulzXD Pay Anda (${user.dailyQuotaLimit} request/hari) telah habis.`,
-                        {
-                            quota: {
-                                used: user.dailyQuotaUsed,
-                                limit: user.dailyQuotaLimit,
-                                plan: user.plan
-                            },
-                            upgrade_url: '/plans'
-                        }
-                    );
-                }
-                quotaChargedNow = await chargeSingleApiQuotaAndLog(user, req, 200, req.apiStartTime || Date.now());
+        if (firstHit) {
+            const charged = await chargeSingleApiQuotaAndLog(user, req, 200, req.apiStartTime || Date.now());
+            if (!charged) {
+                await Transaction.updateOne(
+                    { _id: trx._id, invoiceApiQuotaCharged: true },
+                    { $set: { invoiceApiQuotaCharged: false } }
+                ).catch(() => {});
+                return sendApiError(res, 429, 'QUOTA_EXCEEDED',
+                    `Kuota API harian ArulzXD Pay Anda (${user.dailyQuotaLimit} request/hari) telah habis.`,
+                    { quota: { used: user.dailyQuotaUsed, limit: user.dailyQuotaLimit, plan: user.plan }, upgrade_url: '/plans' });
             }
+            quotaChargedNow = true;
         }
 
+        // Verifikasi mutasi tetap berjalan di server; pengulangan status tidak menagih kuota.
         await verifySingleTransaction(user, trx);
-
         const responseData = {
             invoice_id: trx.invoiceId,
             invoiceId: trx.invoiceId,
@@ -1465,18 +1477,16 @@ app.get('/api/v1/qris/invoice/:invoiceId', requireApiKey, async (req, res) => {
             qris: trx.qrisString,
             qr_string: trx.qrisString,
             quota_charged: quotaChargedNow,
-            background_poll: isBackgroundPoll || !quotaChargedNow
+            quota_policy: '1 request per invoice'
         };
-
-        res.json({
-            status: true,
-            ...responseData,
-            data: responseData
-        });
+        return res.json({ status: true, ...responseData, data: responseData });
     } catch (err) {
-        res.status(500).json({ status: false, error_code: 'INTERNAL_SERVER_ERROR', message: err.message });
+        return sendApiError(res, 500, 'INTERNAL_SERVER_ERROR', 'Terjadi kesalahan saat memeriksa status invoice.');
     }
-});
+}
+
+app.get('/api/v1/qris/invoice/:invoiceId', requireApiKey, handleInvoiceStatus);
+app.get('/api/v1/qris/status/:invoiceId', requireApiKey, handleInvoiceStatus);
 
 // Endpoint background polling otomatis per user login (0 kuota API, 0 spam ApiLog)
 app.get('/api/dashboard/invoices/poll-background', requireUser, async (req, res) => {
@@ -1498,88 +1508,6 @@ app.get('/api/dashboard/invoices/poll-background', requireUser, async (req, res)
         res.json({ status: true, checked: updates.length, updates });
     } catch (err) {
         res.status(500).json({ status: false, message: err.message });
-    }
-});
-
-// Endpoint wajib Canvas untuk menampilkan & mengekstrak QRIS (/api/v1/qris/extract)
-async function buildQrisCanvasExtractResponse(user, body) {
-    const rawQris = String(body?.qris_string || body?.qris || '').trim().replace(/\s+/g, '');
-    const invoiceId = String(body?.invoice_id || body?.invoiceId || '').trim();
-    let targetQris = rawQris;
-    let trxRef = null;
-
-    if (!targetQris && invoiceId) {
-        trxRef = await Transaction.findOne({ invoiceId, userId: user._id });
-        if (!trxRef) {
-            const e = new Error(`Invoice ID "${invoiceId}" tidak ditemukan.`);
-            e.code = 'INVOICE_NOT_FOUND';
-            e.httpStatus = 404;
-            throw e;
-        }
-        targetQris = trxRef.qrisString;
-    }
-
-    if (!targetQris) {
-        const e = new Error('Parameter qris_string atau invoice_id wajib diisi untuk merender Canvas QRIS.');
-        e.code = 'CANVAS_REQUIRED';
-        e.httpStatus = 400;
-        throw e;
-    }
-
-    const decoded = decodeQrisPayload(targetQris);
-    if (!decoded.isValidCrc) {
-        const e = new Error('Checksum CRC16 QRIS tidak valid sehingga Canvas QRIS ditolak.');
-        e.code = 'INVALID_QRIS_PAYLOAD';
-        e.httpStatus = 400;
-        throw e;
-    }
-
-    const themeId = Math.max(1, Math.min(10, Number.parseInt(body?.theme_id || user.premiumQrisTheme || 1, 10) || 1));
-    const merchantName = String(body?.merchant_name || decoded.merchantName || user.gopayMerchant?.merchantName || 'ARULZXD PAY').toUpperCase();
-
-    const qrBuffer = await QRCode.toBuffer(targetQris, {
-        type: 'png',
-        errorCorrectionLevel: 'M',
-        margin: 2,
-        width: 560,
-        color: { dark: '#000000', light: '#FFFFFFFF' }
-    });
-    const bgBuffer = await sharp(qrisThemeSvg(themeId, merchantName)).png().toBuffer();
-    const canvasBuffer = await sharp(bgBuffer)
-        .composite([{ input: qrBuffer, left: 320, top: 510 }])
-        .png()
-        .toBuffer();
-
-    const dataUrl = `data:image/png;base64,${canvasBuffer.toString('base64')}`;
-
-    return {
-        canvas_required: true,
-        render_mode: 'canvas',
-        invoice_id: trxRef?.invoiceId || invoiceId || null,
-        merchant_name: merchantName,
-        amount: trxRef?.amount ?? decoded.amount ?? null,
-        total_amount: trxRef?.totalAmount ?? decoded.amount ?? null,
-        qris_string: targetQris,
-        qris_canvas_base64: dataUrl,
-        extracted: decoded
-    };
-}
-
-app.post('/api/v1/qris/extract', requireApiKey, async (req, res) => {
-    try {
-        const data = await buildQrisCanvasExtractResponse(req.merchantUser, req.body || {});
-        res.json({
-            status: true,
-            ...data,
-            data
-        });
-    } catch (err) {
-        return sendApiError(
-            res,
-            err.httpStatus || 400,
-            err.code || 'INVALID_QRIS_PAYLOAD',
-            err.message || 'Gagal mengekstrak & merender Canvas QRIS.'
-        );
     }
 });
 
