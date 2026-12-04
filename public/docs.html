@@ -215,6 +215,14 @@ input,textarea{border-radius:7px!important}
 @media(max-width:640px){.neo-rect,.neo-box{box-shadow:3px 3px 0 var(--neo-ink)!important}}
 </style>
 
+<style id="docs-smooth-refresh">
+html{scroll-behavior:smooth}body{background-color:#f5f1e5}
+.neo-rect{border-radius:14px;box-shadow:5px 5px 0 #171717;transition:transform .18s ease,box-shadow .18s ease}
+.neo-rect:hover{transform:translateY(-2px);box-shadow:6px 7px 0 #171717}
+button,a,input,select,textarea{transition:color .16s ease,background-color .16s ease,border-color .16s ease,transform .16s ease,box-shadow .16s ease}
+pre{border-radius:10px;line-height:1.65}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+</style>
 </head>
 <body class="font-sans antialiased text-black min-h-screen pb-32 selection:bg-neoYellow selection:text-black">
 
@@ -242,7 +250,7 @@ input,textarea{border-radius:7px!important}
         <section class="neo-rect bg-white p-6 space-y-3">
             <span class="bg-neoGreen border-2 border-black px-2.5 py-0.5 font-cyber font-extrabold text-xs uppercase">REST API V1</span>
             <h1 class="font-cyber font-extrabold text-2xl sm:text-3xl uppercase">Dokumentasi Integrasi ArulzXD Pay Gateway</h1>
-            <p class="text-sm font-bold text-slate-700">Sertakan header <code class="bg-neoYellow px-1.5 py-0.5 border border-black font-mono">x-api-key: axp_live_xxx</code> pada setiap permintaan API. <strong>Aturan Hemat Kuota (1x Pakai):</strong> <code class="font-mono">POST /api/v1/qris/create</code> hanya memakai <strong>1 kuota</strong> dan <code class="font-mono">GET /api/v1/qris/invoice/:invoiceId</code> hanya memakai <strong>1 kuota per transaksi</strong> (1 log request). Polling latar belakang berikutnya otomatis berjalan tanpa mengurangi kuota API.</p>
+            <p class="text-sm font-bold text-slate-700">Sertakan header <code class="bg-neoYellow px-1.5 py-0.5 border border-black font-mono">x-api-key: axp_live_xxx</code> pada setiap permintaan API. <strong>Aturan Hemat Kuota (1x Pakai):</strong> <code class="font-mono">POST /api/v1/qris/create</code> hanya memakai <strong>1 kuota untuk invoice yang berhasil dibuat</strong> dan <code class="font-mono">GET /api/v1/qris/invoice/:invoiceId</code> hanya memakai <strong>1 kuota per transaksi</strong> (1 log request). Polling latar belakang berikutnya otomatis berjalan tanpa mengurangi kuota API.</p>
         </section>
 
         <!-- ENDPOINT 1 -->
@@ -277,7 +285,7 @@ const result = await response.json();</pre>
                 <span class="bg-black text-neoYellow font-cyber text-[10px] font-extrabold px-2 py-0.5">AUTO CEK MUTASI</span>
             </div>
             <div class="p-5 space-y-4">
-                <p class="text-xs font-bold">Mengecek status invoice sekaligus melakukan pencocokan mutasi masuk ke jurnal GoPay Merchant secara real-time. Disarankan polling setiap 10–15 detik.</p>
+                <p class="text-xs font-bold">Mengecek status invoice sekaligus melakukan pencocokan mutasi masuk ke jurnal GoPay Merchant secara real-time. Pemeriksaan status pertama untuk invoice menggunakan 1 kuota dan membuat 1 log. Request status berikutnya untuk invoice yang sama tidak menambah kuota maupun log; atur polling secara wajar (misalnya 20–30 detik).</p>
                 <pre class="p-4 bg-neoBg border-2 border-black font-mono text-xs font-bold overflow-x-auto">const res = await fetch('https://haqqiofficial.web.id/api/v1/qris/invoice/INV-1796281920-A4F1', {
   headers: { 'x-api-key': 'axp_live_isi_api_key_anda' }
 });
@@ -286,30 +294,30 @@ const data = await res.json();
             </div>
         </section>
 
-        <!-- ENDPOINT 3: EXTRACT & WAJIB CANVAS QRIS -->
+        <!-- ENDPOINT 3: STATUS TRANSAKSI -->
         <section class="neo-rect bg-white overflow-hidden">
             <div class="bg-neoGreen border-b-[3px] border-black px-5 py-3 flex items-center justify-between">
-                <span class="font-mono font-extrabold text-sm">POST /api/v1/qris/extract</span>
-                <span class="bg-black text-neoYellow font-cyber text-[10px] font-extrabold px-2 py-0.5">WAJIB CANVAS QRIS</span>
+                <span class="font-mono font-extrabold text-sm">GET /api/v1/qris/status/:invoiceId</span>
+                <span class="bg-black text-neoYellow font-cyber text-[10px] font-extrabold px-2 py-0.5">CEK STATUS</span>
             </div>
             <div class="p-5 space-y-4">
-                <p class="text-xs font-bold">Mengekstrak payload EMVCo QRIS sekaligus merender gambar <strong>Canvas PNG</strong> (<code class="font-mono">canvas_required: true</code>). Wajib digunakan untuk menampilkan QRIS ke layar pembeli via <code class="font-mono">&lt;canvas&gt;</code> atau <code class="font-mono">qris_canvas_base64</code>.</p>
-                <pre class="p-4 bg-neoBg border-2 border-black font-mono text-xs font-bold overflow-x-auto">const res = await fetch('https://haqqiofficial.web.id/api/v1/qris/extract', {
-  method: 'POST',
-  headers: {
-    'Content-Type': 'application/json',
-    'x-api-key': 'axp_live_isi_api_key_anda'
-  },
-  body: JSON.stringify({
-    qris_string: '000201010212...',
-    invoice_id: 'INV-1796281920-A4F1',
-    theme_id: 1
-  })
+                <p class="text-xs font-bold">Alias endpoint untuk memeriksa status transaksi. Gunakan setelah invoice dibuat. Status: <code>pending</code>, <code>paid</code>, atau <code>expired</code>. Endpoint invoice dan status berbagi satu penanda kuota: maksimal satu kuota dan satu log per invoice.</p>
+                <pre class="p-4 bg-neoBg border-2 border-black font-mono text-xs font-bold overflow-x-auto">const res = await fetch('https://haqqiofficial.web.id/api/v1/qris/status/INV-1796281920-A4F1', {
+  headers: { 'x-api-key': 'axp_live_isi_api_key_anda' }
 });
 const result = await res.json();
-// result.data.canvas_required === true
-// result.data.qris_canvas_base64 => "data:image/png;base64,..."
-// result.data.extracted => { merchantName, merchantCity, amount, isValidCrc }</pre>
+console.log(result.data.status); // pending | paid | expired</pre>
+            </div>
+        </section>
+
+        <!-- CANVAS QRIS PREMIUM -->
+        <section class="neo-rect bg-white overflow-hidden">
+            <div class="bg-neoYellow border-b-[3px] border-black px-5 py-3 flex items-center justify-between">
+                <span class="font-mono font-extrabold text-sm">CANVAS QRIS PREMIUM</span>
+                <span class="bg-black text-neoYellow font-cyber text-[10px] font-extrabold px-2 py-0.5">PROFILE</span>
+            </div>
+            <div class="p-5 space-y-2">
+                <p class="text-xs font-bold">Canvas QRIS bukan endpoint publik dan tidak memakai kuota API. Pelanggan Pro/Business aktif dapat memilih tema di halaman Profile lalu menekan Generate Canvas QRIS. Tema yang dipilih disimpan dan dipakai saat canvas dibuat. Endpoint lama <code>/api/v1/qris/extract</code> telah dihentikan; gunakan <code>qris_string</code> dari response create untuk membuat QR secara lokal pada aplikasi integrator.</p>
             </div>
         </section>
 
@@ -358,8 +366,8 @@ const result = await res.json();
                             </tr>
                             <tr>
                                 <td class="p-2.5 border-r-2 border-black">400</td>
-                                <td class="p-2.5 border-r-2 border-black text-rose-700">CANVAS_REQUIRED / INVALID_QRIS_PAYLOAD</td>
-                                <td class="p-2.5 font-sans">Payload QRIS tidak valid atau wajib dirender ke Canvas PNG.</td>
+                                <td class="p-2.5 border-r-2 border-black text-rose-700">INVALID_QRIS_PAYLOAD</td>
+                                <td class="p-2.5 font-sans">Payload QRIS yang dikirim ke endpoint decode tidak valid.</td>
                             </tr>
                         </tbody>
                     </table>

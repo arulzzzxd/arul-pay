@@ -219,6 +219,18 @@ input,textarea{border-radius:7px!important}
 </style>
 
 
+<style id="arulzxd-smooth-ui">
+html{scroll-behavior:smooth}
+body{animation:axpPageIn .22s ease-out}
+@keyframes axpPageIn{from{opacity:.88;transform:translateY(3px)}to{opacity:1;transform:translateY(0)}}
+button,a,[role="button"],input,select,textarea{transition:background-color .16s ease,color .16s ease,border-color .16s ease,box-shadow .16s ease,transform .16s ease}
+button:not(:disabled):active,[role="button"]:active{transform:translateY(1px)}
+.neo-rect,.neo-box,.panel,.card,.stat-card{transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease}
+input:focus,select:focus,textarea:focus{outline:2px solid #087653;outline-offset:2px}
+button:focus-visible,a:focus-visible{outline:3px solid #087653;outline-offset:3px}
+@media(hover:hover){.neo-rect:hover,.neo-box:hover,.panel:hover,.card:hover,.stat-card:hover{transform:translateY(-2px)}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}body{animation:none}*,*::before,*::after{transition:none!important;animation:none!important}}
+</style>
 </head>
 <body class="font-sans antialiased text-black min-h-screen pb-32 selection:bg-neoYellow selection:text-black">
 
@@ -1601,7 +1613,7 @@ input,textarea{border-radius:7px!important}
             try {
                 const hasPending = (currentDashboardData?.recentTransactions || []).some((t) => t.status === 'pending');
                 if (!hasPending) return;
-                const res = await fetch('/api/dashboard/invoices/poll-background');
+                const res = await fetch('/api/dashboard/invoices/poll-background', { headers: { 'X-Background-Poll': '1' }, cache: 'no-store' });
                 if (!res.ok) return;
                 const data = await res.json();
                 if (data?.updates?.some((u) => u.status === 'paid' || u.status === 'expired')) {
@@ -1612,10 +1624,9 @@ input,textarea{border-radius:7px!important}
 
         document.addEventListener('DOMContentLoaded', async () => {
             await loadDashboard();
-            autoDashboardPollTimer = setInterval(async () => {
-                await runUserBackgroundInvoicePoll();
-                await loadDashboard(false);
-            }, 10000);
+            // Polling internal memakai sesi dashboard, tidak memanggil endpoint API-key dan tidak menambah kuota/log.
+            // Interval 30 detik mengurangi request berulang tanpa mengubah kuota API publik.
+            autoDashboardPollTimer = setInterval(runUserBackgroundInvoicePoll, 30000);
 
             const params = new URLSearchParams(window.location.search);
             const buyPlan = params.get('buy');

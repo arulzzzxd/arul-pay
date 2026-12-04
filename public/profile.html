@@ -224,6 +224,18 @@ input,textarea{border-radius:7px!important}
 .theme-1{background:linear-gradient(135deg,#1ae5ff 0 24%,#fff8d6 24% 72%,#ff4d6d 72%)}.theme-2{background:repeating-linear-gradient(0deg,#075b43 0 8px,#087653 8px 16px)}.theme-3{background:radial-gradient(circle at 80% 15%,#1ae5ff 0 10%,transparent 11%),#101827}.theme-4{background:linear-gradient(135deg,#ff704d,#ffcf5a 55%,#ff4d8d)}.theme-5{background:linear-gradient(135deg,#d8b4fe,#f5e9ff 55%,#9b7bdb)}.theme-6{background:linear-gradient(135deg,#063970,#28a8d8 55%,#b6edff)}.theme-7{background:repeating-linear-gradient(135deg,#fff 0 10px,#ddd 10px 12px)}.theme-8{background:linear-gradient(135deg,#b8f28b,#54d6b0 55%,#eaffc5)}.theme-9{background:linear-gradient(135deg,#101d3b,#b88b36 55%,#f5d98c)}.theme-10{background:linear-gradient(135deg,#f4ead5 0 45%,#ffdf4f 45% 65%,#d896ff 65%)}
 .qris-theme-name{font-size:11px;font-weight:900;line-height:1.2}.qris-theme-desc{font-size:9px;font-weight:700;color:#625d51;line-height:1.25}
 </style>
+<style id="arulzxd-smooth-ui">
+html{scroll-behavior:smooth}
+body{animation:axpPageIn .22s ease-out}
+@keyframes axpPageIn{from{opacity:.88;transform:translateY(3px)}to{opacity:1;transform:translateY(0)}}
+button,a,[role="button"],input,select,textarea{transition:background-color .16s ease,color .16s ease,border-color .16s ease,box-shadow .16s ease,transform .16s ease}
+button:not(:disabled):active,[role="button"]:active{transform:translateY(1px)}
+.neo-rect,.neo-box,.panel,.card,.stat-card{transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease}
+input:focus,select:focus,textarea:focus{outline:2px solid #087653;outline-offset:2px}
+button:focus-visible,a:focus-visible{outline:3px solid #087653;outline-offset:3px}
+@media(hover:hover){.neo-rect:hover,.neo-box:hover,.panel:hover,.card:hover,.stat-card:hover{transform:translateY(-2px)}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}body{animation:none}*,*::before,*::after{transition:none!important;animation:none!important}}
+</style>
 </head>
 <body class="font-sans antialiased text-black min-h-screen pb-32 selection:bg-neoYellow selection:text-black">
 

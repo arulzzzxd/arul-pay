@@ -21,6 +21,18 @@
 .neo-select-option:disabled{opacity:.45;cursor:not-allowed}
 @media(max-width:640px){.neo-select-trigger{padding:9px 11px;font-size:12px}.neo-select-option{padding:9px 10px;font-size:12px}}
 </style>
+<style id="arulzxd-smooth-ui">
+html{scroll-behavior:smooth}
+body{animation:axpPageIn .22s ease-out}
+@keyframes axpPageIn{from{opacity:.88;transform:translateY(3px)}to{opacity:1;transform:translateY(0)}}
+button,a,[role="button"],input,select,textarea{transition:background-color .16s ease,color .16s ease,border-color .16s ease,box-shadow .16s ease,transform .16s ease}
+button:not(:disabled):active,[role="button"]:active{transform:translateY(1px)}
+.neo-rect,.neo-box,.panel,.card,.stat-card{transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease}
+input:focus,select:focus,textarea:focus{outline:2px solid #087653;outline-offset:2px}
+button:focus-visible,a:focus-visible{outline:3px solid #087653;outline-offset:3px}
+@media(hover:hover){.neo-rect:hover,.neo-box:hover,.panel:hover,.card:hover,.stat-card:hover{transform:translateY(-2px)}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}body{animation:none}*,*::before,*::after{transition:none!important;animation:none!important}}
+</style>
 </head><body><header class="top"><div class="brand">ArulzXD <span style="background:#171717;color:#ffdf4f;padding:2px 6px">Pay</span></div></header><main><section class="panel"><div class="head">QRIS Merchant</div><div class="content"><div id="status">Memuat status merchant…</div>
 <form id="invoiceForm" style="display:none;margin-top:18px">
 <label for="amount"><strong>Nominal invoice (Rp)</strong></label><input id="amount" type="number" min="100" max="100000000" step="1" value="10000" required>

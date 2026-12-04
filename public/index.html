@@ -216,6 +216,18 @@ input,textarea{border-radius:7px!important}
 @media(max-width:640px){.neo-rect,.neo-box{box-shadow:3px 3px 0 var(--neo-ink)!important}}
 </style>
 
+<style id="arulzxd-smooth-ui">
+html{scroll-behavior:smooth}
+body{animation:axpPageIn .22s ease-out}
+@keyframes axpPageIn{from{opacity:.88;transform:translateY(3px)}to{opacity:1;transform:translateY(0)}}
+button,a,[role="button"],input,select,textarea{transition:background-color .16s ease,color .16s ease,border-color .16s ease,box-shadow .16s ease,transform .16s ease}
+button:not(:disabled):active,[role="button"]:active{transform:translateY(1px)}
+.neo-rect,.neo-box,.panel,.card,.stat-card{transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease}
+input:focus,select:focus,textarea:focus{outline:2px solid #087653;outline-offset:2px}
+button:focus-visible,a:focus-visible{outline:3px solid #087653;outline-offset:3px}
+@media(hover:hover){.neo-rect:hover,.neo-box:hover,.panel:hover,.card:hover,.stat-card:hover{transform:translateY(-2px)}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}body{animation:none}*,*::before,*::after{transition:none!important;animation:none!important}}
+</style>
 </head>
 <body class="font-sans antialiased text-black min-h-screen pb-32 selection:bg-neoYellow selection:text-black">
 
