@@ -24,7 +24,7 @@
       "dest": "/api/index.js"
     },
     {
-      "src": "^/(login|dashboard|console|docs|profile)$",
+      "src": "^/(login|dashboard|console|docs|profile|transactions|qris|payout|plans)$",
       "dest": "/api/index.js"
     },
     {
