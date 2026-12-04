@@ -2,9 +2,17 @@ import express from 'express';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import crypto from 'crypto';
+import dns from 'node:dns/promises';
+import net from 'node:net';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import cookieParser from 'cookie-parser';
+import helmet from 'helmet';
+import rateLimit from 'express-rate-limit';
+import multer from 'multer';
+import sharp from 'sharp';
+import jsQR from 'jsqr';
+import QRCode from 'qrcode';
 
 import { config, PLANS } from '../lib/config.js';
 import { connectDB } from '../lib/db.js';
@@ -23,6 +31,42 @@ const publicDir = path.join(__dirname, '..', 'public');
 
 const app = express();
 app.set('trust proxy', 1);
+app.disable('x-powered-by');
+app.use(helmet({ contentSecurityPolicy: false, crossOriginEmbedderPolicy: false }));
+const imageUpload = multer({
+    storage: multer.memoryStorage(),
+    limits: { fileSize: 4 * 1024 * 1024, files: 1 },
+    fileFilter: (_req, file, cb) => {
+        const allowed = ['image/png', 'image/jpeg', 'image/webp'];
+        cb(allowed.includes(file.mimetype) ? null : new Error('Format gambar harus PNG, JPG, atau WEBP.'), allowed.includes(file.mimetype));
+    }
+});
+function isPrivateIp(ip) {
+    if (net.isIPv4(ip)) {
+        const [a,b] = ip.split('.').map(Number);
+        return a === 10 || a === 127 || a === 0 || (a === 169 && b === 254) ||
+            (a === 172 && b >= 16 && b <= 31) || (a === 192 && b === 168) ||
+            (a === 100 && b >= 64 && b <= 127) || a >= 224 ||
+            (a === 192 && b === 0) || (a === 198 && (b === 18 || b === 19));
+    }
+    if (net.isIPv6(ip)) {
+        const normalized = ip.toLowerCase();
+        // Only globally routable 2000::/3 is allowed; this also blocks mapped IPv4.
+        return !(normalized.startsWith('2') || normalized.startsWith('3')) ||
+            normalized.startsWith('2001:db8:') || normalized.startsWith('2001:10:');
+    }
+    return true;
+}
+async function assertSafeWebhook(raw) {
+    const u = new URL(raw);
+    if (u.protocol !== 'https:' || u.username || u.password) throw new Error('Webhook wajib menggunakan HTTPS dan tanpa kredensial URL.');
+    const host = u.hostname.toLowerCase();
+    if (host === 'localhost' || host.endsWith('.localhost') || host.endsWith('.local')) throw new Error('Host webhook tidak diizinkan.');
+    const ips = net.isIP(host) ? [host] : (await dns.lookup(host, { all: true })).map(x => x.address);
+    if (!ips.length || ips.some(isPrivateIp)) throw new Error('Alamat IP webhook tidak diizinkan.');
+    return u.toString();
+}
+
 
 const GOOGLE_CLIENT_ID = config.googleClientId || process.env.GOOGLE_CLIENT_ID || '';
 const GOOGLE_CLIENT_SECRET = config.googleClientSecret || process.env.GOOGLE_CLIENT_SECRET || '';
@@ -49,32 +93,13 @@ function parseEmvTlvTags(qrisPayload) {
     const raw = String(qrisPayload || '').trim();
     const tags = [];
     let idx = 0;
-    while (idx < raw.length) {
-        if (idx + 4 > raw.length) {
-            throw new Error(`Struktur TLV QRIS tidak lengkap pada posisi ${idx}.`);
-        }
+    while (idx + 4 <= raw.length) {
         const tag = raw.slice(idx, idx + 2);
-        const lenText = raw.slice(idx + 2, idx + 4);
-        if (!/^\d{2}$/.test(tag) || !/^\d{2}$/.test(lenText)) {
-            throw new Error(`Tag/panjang TLV QRIS tidak valid pada posisi ${idx}.`);
-        }
-        const len = Number(lenText);
-        const valueStart = idx + 4;
-        const valueEnd = valueStart + len;
-        if (valueEnd > raw.length) {
-            throw new Error(`Panjang tag ${tag} QRIS melebihi payload.`);
-        }
-        tags.push({ tag, value: raw.slice(valueStart, valueEnd) });
-        idx = valueEnd;
-        if (tag === '63') {
-            if (len !== 4 || idx !== raw.length) {
-                throw new Error('Tag CRC QRIS harus 4 karakter dan berada di akhir payload.');
-            }
-            break;
-        }
-    }
-    if (!tags.length || tags[0].tag !== '00' || tags.at(-1)?.tag !== '63') {
-        throw new Error('Struktur QRIS tidak lengkap (tag 00/63 tidak ditemukan).');
+        const len = parseInt(raw.slice(idx + 2, idx + 4), 10);
+        if (isNaN(len) || len < 0 || idx + 4 + len > raw.length) break;
+        const value = raw.slice(idx + 4, idx + 4 + len);
+        tags.push({ tag, value });
+        idx += 4 + len;
     }
     return tags;
 }
@@ -85,13 +110,18 @@ function decodeQrisPayload(qrisString) {
         throw new Error('Format string QRIS tidak valid (harus diawali 000201).');
     }
     const tags = parseEmvTlvTags(raw);
-    const map = Object.fromEntries(tags.map((t) => [t.tag, t.value]));
-    const providedCrc = map['63'] || '';
+    const map = {};
+    tags.forEach((t) => {
+        map[t.tag] = t.value;
+    });
+
+    const providedCrc = raw.slice(-4).toUpperCase();
     const bodyWithoutCrc = raw.slice(0, -4);
     const computedCrc = calcCRC16(bodyWithoutCrc);
+
     return {
-        isValidCrc: providedCrc.toUpperCase() === computedCrc,
-        providedCrc: providedCrc.toUpperCase(),
+        isValidCrc: providedCrc === computedCrc,
+        providedCrc,
         computedCrc,
         pointOfInitiation: map['01'] === '12' ? 'dynamic' : 'static',
         merchantName: (map['59'] || 'MERCHANT').trim(),
@@ -106,46 +136,65 @@ function decodeQrisPayload(qrisString) {
 function convertStaticToDynamicQris(staticQris, nominal) {
     const raw = String(staticQris || '').trim();
     if (!raw.startsWith('000201')) {
-        throw new Error('String QRIS statis tidak valid (harus diawali 000201).');
+        throw new Error('String QRIS statis tidak valid.');
     }
-    const amountInt = Math.round(Number(nominal));
-    if (!Number.isSafeInteger(amountInt) || amountInt <= 0) {
-        throw new Error('Nominal QRIS harus berupa angka positif yang valid.');
+    if (!decodeQrisPayload(raw).isValidCrc) throw new Error('Checksum CRC QRIS statis tidak valid.');
+
+    const amountInt = Math.floor(Number(nominal));
+    if (!amountInt || amountInt <= 0) {
+        throw new Error('Nominal QRIS harus lebih besar dari 0.');
     }
+
+    const amountStr = String(amountInt);
+    const tag54Value = `54${String(amountStr.length).padStart(2, '0')}${amountStr}`;
 
     const tags = parseEmvTlvTags(raw);
-    const crcTag = tags[tags.length - 1];
-    const sourceCrc = raw.slice(-4).toUpperCase();
-    const expectedSourceCrc = calcCRC16(raw.slice(0, -4));
-    if (crcTag.tag !== '63' || sourceCrc !== expectedSourceCrc) {
-        throw new Error('CRC QRIS statis tidak valid. Scan atau masukkan ulang QRIS merchant dari GoPay.');
+    if (tags.length > 0) {
+        const rebuilt = [];
+        let inserted54 = false;
+
+        for (const item of tags) {
+            if (item.tag === '63') break;
+            if (item.tag === '54') continue; // Hapus tag 54 lama jika sudah ada
+
+            if (item.tag === '01') {
+                rebuilt.push('010212'); // Ubah statis (11) -> dinamis (12)
+                continue;
+            }
+
+            if (item.tag === '58' && !inserted54) {
+                rebuilt.push(tag54Value);
+                inserted54 = true;
+            }
+
+            const lenStr = String(item.value.length).padStart(2, '0');
+            rebuilt.push(`${item.tag}${lenStr}${item.value}`);
+        }
+
+        if (!inserted54) {
+            rebuilt.push(tag54Value);
+        }
+
+        const payloadBeforeCrc = rebuilt.join('') + '6304';
+        return payloadBeforeCrc + calcCRC16(payloadBeforeCrc);
     }
 
-    const tag54 = `54${String(String(amountInt).length).padStart(2, '0')}${amountInt}`;
-    const rebuilt = [];
-    let insertedAmount = false;
-    for (const item of tags) {
-        if (item.tag === '63') break;
-        if (item.tag === '54') continue;
-        if (item.tag === '01') {
-            rebuilt.push('010212');
-            continue;
-        }
-        if (item.tag === '58' && !insertedAmount) {
-            rebuilt.push(tag54);
-            insertedAmount = true;
-        }
-        rebuilt.push(`${item.tag}${String(item.value.length).padStart(2, '0')}${item.value}`);
+    // Fallback string manipulation identik dengan index2.js
+    let qrisWithoutCrc = raw.slice(0, -4).replace('010211', '010212');
+    const countryTagIndex = qrisWithoutCrc.indexOf('5802ID');
+    if (countryTagIndex !== -1) {
+        qrisWithoutCrc =
+            qrisWithoutCrc.slice(0, countryTagIndex) +
+            tag54Value +
+            qrisWithoutCrc.slice(countryTagIndex);
+    } else {
+        const crcTagIndex = qrisWithoutCrc.lastIndexOf('6304');
+        qrisWithoutCrc =
+            qrisWithoutCrc.slice(0, crcTagIndex) +
+            tag54Value +
+            qrisWithoutCrc.slice(crcTagIndex);
     }
-    if (!insertedAmount) rebuilt.push(tag54);
-
-    const payloadWithCrcTag = rebuilt.join('') + '6304';
-    const dynamicPayload = payloadWithCrcTag + calcCRC16(payloadWithCrcTag);
-    const decoded = decodeQrisPayload(dynamicPayload);
-    if (!decoded.isValidCrc || decoded.pointOfInitiation !== 'dynamic' || decoded.amount !== amountInt) {
-        throw new Error('Validasi QRIS dinamis gagal. Silakan periksa QRIS merchant.');
-    }
-    return dynamicPayload;
+    return qrisWithoutCrc + calcCRC16(qrisWithoutCrc);
 }
 
 function getBaseUrl(req) {
@@ -167,10 +216,26 @@ function sanitizeReturnTo(rawUrl, fallback = '/dashboard') {
     return trimmed;
 }
 
-app.use(express.json({ limit: '2mb' }));
-app.use(express.urlencoded({ extended: true }));
+app.use(express.json({ limit: '256kb' }));
+app.use(express.urlencoded({ extended: true, limit: '64kb', parameterLimit: 100 }));
 app.use(cookieParser());
+const authLimiter = rateLimit({ windowMs: 15 * 60 * 1000, limit: 20, standardHeaders: true, legacyHeaders: false, message: { status: false, message: 'Terlalu banyak percobaan. Coba lagi 15 menit.' } });
+const uploadLimiter = rateLimit({ windowMs: 10 * 60 * 1000, limit: 8, standardHeaders: true, legacyHeaders: false });
+const apiLimiter = rateLimit({ windowMs: 60 * 1000, limit: 120, standardHeaders: true, legacyHeaders: false });
+app.use('/api/v1', apiLimiter);
+app.use('/api/merchant', authLimiter);
+app.use(['/api/auth/login', '/api/auth/register'], authLimiter);
 app.use(express.static(publicDir));
+app.use((req, res, next) => {
+    if (!['POST', 'PUT', 'PATCH', 'DELETE'].includes(req.method)) return next();
+    if (req.path.startsWith('/api/v1/')) return next();
+    const origin = req.get('origin');
+    if (!origin) return next();
+    try {
+        if (new URL(origin).host !== req.get('host')) return res.status(403).json({ status: false, message: 'Origin tidak diizinkan.' });
+    } catch { return res.status(403).json({ status: false, message: 'Origin tidak valid.' }); }
+    next();
+});
 
 // Pastikan koneksi database aktif untuk /api dan /auth
 app.use(['/api', '/auth'], async (req, res, next) => {
@@ -184,7 +249,7 @@ app.use(['/api', '/auth'], async (req, res, next) => {
         if (req.originalUrl.startsWith('/auth')) {
             return res.redirect('/login?error=' + encodeURIComponent('Koneksi database gagal, silakan coba lagi.'));
         }
-        res.status(500).json({ status: false, message: 'Database connection error: ' + err.message });
+        res.status(500).json({ status: false, message: 'Database connection error.' });
     }
 });
 
@@ -241,7 +306,7 @@ async function requireUser(req, res, next) {
 
 async function requireApiKey(req, res, next) {
     const startTime = Date.now();
-    const apiKey = req.headers['x-api-key'] || req.query.api_key;
+    const apiKey = req.headers['x-api-key'];
     if (!apiKey) {
         return res.status(401).json({ status: false, message: 'Header x-api-key wajib disertakan.' });
     }
@@ -268,8 +333,13 @@ async function requireApiKey(req, res, next) {
         });
     }
 
-    user.dailyQuotaUsed += 1;
-    await user.save();
+    const quotaUpdate = await User.findOneAndUpdate(
+        { _id: user._id, dailyQuotaUsed: { $lt: user.dailyQuotaLimit } },
+        { $inc: { dailyQuotaUsed: 1 } },
+        { new: true }
+    );
+    if (!quotaUpdate) return res.status(429).json({ status: false, message: 'Kuota API harian telah habis.' });
+    user.dailyQuotaUsed = quotaUpdate.dailyQuotaUsed;
 
     req.merchantUser = user;
     res.on('finish', () => {
@@ -294,6 +364,7 @@ async function dispatchMerchantWebhook(user, trx) {
         reference_id: trx.referenceId,
         amount: trx.amount,
         unique_code: trx.uniqueCode,
+        fee_amount: trx.feeAmount || 0,
         total_amount: trx.totalAmount,
         status: 'paid',
         gopay_trx_id: trx.gopayTrxId,
@@ -308,8 +379,11 @@ async function dispatchMerchantWebhook(user, trx) {
         .digest('hex');
 
     try {
-        const resp = await fetch(user.webhookUrl, {
+        const safeWebhookUrl = await assertSafeWebhook(user.webhookUrl);
+        const resp = await fetch(safeWebhookUrl, {
             method: 'POST',
+            redirect: 'manual',
+            signal: AbortSignal.timeout(5000),
             headers: {
                 'Content-Type': 'application/json',
                 'X-ArulzXD-Signature': signature,
@@ -631,7 +705,7 @@ app.post('/api/plans/order', requireUser, async (req, res) => {
                     totalAmount,
                     qrisString,
                     status: 'pending',
-                    expiredAt: new Date(Date.now() + 30 * 60 * 1000)
+                    expiredAt: new Date(Date.now() + 15 * 60 * 1000)
                 });
             }
 
@@ -647,7 +721,7 @@ app.post('/api/plans/order', requireUser, async (req, res) => {
         }
 
         const baseUrl = getBaseUrl(req);
-        const activateLink = `${baseUrl}/api/admin/plans/activate?orderId=${encodeURIComponent(order.orderId)}&key=${encodeURIComponent(config.adminSecretKey)}`;
+
 
         const messageText = [
             `Halo Admin ArulzXD Pay, saya ingin membeli paket plan:`,
@@ -659,7 +733,7 @@ app.post('/api/plans/order', requireUser, async (req, res) => {
             `• Total Harga: Rp ${selectedPlan.price.toLocaleString('id-ID')}`,
             ``,
             `Mohon konfirmasi agar paket otomatis aktif di akun saya.`
-        ].join('\n');
+        ].join('\\n');
 
         const waUrl = `https://wa.me/${config.adminWhatsapp}?text=${encodeURIComponent(messageText)}`;
         const tgUrl = `https://t.me/${config.adminTelegram}?text=${encodeURIComponent(messageText)}`;
@@ -681,7 +755,7 @@ app.post('/api/plans/order', requireUser, async (req, res) => {
                 telegram: tgUrl,
                 messageText
             },
-            adminActivateUrl: req.user.role === 'admin' ? activateLink : undefined
+
         });
     } catch (err) {
         res.status(500).json({ status: false, message: err.message });
@@ -722,26 +796,7 @@ async function executePlanActivation(orderId, activatedBy = 'Admin') {
     return { order, user, planSpec };
 }
 
-app.get('/api/admin/plans/activate', async (req, res) => {
-    try {
-        const { orderId, key } = req.query;
-        if (!key || key !== config.adminSecretKey) {
-            return res.status(403).send('<h3>Akses Ditolak: Admin Secret Key tidak valid.</h3>');
-        }
-        const { order, user, planSpec } = await executePlanActivation(orderId, 'Admin Link');
-        return res.send(`
-            <div style="font-family:sans-serif;max-width:480px;margin:40px auto;padding:24px;border:3px solid #000;background:#FAF9F2;box-shadow:6px 6px 0 #000;">
-                <h2 style="margin-top:0;color:#059669;">Paket Berhasil Diaktifkan!</h2>
-                <p><strong>Order ID:</strong> ${order.orderId}</p>
-                <p><strong>Akun:</strong> ${user.name} (${user.email})</p>
-                <p><strong>Paket Aktif:</strong> ${planSpec.name} (${planSpec.dailyQuota.toLocaleString('id-ID')} req/hari)</p>
-                <p><strong>Berlaku Sampai:</strong> ${new Date(user.planExpiredAt).toLocaleDateString('id-ID')}</p>
-            </div>
-        `);
-    } catch (err) {
-        return res.status(400).send(`<h3>Gagal Aktivasi: ${err.message}</h3>`);
-    }
-});
+app.get('/api/admin/plans/activate', (_req, res) => res.status(405).send('Gunakan POST dengan header X-Admin-Key.'));
 
 app.post('/api/admin/plans/activate', async (req, res) => {
     try {
@@ -816,6 +871,10 @@ app.get('/api/dashboard/me', requireUser, async (req, res) => {
             plan: u.plan,
             planInfo: PLANS[u.plan],
             planExpiredAt: u.planExpiredAt,
+            premiumFeatures: { customQrisBackground: isPremiumActive(u) },
+            premiumQrisBackground: u.premiumQrisBackground || '',
+            premiumQrisTheme: u.premiumQrisTheme || 1,
+            integrationFeePercent: u.integrationFeePercent || 0,
             dailyQuotaLimit: u.dailyQuotaLimit,
             dailyQuotaUsed: u.dailyQuotaUsed,
             apiKey: u.apiKey,
@@ -862,6 +921,16 @@ app.post('/api/dashboard/transactions/:invoiceId/check', requireUser, async (req
     }
 });
 
+app.get('/api/transactions', requireUser, async (req, res) => {
+    const page = Math.max(1, Math.min(10000, Number(req.query.page) || 1));
+    const limit = Math.max(1, Math.min(50, Number(req.query.limit) || 20));
+    const [items, total] = await Promise.all([
+        Transaction.find({ userId: req.user._id }).sort({ createdAt: -1 }).skip((page - 1) * limit).limit(limit).select('-qrisString'),
+        Transaction.countDocuments({ userId: req.user._id })
+    ]);
+    res.json({ status: true, page, limit, total, transactions: items });
+});
+
 app.post('/api/profile/update', requireUser, async (req, res) => {
     try {
         const { name, newPassword } = req.body;
@@ -879,6 +948,111 @@ app.post('/api/profile/update', requireUser, async (req, res) => {
     } catch (err) {
         res.status(500).json({ status: false, message: err.message });
     }
+});
+
+
+app.post('/api/profile/integration', requireUser, async (req, res) => {
+    try {
+        const fee = Number(req.body.feePercent ?? 0);
+        if (!Number.isFinite(fee) || fee < 0 || fee > 20) return res.status(400).json({ status: false, message: 'Fee integrasi harus 0 sampai 20 persen.' });
+        const webhook = String(req.body.webhookUrl || '').trim();
+        if (webhook) await assertSafeWebhook(webhook);
+        req.user.integrationFeePercent = fee;
+        req.user.webhookUrl = webhook;
+        await req.user.save();
+        res.json({ status: true, message: 'Pengaturan integrasi tersimpan.' });
+    } catch (err) { res.status(400).json({ status: false, message: err.message }); }
+});
+
+const isPremiumActive = (user) => user.plan !== 'free' && (!user.planExpiredAt || new Date(user.planExpiredAt).getTime() > Date.now());
+
+// Upload foto QRIS Merchant -> decode QR -> simpan sebagai string QRIS tervalidasi.
+app.post('/api/profile/qris-image', requireUser, uploadLimiter, imageUpload.single('image'), async (req, res) => {
+    try {
+        if (!req.file) return res.status(400).json({ status: false, message: 'Pilih gambar QRIS terlebih dahulu.' });
+        const { data, info } = await sharp(req.file.buffer).rotate().resize({ width: 1800, height: 1800, fit: 'inside', withoutEnlargement: true }).toColourspace('srgb').ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+        const decoded = jsQR(new Uint8ClampedArray(data), info.width, info.height, { inversionAttempts: 'attemptBoth' });
+        if (!decoded?.data) return res.status(422).json({ status: false, message: 'QR tidak terbaca. Unggah foto QRIS yang jelas dan tidak terpotong.' });
+        const qr = decoded.data.trim();
+        if (!qr.startsWith('000201')) return res.status(422).json({ status: false, message: 'QR yang ditemukan bukan QRIS EMVCo.' });
+        const details = decodeQrisPayload(qr);
+        if (!details.isValidCrc) return res.status(422).json({ status: false, message: 'Checksum QRIS tidak valid. Pastikan gambar QR asli.' });
+        req.user.gopayMerchant.staticQris = qr;
+        if (details.merchantName && details.merchantName !== 'MERCHANT') req.user.gopayMerchant.merchantName = details.merchantName;
+        await req.user.save();
+        res.json({ status: true, message: 'QRIS berhasil dibaca dan disimpan.', qrisString: qr, merchantName: details.merchantName, merchantCity: details.merchantCity });
+    } catch (err) {
+        res.status(400).json({ status: false, message: err.message || 'Gagal membaca gambar QRIS.' });
+    }
+});
+
+// Background QRIS premium: image disimpan terkompresi, bukan URL eksternal.
+app.post('/api/profile/qris-background', requireUser, uploadLimiter, imageUpload.single('image'), async (req, res) => {
+    try {
+        if (!isPremiumActive(req.user)) return res.status(403).json({ status: false, requiresPurchase: true, message: 'Custom background QRIS hanya tersedia untuk pelanggan Pro/Business aktif.' });
+        if (!req.file) return res.status(400).json({ status: false, message: 'Pilih gambar background.' });
+        const optimized = await sharp(req.file.buffer).rotate().resize({ width: 1400, height: 1400, fit: 'inside', withoutEnlargement: true }).webp({ quality: 78 }).toBuffer();
+        if (optimized.length > 700 * 1024) return res.status(413).json({ status: false, message: 'Ukuran hasil gambar terlalu besar.' });
+        req.user.premiumQrisBackground = `data:image/webp;base64,${optimized.toString('base64')}`;
+        await req.user.save();
+        res.json({ status: true, message: 'Custom background QRIS berhasil disimpan.' });
+    } catch (err) { res.status(400).json({ status: false, message: err.message }); }
+});
+const QRIS_CANVAS_THEMES = {
+    1: { name: 'Deposit Original', bg: '#FAF9F2', accent: '#FFDF4F', secondary: '#1AE5FF', tertiary: '#FF4D6D', ink: '#111111', pattern: 'grid' },
+    2: { name: 'Emerald Grid', bg: '#E8F5EF', accent: '#087653', secondary: '#B7E4D1', tertiary: '#063F32', ink: '#082B22', pattern: 'grid' },
+    3: { name: 'Cyber Neon', bg: '#101827', accent: '#1AE5FF', secondary: '#D896FF', tertiary: '#FF4D6D', ink: '#FFFFFF', pattern: 'dots' },
+    4: { name: 'Sunset Pop', bg: '#FFF0E8', accent: '#FF704D', secondary: '#FFCF5A', tertiary: '#FF4D8D', ink: '#24120F', pattern: 'diagonal' },
+    5: { name: 'Lavender', bg: '#F5E9FF', accent: '#B68AE8', secondary: '#E2C8FF', tertiary: '#7953B8', ink: '#251A35', pattern: 'dots' },
+    6: { name: 'Ocean Blue', bg: '#EAF8FF', accent: '#1477B8', secondary: '#65C7E8', tertiary: '#063970', ink: '#09263B', pattern: 'waves' },
+    7: { name: 'Mono Editorial', bg: '#F4F4F1', accent: '#111111', secondary: '#D7D7D2', tertiary: '#777777', ink: '#111111', pattern: 'grid' },
+    8: { name: 'Tropical', bg: '#F0FFE5', accent: '#8BD34A', secondary: '#54D6B0', tertiary: '#167B64', ink: '#102D22', pattern: 'dots' },
+    9: { name: 'Royal Gold', bg: '#F8F1DE', accent: '#C49A3A', secondary: '#E8D08A', tertiary: '#101D3B', ink: '#101D3B', pattern: 'diagonal' },
+    10: { name: 'Paper Craft', bg: '#F4EAD5', accent: '#FFDF4F', secondary: '#D896FF', tertiary: '#FF4D6D', ink: '#171717', pattern: 'grid' }
+};
+
+function qrisThemeSvg(themeId, merchantName) {
+    const t = QRIS_CANVAS_THEMES[themeId] || QRIS_CANVAS_THEMES[1];
+    const escapedName = String(merchantName || 'ARULZXD PAY').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])).slice(0, 48);
+    const pattern = t.pattern === 'dots'
+        ? `<pattern id="p" width="34" height="34" patternUnits="userSpaceOnUse"><circle cx="5" cy="5" r="3" fill="${t.ink}" opacity=".13"/></pattern>`
+        : t.pattern === 'diagonal'
+            ? `<pattern id="p" width="36" height="36" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><path d="M0 0V36" stroke="${t.ink}" stroke-width="5" opacity=".09"/></pattern>`
+            : `<pattern id="p" width="42" height="42" patternUnits="userSpaceOnUse"><path d="M42 0H0V42" fill="none" stroke="${t.ink}" stroke-width="2" opacity=".08"/></pattern>`;
+    const decorations = themeId === 1
+        ? `<path d="M0 0H470L0 470Z" fill="${t.secondary}" stroke="${t.ink}" stroke-width="10"/><path d="M0 0H240L0 240Z" fill="${t.accent}" stroke="${t.ink}" stroke-width="10"/><path d="M1200 1700H730L1200 1230Z" fill="${t.tertiary}" stroke="${t.ink}" stroke-width="10"/><path d="M1200 1700H960L1200 1460Z" fill="#2CE875" stroke="${t.ink}" stroke-width="10"/>`
+        : themeId === 2 ? `<circle cx="1080" cy="180" r="300" fill="${t.secondary}"/><path d="M0 1300L420 1700H0Z" fill="${t.accent}"/>`
+        : themeId === 3 ? `<circle cx="1020" cy="260" r="230" fill="none" stroke="${t.accent}" stroke-width="28"/><path d="M0 1320L420 1700H0Z" fill="${t.secondary}"/>`
+        : themeId === 4 ? `<circle cx="1050" cy="170" r="300" fill="${t.secondary}"/><path d="M0 1450L400 1700H0Z" fill="${t.tertiary}"/>`
+        : themeId === 5 ? `<circle cx="1050" cy="190" r="280" fill="${t.secondary}"/><path d="M0 1360L360 1700H0Z" fill="${t.accent}"/>`
+        : themeId === 6 ? `<path d="M0 300Q300 120 600 300T1200 300V0H0Z" fill="${t.secondary}"/><path d="M0 1500Q300 1320 600 1500T1200 1500V1700H0Z" fill="${t.tertiary}"/>`
+        : themeId === 7 ? `<rect x="0" y="0" width="1200" height="210" fill="${t.accent}"/><rect x="0" y="1490" width="1200" height="210" fill="${t.accent}"/>`
+        : themeId === 8 ? `<circle cx="1040" cy="190" r="270" fill="${t.secondary}"/><circle cx="100" cy="1550" r="280" fill="${t.accent}"/>`
+        : themeId === 9 ? `<path d="M0 0H1200V260H0Z" fill="${t.tertiary}"/><path d="M0 1440H1200V1700H0Z" fill="${t.accent}"/>`
+        : `<path d="M0 0H480L0 480Z" fill="${t.accent}"/><path d="M1200 1700H720L1200 1220Z" fill="${t.secondary}"/><rect x="820" y="0" width="380" height="180" fill="${t.tertiary}"/>`;
+    return Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1700" viewBox="0 0 1200 1700"><defs>${pattern}</defs><rect width="1200" height="1700" fill="${t.bg}"/><rect width="1200" height="1700" fill="url(#p)"/>${decorations}<rect x="58" y="58" width="1084" height="1584" fill="${t.bg}" stroke="${t.ink}" stroke-width="12"/><rect x="58" y="58" width="1084" height="230" fill="${t.accent}" stroke="${t.ink}" stroke-width="12"/><text x="600" y="145" text-anchor="middle" font-family="Arial,sans-serif" font-size="58" font-weight="900" fill="${t.ink}">QRIS PEMBAYARAN</text><text x="600" y="215" text-anchor="middle" font-family="Arial,sans-serif" font-size="26" font-weight="800" fill="${t.ink}">SCAN &amp; PAY · ${t.name.toUpperCase()}</text><rect x="125" y="330" width="950" height="120" fill="#FFFFFF" stroke="${t.ink}" stroke-width="8"/><text x="165" y="382" font-family="Arial,sans-serif" font-size="22" font-weight="800" fill="#555">MERCHANT</text><text x="165" y="420" font-family="Arial,sans-serif" font-size="34" font-weight="900" fill="#111">${escapedName}</text><rect x="300" y="510" width="600" height="600" fill="#FFFFFF" stroke="${t.ink}" stroke-width="12"/><text x="600" y="1180" text-anchor="middle" font-family="Arial,sans-serif" font-size="34" font-weight="900" fill="${t.ink}">SCAN QR CODE UNTUK MEMBAYAR</text><path d="M130 1250H1070" stroke="${t.ink}" stroke-width="6" stroke-dasharray="18 14"/><text x="600" y="1340" text-anchor="middle" font-family="Arial,sans-serif" font-size="25" font-weight="800" fill="${t.ink}">MENDUKUNG E-WALLET &amp; MOBILE BANKING</text><text x="600" y="1510" text-anchor="middle" font-family="Arial,sans-serif" font-size="25" font-weight="900" fill="${t.ink}">ARULZXD PAY · PEMBAYARAN DIGITAL</text><text x="600" y="1570" text-anchor="middle" font-family="Arial,sans-serif" font-size="18" font-weight="700" fill="${t.ink}">Simpan bukti pembayaran setelah transaksi berhasil</text></svg>`);
+}
+
+app.post('/api/profile/qris-canvas', requireUser, async (req, res) => {
+    try {
+        if (!isPremiumActive(req.user)) return res.status(403).json({ status: false, requiresPurchase: true, message: 'Canvas QRIS hanya tersedia untuk Pro/Business aktif.' });
+        const qris = req.user.gopayMerchant?.staticQris;
+        if (!qris) return res.status(400).json({ status: false, message: 'QRIS Merchant belum tersedia. Upload gambar QRIS terlebih dahulu.' });
+        if (!decodeQrisPayload(qris).isValidCrc) return res.status(400).json({ status: false, message: 'Checksum QRIS Merchant tidak valid.' });
+        const themeId = Math.max(1, Math.min(10, Number.parseInt(req.body?.themeId, 10) || 1));
+        const theme = QRIS_CANVAS_THEMES[themeId];
+        req.user.premiumQrisTheme = themeId;
+        await req.user.save();
+        const qrBuffer = await QRCode.toBuffer(qris, { type: 'png', errorCorrectionLevel: 'H', margin: 2, width: 560, color: { dark: '#111111', light: '#FFFFFFFF' } });
+        const backgroundBuffer = await sharp(qrisThemeSvg(themeId, req.user.gopayMerchant?.merchantName)).png().toBuffer();
+        const result = await sharp(backgroundBuffer).composite([{ input: qrBuffer, left: 320, top: 510 }]).png().toBuffer();
+        res.json({ status: true, themeId, themeName: theme.name, image: `data:image/png;base64,${result.toString('base64')}` });
+    } catch (err) { res.status(400).json({ status: false, message: err.message || 'Gagal membuat canvas QRIS.' }); }
+});
+app.delete('/api/profile/qris-background', requireUser, async (req, res) => {
+    req.user.premiumQrisBackground = '';
+    await req.user.save();
+    res.json({ status: true, message: 'Background QRIS dihapus.' });
 });
 
 // Mode 1: Request & Verify OTP Nomor HP GoBiz
@@ -914,9 +1088,7 @@ app.post('/api/merchant/verify-otp', requireUser, async (req, res) => {
 
         const verified = await gobizVerifyOtp(gm.phoneNumber, gm.otpToken, otpCode);
         const decodedQr = decodeQrisPayload(staticQris);
-        if (!decodedQr.isValidCrc) {
-            return res.status(400).json({ status: false, message: 'CRC QRIS tidak valid. Scan ulang atau tempel ulang QRIS statis merchant tanpa mengubah spasi nama merchant.' });
-        }
+        if (!decodedQr.isValidCrc) throw new Error('Checksum CRC QRIS tidak valid.');
 
         req.user.gopayMerchant = {
             isConnected: true,
@@ -953,9 +1125,7 @@ app.post('/api/merchant/login-password', requireUser, async (req, res) => {
 
         const verified = await gobizLoginWithPassword(email, password);
         const decodedQr = decodeQrisPayload(staticQris);
-        if (!decodedQr.isValidCrc) {
-            return res.status(400).json({ status: false, message: 'CRC QRIS tidak valid. Scan ulang atau tempel ulang QRIS statis merchant tanpa mengubah spasi nama merchant.' });
-        }
+        if (!decodedQr.isValidCrc) throw new Error('Checksum CRC QRIS tidak valid.');
 
         req.user.gopayMerchant = {
             isConnected: true,
@@ -989,9 +1159,7 @@ app.post('/api/merchant/connect-token', requireUser, async (req, res) => {
 
         const verified = await gobizConnectWithToken(accessToken, refreshToken);
         const decodedQr = decodeQrisPayload(staticQris);
-        if (!decodedQr.isValidCrc) {
-            return res.status(400).json({ status: false, message: 'CRC QRIS tidak valid. Scan ulang atau tempel ulang QRIS statis merchant tanpa mengubah spasi nama merchant.' });
-        }
+        if (!decodedQr.isValidCrc) throw new Error('Checksum CRC QRIS tidak valid.');
 
         req.user.gopayMerchant = {
             isConnected: true,
@@ -1096,11 +1264,13 @@ app.post('/api/v1/qris/create', requireApiKey, async (req, res) => {
         }
 
         const amount = Math.round(Number(req.body.amount || 0));
-        const referenceId = String(req.body.reference_id || '').trim();
-        const useUniqueCode = req.body.unique_code !== false;
-        const expiryMinutes = Math.min(Math.max(Number(req.body.expiry_minutes || 15), 5), 60);
+        const referenceId = String(req.body.reference_id || '').trim().slice(0, 100);
+        const useUniqueCode = req.body.unique_code !== false && req.body.unique_code !== 'false';
+        const requestedExpiry = req.body.expiry_minutes == null ? 15 : Number(req.body.expiry_minutes);
+        if (!Number.isFinite(requestedExpiry) || requestedExpiry !== 15) return res.status(400).json({ status: false, message: 'Masa berlaku invoice ditetapkan 15 menit.' });
+        const expiryMinutes = 15;
 
-        if (!amount || amount < 100) {
+        if (!Number.isSafeInteger(amount) || amount < 100 || amount > 100000000) {
             return res.status(400).json({ status: false, message: 'Minimal nominal transaksi adalah Rp 100.' });
         }
 
@@ -1121,7 +1291,8 @@ app.post('/api/v1/qris/create', requireApiKey, async (req, res) => {
             }
         }
 
-        const totalAmount = amount + uniqueCode;
+        const feeAmount = Math.ceil(amount * (Number(user.integrationFeePercent || 0) / 100));
+        const totalAmount = amount + feeAmount + uniqueCode;
         const qrisString = convertStaticToDynamicQris(user.gopayMerchant.staticQris, totalAmount);
         const decodedInfo = decodeQrisPayload(qrisString);
         const resolvedMerchantName = user.gopayMerchant.merchantName || decodedInfo.merchantName || 'ARULZXD PAY';
@@ -1134,6 +1305,7 @@ app.post('/api/v1/qris/create', requireApiKey, async (req, res) => {
             referenceId,
             amount,
             uniqueCode,
+            feeAmount,
             totalAmount,
             qrisString,
             status: 'pending',
@@ -1147,6 +1319,8 @@ app.post('/api/v1/qris/create', requireApiKey, async (req, res) => {
             merchant_name: resolvedMerchantName,
             amount: trx.amount,
             unique_code: trx.uniqueCode,
+            fee_amount: trx.feeAmount || 0,
+            fee_percent: user.integrationFeePercent || 0,
             total_amount: trx.totalAmount,
             status: trx.status,
             qris_string: trx.qrisString,
@@ -1186,6 +1360,7 @@ app.get('/api/v1/qris/invoice/:invoiceId', requireApiKey, async (req, res) => {
             merchant_name: user.gopayMerchant?.merchantName || 'ARULZXD PAY',
             amount: trx.amount,
             unique_code: trx.uniqueCode,
+            fee_amount: trx.feeAmount || 0,
             total_amount: trx.totalAmount,
             status: trx.status,
             gopay_trx_id: trx.gopayTrxId || null,
@@ -1238,6 +1413,7 @@ async function runBackgroundPaymentScanner() {
 }
 
 app.get('/api/cron/check-payments', async (req, res) => {
+    if (!process.env.CRON_SECRET || req.get('authorization') !== `Bearer ${process.env.CRON_SECRET}`) return res.status(403).json({ status: false, message: 'Forbidden' });
     try {
         const result = await runBackgroundPaymentScanner();
         res.json({ status: true, ...result });
@@ -1246,12 +1422,27 @@ app.get('/api/cron/check-payments', async (req, res) => {
     }
 });
 
+app.use((err, req, res, _next) => {
+    const status = Number(err.statusCode || err.status) || 500;
+    const safeStatus = status >= 400 && status < 600 ? status : 500;
+    if (req.originalUrl.startsWith('/api/')) {
+        return res.status(safeStatus).json({ status: false, message: safeStatus >= 500 ? 'Terjadi kesalahan server.' : (err.message || 'Request tidak valid.') });
+    }
+    return res.status(safeStatus).send('Terjadi kesalahan saat memproses permintaan.');
+});
+
 app.get('/', (req, res) => res.sendFile(path.join(publicDir, 'index.html')));
 app.get('/login', (req, res) => res.sendFile(path.join(publicDir, 'login.html')));
 app.get('/profile', (req, res) => res.sendFile(path.join(publicDir, 'profile.html')));
+app.get('/transactions', (req, res) => res.sendFile(path.join(publicDir, 'transactions.html')));
+app.get('/qris', (req, res) => res.sendFile(path.join(publicDir, 'qris.html')));
+app.get('/payout', (req, res) => res.sendFile(path.join(publicDir, 'payout.html')));
+app.get('/plans', (req, res) => res.sendFile(path.join(publicDir, 'plans.html')));
 app.get('/dashboard', (req, res) => res.sendFile(path.join(publicDir, 'dashboard.html')));
 app.get('/console', (req, res) => res.sendFile(path.join(publicDir, 'console.html')));
 app.get('/docs', (req, res) => res.sendFile(path.join(publicDir, 'docs.html')));
+
+if (config.isProd && (!config.jwtSecret || config.jwtSecret.length < 32 || !config.adminSecretKey || config.adminSecretKey.length < 24)) throw new Error('JWT_SECRET (min 32 karakter) dan ADMIN_SECRET_KEY (min 24 karakter) wajib disetel di production.');
 
 if (!process.env.VERCEL) {
     // Jalankan auto-checker setiap 15 detik otomatis di server VPS/Node
