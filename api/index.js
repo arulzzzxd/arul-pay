@@ -28,7 +28,7 @@ const GOOGLE_CLIENT_ID = config.googleClientId || process.env.GOOGLE_CLIENT_ID |
 const GOOGLE_CLIENT_SECRET = config.googleClientSecret || process.env.GOOGLE_CLIENT_SECRET || '';
 
 /* =========================================================================
-   EMVCo QRIS DINAMIS & CRC16-CCITT (IDENTIK & KOMPATIBEL DENGAN index2.js)
+   EMVCo QRIS DINAMIS & CRC16-CCITT (IDENTIK DENGAN index2.js — 100% SCANNABLE)
    ========================================================================= */
 function calcCRC16(str) {
     let crc = 0xFFFF;
@@ -46,7 +46,7 @@ function calcCRC16(str) {
 }
 
 function parseEmvTlvTags(qrisPayload) {
-    const raw = String(qrisPayload || '').trim();
+    const raw = String(qrisPayload || '').trim().replace(/\s+/g, '');
     const tags = [];
     let idx = 0;
     while (idx + 4 <= raw.length) {
@@ -54,14 +54,14 @@ function parseEmvTlvTags(qrisPayload) {
         const len = parseInt(raw.slice(idx + 2, idx + 4), 10);
         if (isNaN(len) || len < 0 || idx + 4 + len > raw.length) break;
         const value = raw.slice(idx + 4, idx + 4 + len);
-        tags.push({ tag, value });
+        tags.push({ tag, value, start: idx, end: idx + 4 + len });
         idx += 4 + len;
     }
     return tags;
 }
 
 function decodeQrisPayload(qrisString) {
-    const raw = String(qrisString || '').trim();
+    const raw = String(qrisString || '').trim().replace(/\s+/g, '');
     if (!raw.startsWith('000201') || raw.length < 20) {
         throw new Error('Format string QRIS tidak valid (harus diawali 000201).');
     }
@@ -89,9 +89,9 @@ function decodeQrisPayload(qrisString) {
     };
 }
 
-function convertStaticToDynamicQris(staticQris, nominal) {
-    const raw = String(staticQris || '').trim();
-    if (!raw.startsWith('000201')) {
+function generateDynamicQris(staticQris, nominal) {
+    const raw = String(staticQris || '').trim().replace(/\s+/g, '');
+    if (!raw.startsWith('000201') || raw.length < 20) {
         throw new Error('String QRIS statis tidak valid.');
     }
 
@@ -100,56 +100,52 @@ function convertStaticToDynamicQris(staticQris, nominal) {
         throw new Error('Nominal QRIS harus lebih besar dari 0.');
     }
 
-    const amountStr = String(amountInt);
-    const tag54Value = `54${String(amountStr.length).padStart(2, '0')}${amountStr}`;
+    // 1. Hapus 4 karakter CRC lama di akhir (setelah tag 6304)
+    let qrisWithoutCrc = raw.slice(0, -4);
 
-    const tags = parseEmvTlvTags(raw);
-    if (tags.length > 0) {
-        const rebuilt = [];
-        let inserted54 = false;
-
-        for (const item of tags) {
-            if (item.tag === '63') break;
-            if (item.tag === '54') continue; // Hapus tag 54 lama jika sudah ada
-
-            if (item.tag === '01') {
-                rebuilt.push('010212'); // Ubah statis (11) -> dinamis (12)
-                continue;
-            }
-
-            if (item.tag === '58' && !inserted54) {
-                rebuilt.push(tag54Value);
-                inserted54 = true;
-            }
-
-            const lenStr = String(item.value.length).padStart(2, '0');
-            rebuilt.push(`${item.tag}${lenStr}${item.value}`);
-        }
-
-        if (!inserted54) {
-            rebuilt.push(tag54Value);
-        }
-
-        const payloadBeforeCrc = rebuilt.join('') + '6304';
-        return payloadBeforeCrc + calcCRC16(payloadBeforeCrc);
+    // 2. Hapus Tag 54 lama jika input QRIS sudah memiliki nominal sebelumnya
+    const existingTags = parseEmvTlvTags(raw);
+    const oldTag54 = existingTags.find((t) => t.tag === '54');
+    if (oldTag54) {
+        qrisWithoutCrc =
+            qrisWithoutCrc.slice(0, oldTag54.start) +
+            qrisWithoutCrc.slice(oldTag54.end);
     }
 
-    // Fallback string manipulation identik dengan index2.js
-    let qrisWithoutCrc = raw.slice(0, -4).replace('010211', '010212');
+    // 3. Ubah Point of Initiation Method dari Statis (010211) menjadi Dinamis (010212)
+    if (qrisWithoutCrc.startsWith('000201010211')) {
+        qrisWithoutCrc = '000201010212' + qrisWithoutCrc.slice(12);
+    } else {
+        qrisWithoutCrc = qrisWithoutCrc.replace('010211', '010212');
+    }
+
+    // 4. Buat Tag 54 (Transaction Amount)
+    const amountStr = String(amountInt);
+    const amountLen = String(amountStr.length).padStart(2, '0');
+    const tag54 = `54${amountLen}${amountStr}`;
+
+    // 5. Sisipkan Tag 54 tepat sebelum Tag 5802ID (Country Code) identik index2.js
     const countryTagIndex = qrisWithoutCrc.indexOf('5802ID');
     if (countryTagIndex !== -1) {
         qrisWithoutCrc =
             qrisWithoutCrc.slice(0, countryTagIndex) +
-            tag54Value +
+            tag54 +
             qrisWithoutCrc.slice(countryTagIndex);
     } else {
         const crcTagIndex = qrisWithoutCrc.lastIndexOf('6304');
-        qrisWithoutCrc =
-            qrisWithoutCrc.slice(0, crcTagIndex) +
-            tag54Value +
-            qrisWithoutCrc.slice(crcTagIndex);
+        if (crcTagIndex !== -1) {
+            qrisWithoutCrc =
+                qrisWithoutCrc.slice(0, crcTagIndex) +
+                tag54 +
+                qrisWithoutCrc.slice(crcTagIndex);
+        } else {
+            qrisWithoutCrc = qrisWithoutCrc + tag54 + '6304';
+        }
     }
-    return qrisWithoutCrc + calcCRC16(qrisWithoutCrc);
+
+    // 6. Hitung ulang CRC16-CCITT dan tempelkan di akhir
+    const newCrc = calcCRC16(qrisWithoutCrc);
+    return qrisWithoutCrc + newCrc;
 }
 
 function getBaseUrl(req) {
@@ -297,7 +293,8 @@ async function dispatchMerchantWebhook(user, trx) {
         invoice_id: trx.invoiceId,
         reference_id: trx.referenceId,
         amount: trx.amount,
-        unique_code: trx.uniqueCode,
+        fee: 0,
+        unique_code: trx.uniqueCode || 0,
         total_amount: trx.totalAmount,
         status: 'paid',
         gopay_trx_id: trx.gopayTrxId,
@@ -330,7 +327,10 @@ async function dispatchMerchantWebhook(user, trx) {
     }
 }
 
-async function verifySingleTransaction(user, trx) {
+// Throttle pengecekan mutasi GoPay minimal 8 detik per invoice (anti spam & anti rate-limit)
+const GOPAY_MIN_CHECK_INTERVAL_MS = 8000;
+
+async function verifySingleTransaction(user, trx, forceBypassThrottle = false) {
     if (trx.status === 'pending' && new Date(trx.expiredAt).getTime() <= Date.now()) {
         trx.status = 'expired';
         await trx.save();
@@ -338,21 +338,43 @@ async function verifySingleTransaction(user, trx) {
     }
 
     if (trx.status === 'pending') {
-        const matchResult = await checkGopayIncomingPayment(user, trx.totalAmount, trx.createdAt);
-        if (matchResult.matched) {
-            trx.status = 'paid';
-            trx.gopayTrxId = matchResult.gopayTrxId;
-            trx.customerName = matchResult.customerName;
-            trx.paidAt = matchResult.paidAt;
-            await trx.save();
-
-            // Jika transaksi ini untuk pembelian paket plan otomatis, langsung aktifkan paketnya!
-            if (trx.referenceId && trx.referenceId.startsWith('PLAN-')) {
-                const orderId = trx.referenceId.replace(/^PLAN-/, '');
-                await executePlanActivation(orderId, 'QRIS Otomatis').catch(() => {});
+        if (!forceBypassThrottle) {
+            const minAllowedTime = new Date(Date.now() - GOPAY_MIN_CHECK_INTERVAL_MS);
+            const locked = await Transaction.findOneAndUpdate(
+                {
+                    _id: trx._id,
+                    status: 'pending',
+                    $or: [
+                        { updatedAt: { $lte: minAllowedTime } },
+                        { updatedAt: { $exists: false } }
+                    ]
+                },
+                { $set: { updatedAt: new Date() } },
+                { returnDocument: 'after' }
+            );
+            if (!locked) {
+                return trx;
             }
+        }
 
-            await dispatchMerchantWebhook(user, trx);
+        try {
+            const matchResult = await checkGopayIncomingPayment(user, trx.totalAmount, trx.createdAt);
+            if (matchResult && matchResult.matched) {
+                trx.status = 'paid';
+                trx.gopayTrxId = matchResult.gopayTrxId;
+                trx.customerName = matchResult.customerName;
+                trx.paidAt = matchResult.paidAt;
+                await trx.save();
+
+                if (trx.referenceId && trx.referenceId.startsWith('PLAN-')) {
+                    const orderId = trx.referenceId.replace(/^PLAN-/, '');
+                    await executePlanActivation(orderId, 'QRIS Otomatis').catch(() => {});
+                }
+
+                await dispatchMerchantWebhook(user, trx);
+            }
+        } catch (err) {
+            console.warn(`⚠️ Gagal cek mutasi GoPay untuk ${trx.invoiceId}:`, err.message);
         }
     }
     return trx;
@@ -562,7 +584,7 @@ app.post('/api/auth/logout', (req, res) => {
 });
 
 /* =========================================================================
-   2. PLAN CATALOG & PEMBELIAN OTOMATIS QRIS / MANUAL (WA / TELEGRAM)
+   2. PLAN CATALOG & PEMBELIAN OTOMATIS QRIS (TANPA FEE) / MANUAL
    ========================================================================= */
 app.get('/api/plans', (req, res) => {
     res.json({
@@ -606,7 +628,7 @@ app.post('/api/plans/order', requireUser, async (req, res) => {
             });
         }
 
-        // Cek apakah ada Admin dengan GoPay Merchant aktif untuk auto-QRIS
+        // Cek apakah ada Admin dengan GoPay Merchant aktif untuk auto-QRIS (0 Fee)
         let autoQris = null;
         const adminMerchant = await User.findOne({
             role: 'admin',
@@ -623,9 +645,17 @@ app.post('/api/plans/order', requireUser, async (req, res) => {
             });
 
             if (!existingTrx) {
-                const uniqueCode = Math.floor(Math.random() * 89) + 11;
+                // Gunakan kode unik kecil hanya jika sudah ada order pending dengan nominal yang persis sama
+                const samePending = await Transaction.find({
+                    userId: adminMerchant._id,
+                    status: 'pending',
+                    totalAmount: selectedPlan.price,
+                    expiredAt: { $gt: new Date() }
+                }).countDocuments();
+
+                const uniqueCode = samePending > 0 ? Math.floor(Math.random() * 89) + 11 : 0;
                 const totalAmount = selectedPlan.price + uniqueCode;
-                const qrisString = convertStaticToDynamicQris(adminMerchant.gopayMerchant.staticQris, totalAmount);
+                const qrisString = generateDynamicQris(adminMerchant.gopayMerchant.staticQris, totalAmount);
                 existingTrx = await Transaction.create({
                     invoiceId: 'INV-' + Date.now() + '-' + crypto.randomBytes(2).toString('hex').toUpperCase(),
                     userId: adminMerchant._id,
@@ -643,7 +673,8 @@ app.post('/api/plans/order', requireUser, async (req, res) => {
                 invoiceId: existingTrx.invoiceId,
                 merchantName: adminMerchant.gopayMerchant.merchantName || 'ARULZXD PAY',
                 amount: existingTrx.amount,
-                uniqueCode: existingTrx.uniqueCode,
+                fee: 0,
+                uniqueCode: existingTrx.uniqueCode || 0,
                 totalAmount: existingTrx.totalAmount,
                 qrisString: existingTrx.qrisString,
                 expiredAt: existingTrx.expiredAt
@@ -776,11 +807,10 @@ app.post('/api/admin/plans/activate', async (req, res) => {
 app.get('/api/dashboard/me', requireUser, async (req, res) => {
     const u = req.user;
 
-    // Otomatis cek transaksi pending milik user saat dashboard dibuka/di-refresh
     if (u.gopayMerchant?.isConnected) {
-        const pendingList = await Transaction.find({ userId: u._id, status: 'pending' }).limit(5);
+        const pendingList = await Transaction.find({ userId: u._id, status: 'pending' }).sort({ createdAt: -1 }).limit(3);
         for (const pTrx of pendingList) {
-            await verifySingleTransaction(u, pTrx).catch(() => {});
+            await verifySingleTransaction(u, pTrx, false).catch(() => {});
         }
     }
 
@@ -855,7 +885,7 @@ app.post('/api/dashboard/transactions/:invoiceId/check', requireUser, async (req
         const trx = await Transaction.findOne({ invoiceId: req.params.invoiceId, userId: req.user._id });
         if (!trx) return res.status(404).json({ status: false, message: 'Transaksi tidak ditemukan.' });
 
-        await verifySingleTransaction(req.user, trx);
+        await verifySingleTransaction(req.user, trx, true);
         res.json({
             status: true,
             transaction: trx,
@@ -912,12 +942,13 @@ app.post('/api/merchant/verify-otp', requireUser, async (req, res) => {
         if (!otpCode || String(otpCode).trim().length < 4) {
             return res.status(400).json({ status: false, message: 'Masukkan kode OTP GoBiz yang valid.' });
         }
-        if (!staticQris || !String(staticQris).trim().startsWith('000201')) {
+        const cleanQris = String(staticQris || '').trim().replace(/\s+/g, '');
+        if (!cleanQris.startsWith('000201')) {
             return res.status(400).json({ status: false, message: 'String QRIS Statis GoPay Merchant tidak valid.' });
         }
 
         const verified = await gobizVerifyOtp(gm.phoneNumber, gm.otpToken, otpCode);
-        const decodedQr = decodeQrisPayload(staticQris);
+        const decodedQr = decodeQrisPayload(cleanQris);
 
         req.user.gopayMerchant = {
             isConnected: true,
@@ -927,7 +958,7 @@ app.post('/api/merchant/verify-otp', requireUser, async (req, res) => {
             accessToken: verified.accessToken,
             refreshToken: verified.refreshToken,
             tokenExpiresAt: new Date(Date.now() + (verified.expiresIn - 120) * 1000),
-            staticQris: String(staticQris).trim(),
+            staticQris: cleanQris,
             otpToken: ''
         };
         await req.user.save();
@@ -948,12 +979,13 @@ app.post('/api/merchant/login-password', requireUser, async (req, res) => {
         if (!email || !password) {
             return res.status(400).json({ status: false, message: 'Email dan password akun GoBiz wajib diisi.' });
         }
-        if (!staticQris || !String(staticQris).trim().startsWith('000201')) {
+        const cleanQris = String(staticQris || '').trim().replace(/\s+/g, '');
+        if (!cleanQris.startsWith('000201')) {
             return res.status(400).json({ status: false, message: 'String QRIS Statis GoPay Merchant wajib diisi atau di-scan.' });
         }
 
         const verified = await gobizLoginWithPassword(email, password);
-        const decodedQr = decodeQrisPayload(staticQris);
+        const decodedQr = decodeQrisPayload(cleanQris);
 
         req.user.gopayMerchant = {
             isConnected: true,
@@ -963,7 +995,7 @@ app.post('/api/merchant/login-password', requireUser, async (req, res) => {
             accessToken: verified.accessToken,
             refreshToken: verified.refreshToken,
             tokenExpiresAt: new Date(Date.now() + (verified.expiresIn - 120) * 1000),
-            staticQris: String(staticQris).trim(),
+            staticQris: cleanQris,
             otpToken: ''
         };
         await req.user.save();
@@ -981,12 +1013,13 @@ app.post('/api/merchant/login-password', requireUser, async (req, res) => {
 app.post('/api/merchant/connect-token', requireUser, async (req, res) => {
     try {
         const { accessToken, refreshToken, staticQris } = req.body;
-        if (!staticQris || !String(staticQris).trim().startsWith('000201')) {
+        const cleanQris = String(staticQris || '').trim().replace(/\s+/g, '');
+        if (!cleanQris.startsWith('000201')) {
             return res.status(400).json({ status: false, message: 'String QRIS Statis GoPay Merchant wajib diisi atau di-scan.' });
         }
 
         const verified = await gobizConnectWithToken(accessToken, refreshToken);
-        const decodedQr = decodeQrisPayload(staticQris);
+        const decodedQr = decodeQrisPayload(cleanQris);
 
         req.user.gopayMerchant = {
             isConnected: true,
@@ -996,7 +1029,7 @@ app.post('/api/merchant/connect-token', requireUser, async (req, res) => {
             accessToken: verified.accessToken,
             refreshToken: verified.refreshToken,
             tokenExpiresAt: new Date(Date.now() + (verified.expiresIn - 120) * 1000),
-            staticQris: String(staticQris).trim(),
+            staticQris: cleanQris,
             otpToken: ''
         };
         await req.user.save();
@@ -1078,22 +1111,26 @@ app.post('/api/dashboard/plan', requireUser, async (req, res) => {
 });
 
 /* =========================================================================
-   4. PUBLIC PAYMENT GATEWAY API (/api/v1/qris/*) & BACKGROUND CRON
+   4. PUBLIC PAYMENT GATEWAY API (/api/v1/qris/*) — TANPA FEE & SCANNABLE
    ========================================================================= */
-app.post('/api/v1/qris/create', requireApiKey, async (req, res) => {
+async function handleCreateDynamicQris(req, res) {
     try {
         const user = req.merchantUser;
-        if (!user.gopayMerchant.isConnected || !user.gopayMerchant.staticQris) {
+        const inputStaticQr = String(req.body?.static_qr || req.query?.static_qr || user.gopayMerchant?.staticQris || '').trim();
+
+        if (!inputStaticQr) {
             return res.status(400).json({
                 status: false,
                 message: 'Akun GoPay Merchant belum terhubung di dashboard.'
             });
         }
 
-        const amount = Math.round(Number(req.body.amount || 0));
-        const referenceId = String(req.body.reference_id || '').trim();
-        const useUniqueCode = req.body.unique_code !== false;
-        const expiryMinutes = Math.min(Math.max(Number(req.body.expiry_minutes || 15), 5), 60);
+        const rawAmount = req.body?.amount ?? req.query?.amount ?? 0;
+        const amount = Math.round(Number(rawAmount));
+        const referenceId = String(req.body?.reference_id || req.query?.reference_id || '').trim();
+        // Default TANPA fee & TANPA kode unik kecuali eksplisit diminta unique_code: true
+        const useUniqueCode = req.body?.unique_code === true || req.query?.unique_code === 'true';
+        const expiryMinutes = Math.min(Math.max(Number(req.body?.expiry_minutes || req.query?.expiry_minutes || 15), 5), 60);
 
         if (!amount || amount < 100) {
             return res.status(400).json({ status: false, message: 'Minimal nominal transaksi adalah Rp 100.' });
@@ -1117,9 +1154,9 @@ app.post('/api/v1/qris/create', requireApiKey, async (req, res) => {
         }
 
         const totalAmount = amount + uniqueCode;
-        const qrisString = convertStaticToDynamicQris(user.gopayMerchant.staticQris, totalAmount);
+        const qrisString = generateDynamicQris(inputStaticQr, totalAmount);
         const decodedInfo = decodeQrisPayload(qrisString);
-        const resolvedMerchantName = user.gopayMerchant.merchantName || decodedInfo.merchantName || 'ARULZXD PAY';
+        const resolvedMerchantName = user.gopayMerchant?.merchantName || decodedInfo.merchantName || 'ARULZXD PAY';
         const invoiceId = 'INV-' + Date.now() + '-' + crypto.randomBytes(2).toString('hex').toUpperCase();
         const expiredAt = new Date(Date.now() + expiryMinutes * 60 * 1000);
 
@@ -1141,6 +1178,7 @@ app.post('/api/v1/qris/create', requireApiKey, async (req, res) => {
             reference_id: trx.referenceId,
             merchant_name: resolvedMerchantName,
             amount: trx.amount,
+            fee: 0,
             unique_code: trx.uniqueCode,
             total_amount: trx.totalAmount,
             status: trx.status,
@@ -1158,13 +1196,22 @@ app.post('/api/v1/qris/create', requireApiKey, async (req, res) => {
     } catch (err) {
         res.status(500).json({ status: false, message: err.message });
     }
-});
+}
 
-app.get('/api/v1/qris/invoice/:invoiceId', requireApiKey, async (req, res) => {
+// Mendukung POST dan GET (kompatibel penuh dengan format Gorekk / QRIS V3)
+app.post('/api/v1/qris/create', requireApiKey, handleCreateDynamicQris);
+app.get('/api/v1/qris/create', requireApiKey, handleCreateDynamicQris);
+
+async function handleCheckInvoiceStatus(req, res) {
     try {
         const user = req.merchantUser;
+        const invoiceId = String(req.params.invoiceId || req.query.invoice_id || req.query.invoiceId || '').trim();
+        if (!invoiceId) {
+            return res.status(400).json({ status: false, message: 'Parameter invoice_id wajib diisi.' });
+        }
+
         const trx = await Transaction.findOne({
-            invoiceId: req.params.invoiceId,
+            invoiceId,
             userId: user._id
         });
 
@@ -1172,7 +1219,7 @@ app.get('/api/v1/qris/invoice/:invoiceId', requireApiKey, async (req, res) => {
             return res.status(404).json({ status: false, message: 'Invoice tidak ditemukan.' });
         }
 
-        await verifySingleTransaction(user, trx);
+        await verifySingleTransaction(user, trx, false);
 
         const responseData = {
             invoice_id: trx.invoiceId,
@@ -1180,9 +1227,11 @@ app.get('/api/v1/qris/invoice/:invoiceId', requireApiKey, async (req, res) => {
             reference_id: trx.referenceId,
             merchant_name: user.gopayMerchant?.merchantName || 'ARULZXD PAY',
             amount: trx.amount,
-            unique_code: trx.uniqueCode,
+            fee: 0,
+            unique_code: trx.uniqueCode || 0,
             total_amount: trx.totalAmount,
             status: trx.status,
+            is_paid: trx.status === 'paid',
             gopay_trx_id: trx.gopayTrxId || null,
             customer_name: trx.customerName || null,
             paid_at: trx.paidAt,
@@ -1200,7 +1249,10 @@ app.get('/api/v1/qris/invoice/:invoiceId', requireApiKey, async (req, res) => {
     } catch (err) {
         res.status(500).json({ status: false, message: err.message });
     }
-});
+}
+
+app.get('/api/v1/qris/invoice/:invoiceId', requireApiKey, handleCheckInvoiceStatus);
+app.get('/api/v1/qris/invoice', requireApiKey, handleCheckInvoiceStatus);
 
 app.post('/api/v1/qris/decode', requireApiKey, (req, res) => {
     try {
@@ -1226,7 +1278,7 @@ async function runBackgroundPaymentScanner() {
         const user = await User.findById(trx.userId);
         if (!user) continue;
         checked++;
-        await verifySingleTransaction(user, trx);
+        await verifySingleTransaction(user, trx, false);
         if (trx.status === 'paid') paid++;
     }
     return { checked, paid };
@@ -1249,7 +1301,6 @@ app.get('/console', (req, res) => res.sendFile(path.join(publicDir, 'console.htm
 app.get('/docs', (req, res) => res.sendFile(path.join(publicDir, 'docs.html')));
 
 if (!process.env.VERCEL) {
-    // Jalankan auto-checker setiap 15 detik otomatis di server VPS/Node
     setInterval(() => {
         runBackgroundPaymentScanner().catch(() => {});
     }, 15000);
