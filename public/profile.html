@@ -186,6 +186,44 @@
             }
         }
     </style>
+
+<style id="arulzxd-neo-refresh">
+:root{--neo-ink:#171717;--neo-paper:#f5f1e5;--neo-green:#087653;--neo-line:3px solid var(--neo-ink)}
+body{background:var(--neo-paper)!important;color:var(--neo-ink)}
+.neo-rect,.neo-box{border:3px solid var(--neo-ink)!important;box-shadow:5px 5px 0 var(--neo-ink)!important;border-radius:12px!important}
+.neo-btn-rect{border:3px solid var(--neo-ink)!important;box-shadow:4px 4px 0 var(--neo-ink)!important;border-radius:8px!important;transition:transform .12s,box-shadow .12s}
+.neo-btn-rect:active{transform:translate(3px,3px)!important;box-shadow:1px 1px 0 var(--neo-ink)!important}
+input,textarea{border-radius:7px!important}
+.neo-select-shell{position:relative;display:block;width:100%;min-width:0}
+.neo-select-shell.is-open{z-index:60}
+.neo-select-native{position:absolute!important;inset:0;width:100%;height:100%;opacity:0!important;pointer-events:none!important}
+.neo-select-trigger{width:100%;min-height:44px;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 13px;background:#fff;border:3px solid #171717;box-shadow:3px 3px 0 #171717;border-radius:7px;font-weight:900;text-align:left;cursor:pointer;transition:transform .1s,box-shadow .1s,background-color .12s;color:#171717}
+.neo-select-trigger:hover:not(:disabled){background:#fffdf5;transform:translate(-1px,-1px);box-shadow:4px 4px 0 #171717}
+.neo-select-shell.is-open .neo-select-trigger{background:#ffdf4f;transform:translate(1px,1px);box-shadow:2px 2px 0 #171717}
+.neo-select-trigger:disabled{opacity:.6;cursor:not-allowed}
+.neo-select-trigger-label{flex:1 1 auto;min-width:0;white-space:normal;word-break:break-word;line-height:1.35}
+.neo-select-trigger-arrow{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;background:#171717;color:#ffdf4f;border-radius:4px;font-size:12px;line-height:1;transition:transform .16s ease}
+.neo-select-shell.is-open .neo-select-trigger-arrow{transform:rotate(180deg)}
+.neo-select-portal-menu{position:fixed;z-index:99999;box-sizing:border-box;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;background:#fff;border:3px solid #171717;box-shadow:6px 6px 0 #171717;border-radius:9px;padding:6px;display:flex;flex-direction:column;gap:4px}
+.neo-select-portal-menu[hidden]{display:none!important}
+.neo-select-group-label{padding:6px 10px 3px;font-size:10px;font-weight:900;text-transform:uppercase;letter-spacing:.05em;color:#525252}
+.neo-select-option{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;padding:10px 11px;text-align:left;font-weight:800;font-size:13px;line-height:1.35;white-space:normal;word-break:break-word;border:2px solid transparent;border-radius:6px;background:transparent;color:#171717;cursor:pointer;transition:background-color .1s,border-color .1s}
+.neo-select-option[aria-selected="true"]{background:#ffdf4f;border-color:#171717;font-weight:900}
+.neo-select-option[aria-selected="true"]::after{content:"✓";font-weight:900;flex-shrink:0}
+.neo-select-option:hover:not(:disabled),.neo-select-option:focus-visible:not(:disabled){background:#c8f2e2;border-color:#171717;outline:none}
+.neo-select-option:disabled{opacity:.45;cursor:not-allowed}
+@media(max-width:640px){.neo-select-trigger{padding:9px 11px;font-size:12px}.neo-select-option{padding:9px 10px;font-size:12px}}
+@media(max-width:640px){.neo-rect,.neo-box{box-shadow:3px 3px 0 var(--neo-ink)!important}}
+</style>
+
+<style id="qris-theme-selector">
+.qris-theme-card{display:flex;flex-direction:column;gap:6px;text-align:left;padding:8px;background:#fff;border:3px solid #171717;box-shadow:3px 3px 0 #171717;min-width:0}
+.qris-theme-card.selected{background:#fff4b8;outline:3px solid #087653;outline-offset:1px;transform:translate(-1px,-1px)}
+.qris-theme-preview{height:82px;display:block;border:2px solid #171717;position:relative;overflow:hidden;background-color:#f5f1e5}
+.qris-theme-preview:before{content:"QRIS";position:absolute;left:10px;right:10px;top:12px;height:55px;display:grid;place-items:center;background:#fff;border:2px solid #171717;box-shadow:3px 3px 0 #171717;font:900 15px 'Space Grotesk',sans-serif;color:#171717}
+.theme-1{background:linear-gradient(135deg,#1ae5ff 0 24%,#fff8d6 24% 72%,#ff4d6d 72%)}.theme-2{background:repeating-linear-gradient(0deg,#075b43 0 8px,#087653 8px 16px)}.theme-3{background:radial-gradient(circle at 80% 15%,#1ae5ff 0 10%,transparent 11%),#101827}.theme-4{background:linear-gradient(135deg,#ff704d,#ffcf5a 55%,#ff4d8d)}.theme-5{background:linear-gradient(135deg,#d8b4fe,#f5e9ff 55%,#9b7bdb)}.theme-6{background:linear-gradient(135deg,#063970,#28a8d8 55%,#b6edff)}.theme-7{background:repeating-linear-gradient(135deg,#fff 0 10px,#ddd 10px 12px)}.theme-8{background:linear-gradient(135deg,#b8f28b,#54d6b0 55%,#eaffc5)}.theme-9{background:linear-gradient(135deg,#101d3b,#b88b36 55%,#f5d98c)}.theme-10{background:linear-gradient(135deg,#f4ead5 0 45%,#ffdf4f 45% 65%,#d896ff 65%)}
+.qris-theme-name{font-size:11px;font-weight:900;line-height:1.2}.qris-theme-desc{font-size:9px;font-weight:700;color:#625d51;line-height:1.25}
+</style>
 </head>
 <body class="font-sans antialiased text-black min-h-screen pb-32 selection:bg-neoYellow selection:text-black">
 
@@ -200,14 +238,6 @@
                     ArulzXD <span class="bg-black text-white px-2 py-0.5 rounded-md">Pay</span>
                 </span>
             </a>
-            <div class="flex items-center gap-2">
-                <a href="/dashboard" class="neo-btn-rect bg-white text-black px-3 py-1.5 text-[11px] font-cyber font-extrabold uppercase">
-                    Dashboard
-                </a>
-                <button type="button" onclick="logout()" class="neo-btn-rect bg-neoPink text-white px-3 py-1.5 text-[11px] font-cyber font-extrabold uppercase">
-                    Keluar
-                </button>
-            </div>
         </div>
     </header>
 
@@ -264,11 +294,11 @@
                     </div>
 
                     <div class="grid grid-cols-2 gap-2.5">
-                        <button type="button" onclick="orderPlanFromProfile('pro')" class="neo-btn-rect bg-neoGreen py-2.5 px-2 flex-col text-center font-cyber font-extrabold text-[11px]">
+                        <button type="button" onclick="location.href='/plans'" class="neo-btn-rect bg-neoGreen py-2.5 px-2 flex-col text-center font-cyber font-extrabold text-[11px]">
                             <span>UPGRADE PRO</span>
                             <span class="text-[9px] font-mono">Rp 20.000 / 30hr</span>
                         </button>
-                        <button type="button" onclick="orderPlanFromProfile('business')" class="neo-btn-rect bg-neoPurple py-2.5 px-2 flex-col text-center font-cyber font-extrabold text-[11px]">
+                        <button type="button" onclick="location.href='/plans'" class="neo-btn-rect bg-neoPurple py-2.5 px-2 flex-col text-center font-cyber font-extrabold text-[11px]">
                             <span>UPGRADE BIZ</span>
                             <span class="text-[9px] font-mono">Rp 35.000 / 30hr</span>
                         </button>
@@ -310,11 +340,57 @@
                 <p class="text-xs font-bold text-slate-500">Memuat riwayat order...</p>
             </div>
         </section>
+
+        <section class="neo-rect bg-white overflow-hidden">
+            <div class="bg-neoCyan border-b-[3px] border-black px-5 py-3"><h3 class="font-cyber font-extrabold text-sm uppercase">QRIS Merchant & Custom Premium</h3></div>
+            <div class="p-5 space-y-5">
+                <div class="space-y-2">
+                    <p class="text-xs font-extrabold uppercase">Upload gambar QRIS GoPay Merchant</p>
+                    <p class="text-xs text-slate-600">Sistem membaca QR dari gambar, memvalidasi format EMVCo dan CRC, lalu menyimpan hasilnya sebagai QRIS string.</p>
+                    <input id="merchantQrisImage" type="file" accept="image/png,image/jpeg,image/webp" class="w-full border-[3px] border-black p-3 bg-neoBg font-bold text-xs">
+                    <button type="button" onclick="uploadMerchantQrisImage()" class="neo-btn-rect bg-neoGreen px-4 py-3 font-extrabold text-xs uppercase">Baca & Simpan QRIS</button>
+                    <textarea id="merchantQrisResult" readonly rows="3" placeholder="QRIS string hasil scan akan tampil di sini" class="w-full border-[3px] border-black p-3 text-xs font-mono break-all"></textarea>
+                    <p id="merchantQrisMessage" class="text-xs font-bold" aria-live="polite"></p>
+                </div>
+                <div id="premiumBackgroundPanel" class="hidden border-t-[3px] border-dashed border-black pt-5 space-y-3">
+                    <div class="flex items-center justify-between gap-2"><p class="font-extrabold text-xs uppercase">Custom Background QRIS</p><span class="bg-neoGreen border-2 border-black px-2 py-1 text-[10px] font-black">PREMIUM AKTIF</span></div>
+                    <p class="text-xs text-slate-600">Khusus pelanggan Pro/Business yang masa aktifnya masih berlaku. Pilih satu dari 10 tema canvas QRIS, lalu generate dan unduh PNG.</p>
+                    <div id="qrisThemeGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                        <button type="button" data-theme="1" onclick="selectQrisTheme(1)" class="qris-theme-card selected"><span class="qris-theme-preview theme-1"></span><span class="qris-theme-name">01 · Deposit Original</span><span class="qris-theme-desc">Geometris, grid, banner kuning</span></button>
+                        <button type="button" data-theme="2" onclick="selectQrisTheme(2)" class="qris-theme-card"><span class="qris-theme-preview theme-2"></span><span class="qris-theme-name">02 · Emerald Grid</span><span class="qris-theme-desc">Hijau merchant modern</span></button>
+                        <button type="button" data-theme="3" onclick="selectQrisTheme(3)" class="qris-theme-card"><span class="qris-theme-preview theme-3"></span><span class="qris-theme-name">03 · Cyber Neon</span><span class="qris-theme-desc">Gelap dengan aksen cyan</span></button>
+                        <button type="button" data-theme="4" onclick="selectQrisTheme(4)" class="qris-theme-card"><span class="qris-theme-preview theme-4"></span><span class="qris-theme-name">04 · Sunset Pop</span><span class="qris-theme-desc">Coral, orange, pink</span></button>
+                        <button type="button" data-theme="5" onclick="selectQrisTheme(5)" class="qris-theme-card"><span class="qris-theme-preview theme-5"></span><span class="qris-theme-name">05 · Lavender</span><span class="qris-theme-desc">Ungu pastel editorial</span></button>
+                        <button type="button" data-theme="6" onclick="selectQrisTheme(6)" class="qris-theme-card"><span class="qris-theme-preview theme-6"></span><span class="qris-theme-name">06 · Ocean Blue</span><span class="qris-theme-desc">Biru laut dan garis tegas</span></button>
+                        <button type="button" data-theme="7" onclick="selectQrisTheme(7)" class="qris-theme-card"><span class="qris-theme-preview theme-7"></span><span class="qris-theme-name">07 · Mono Editorial</span><span class="qris-theme-desc">Hitam putih minimal</span></button>
+                        <button type="button" data-theme="8" onclick="selectQrisTheme(8)" class="qris-theme-card"><span class="qris-theme-preview theme-8"></span><span class="qris-theme-name">08 · Tropical</span><span class="qris-theme-desc">Mint dan lime</span></button>
+                        <button type="button" data-theme="9" onclick="selectQrisTheme(9)" class="qris-theme-card"><span class="qris-theme-preview theme-9"></span><span class="qris-theme-name">09 · Royal Gold</span><span class="qris-theme-desc">Navy dan emas</span></button>
+                        <button type="button" data-theme="10" onclick="selectQrisTheme(10)" class="qris-theme-card"><span class="qris-theme-preview theme-10"></span><span class="qris-theme-name">10 · Paper Craft</span><span class="qris-theme-desc">Kertas krem dan blok warna</span></button>
+                    </div>
+                    <p id="selectedQrisThemeLabel" class="text-xs font-extrabold">Tema dipilih: 01 · Deposit Original</p>
+                    <div class="space-y-2"><button type="button" onclick="generatePremiumCanvas()" class="neo-btn-rect bg-neoCyan px-4 py-3 font-extrabold text-xs uppercase">Generate Canvas QRIS</button>
+                    <img id="premiumQrisCanvas" class="hidden w-full max-w-md border-[3px] border-black" alt="Hasil canvas QRIS">
+                    <a id="downloadPremiumCanvas" class="hidden neo-btn-rect bg-neoGreen inline-block px-4 py-3 font-extrabold text-xs uppercase" download="arulzxd-qris-canvas.png">Download Canvas PNG</a></div>
+
+                    <p id="premiumBackgroundMessage" class="text-xs font-bold" aria-live="polite"></p>
+                </div>
+                <div class="border-t-[3px] border-dashed border-black pt-5 space-y-3">
+                    <p class="font-extrabold text-xs uppercase">Integrasi API & Fee</p>
+                    <label class="block text-xs font-bold">Fee integrasi (%) · 0 sampai 20</label>
+                    <input id="integrationFeePercent" type="number" min="0" max="20" step="0.1" value="0" class="w-full border-[3px] border-black p-3 font-mono font-bold">
+                    <label class="block text-xs font-bold">Webhook HTTPS URL</label>
+                    <input id="integrationWebhookUrl" type="url" placeholder="https://domain-anda.com/webhook" class="w-full border-[3px] border-black p-3 text-xs">
+                    <button type="button" onclick="saveIntegrationSettings()" class="neo-btn-rect bg-neoCyan px-4 py-3 font-extrabold text-xs uppercase">Simpan Pengaturan Integrasi</button>
+                    <p id="integrationSettingsMessage" class="text-xs font-bold" aria-live="polite"></p>
+                </div>
+            </div>
+        </section>
     </main>
 
     <script>
         const formatRp = (n) => 'Rp ' + Number(n || 0).toLocaleString('id-ID');
         let currentProfileUser = null;
+        let selectedQrisTheme = 1;
 
         async function loadProfile() {
             const res = await fetch('/api/dashboard/me');
@@ -327,6 +403,12 @@
 
             const { user, planOrders } = json;
             currentProfileUser = user;
+            document.getElementById('integrationFeePercent').value = user.integrationFeePercent || 0;
+            document.getElementById('integrationWebhookUrl').value = user.webhookUrl || '';
+            const premiumPanel = document.getElementById('premiumBackgroundPanel');
+            if (user.premiumFeatures?.customQrisBackground) premiumPanel.classList.remove('hidden');
+            else premiumPanel.classList.add('hidden');
+            selectQrisTheme(Number(user.premiumQrisTheme || 1), false);
 
             document.getElementById('profileName').innerText = user.name;
             document.getElementById('profileEmail').innerText = user.email;
@@ -633,6 +715,316 @@
             setLiquidNavActive(activeNavIndex, false);
             syncAccountToProfileNav();
         });
+
+        async function uploadMerchantQrisImage() {
+            const file = document.getElementById('merchantQrisImage').files[0];
+            const msg = document.getElementById('merchantQrisMessage');
+            if (!file) { msg.textContent = 'Pilih gambar QRIS terlebih dahulu.'; return; }
+            const fd = new FormData(); fd.append('image', file);
+            try {
+                const res = await fetch('/api/profile/qris-image', { method: 'POST', body: fd, credentials: 'same-origin' });
+                const data = await res.json();
+                if (!res.ok || !data.status) throw new Error(data.message || 'Gagal membaca QRIS.');
+                document.getElementById('merchantQrisResult').value = data.qrisString;
+                msg.textContent = `Berhasil: ${data.merchantName || 'Merchant'} · ${data.merchantCity || ''}`;
+            } catch (e) { msg.textContent = e.message; }
+        }
+        async function uploadPremiumBackground() {
+            const file = document.getElementById('premiumQrisBackground').files[0];
+            const msg = document.getElementById('premiumBackgroundMessage');
+            if (!file) { msg.textContent = 'Pilih gambar background.'; return; }
+            const fd = new FormData(); fd.append('image', file);
+            try {
+                const res = await fetch('/api/profile/qris-background', { method: 'POST', body: fd, credentials: 'same-origin' });
+                const data = await res.json();
+                if (!res.ok || !data.status) throw new Error(data.message || 'Gagal menyimpan background.');
+                msg.textContent = data.message; await loadProfile();
+            } catch (e) { msg.textContent = e.message; }
+        }
+        async function removePremiumBackground() {
+            const msg = document.getElementById('premiumBackgroundMessage');
+            try {
+                const res = await fetch('/api/profile/qris-background', { method: 'DELETE', credentials: 'same-origin' });
+                const data = await res.json(); if (!res.ok) throw new Error(data.message);
+                msg.textContent = data.message;
+                document.getElementById('premiumQrisPreview').classList.add('hidden');
+            } catch (e) { msg.textContent = e.message; }
+        }
+        async function saveIntegrationSettings() {
+            const msg = document.getElementById('integrationSettingsMessage');
+            try {
+                const res = await fetch('/api/profile/integration', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ feePercent: document.getElementById('integrationFeePercent').value, webhookUrl: document.getElementById('integrationWebhookUrl').value }) });
+                const data = await res.json(); if (!res.ok || !data.status) throw new Error(data.message || 'Gagal menyimpan.');
+                msg.textContent = data.message;
+            } catch (e) { msg.textContent = e.message; }
+        }
+        document.getElementById('premiumQrisBackground')?.addEventListener('change', e => {
+            const file = e.target.files[0]; if (!file) return;
+            const img = document.getElementById('premiumQrisPreview');
+            img.src = URL.createObjectURL(file); img.classList.remove('hidden');
+        });
+
+        function selectQrisTheme(themeId, updateLabel = true) {
+            selectedQrisTheme = Math.min(10, Math.max(1, Number(themeId) || 1));
+            document.querySelectorAll('.qris-theme-card').forEach(el => el.classList.toggle('selected', Number(el.dataset.theme) === selectedQrisTheme));
+            const names = ['Deposit Original','Emerald Grid','Cyber Neon','Sunset Pop','Lavender','Ocean Blue','Mono Editorial','Tropical','Royal Gold','Paper Craft'];
+            const label = document.getElementById('selectedQrisThemeLabel');
+            if (label) label.textContent = `Tema dipilih: ${String(selectedQrisTheme).padStart(2,'0')} · ${names[selectedQrisTheme - 1]}`;
+        }
+
+        async function generatePremiumCanvas() {
+            const msg = document.getElementById('premiumBackgroundMessage');
+            try {
+                const res = await fetch('/api/profile/qris-canvas', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ themeId: selectedQrisTheme }) });
+                const data = await res.json();
+                if (!res.ok || !data.status) throw new Error(data.message || 'Gagal membuat canvas.');
+                const img = document.getElementById('premiumQrisCanvas');
+                const link = document.getElementById('downloadPremiumCanvas');
+                img.src = data.image; img.classList.remove('hidden');
+                link.href = data.image; link.classList.remove('hidden');
+                msg.textContent = 'Canvas QRIS berhasil dibuat dari QRIS statis merchant.';
+            } catch (e) { msg.textContent = e.message; }
+        }
     </script>
+
+<script id="arulzxd-custom-select">
+(() => {
+  const activeInstances = new Set();
+
+  function closeAll(exceptInstance = null) {
+    activeInstances.forEach((inst) => {
+      if (inst !== exceptInstance) inst.close();
+    });
+  }
+
+  function enhance(select) {
+    if (!select || select.dataset.neoEnhanced === '1' || select.multiple || select.size > 1) return;
+    select.dataset.neoEnhanced = '1';
+
+    const shell = document.createElement('div');
+    shell.className = 'neo-select-shell';
+    select.parentNode.insertBefore(shell, select);
+    shell.appendChild(select);
+    select.classList.add('neo-select-native');
+
+    const trigger = document.createElement('button');
+    trigger.type = 'button';
+    trigger.className = 'neo-select-trigger';
+    trigger.setAttribute('aria-haspopup', 'listbox');
+    trigger.setAttribute('aria-expanded', 'false');
+
+    const label = document.createElement('span');
+    label.className = 'neo-select-trigger-label';
+    const arrow = document.createElement('span');
+    arrow.className = 'neo-select-trigger-arrow';
+    arrow.textContent = '▾';
+    arrow.setAttribute('aria-hidden', 'true');
+    trigger.append(label, arrow);
+
+    const menu = document.createElement('div');
+    menu.className = 'neo-select-portal-menu';
+    menu.hidden = true;
+    menu.setAttribute('role', 'listbox');
+    document.body.appendChild(menu);
+
+    shell.appendChild(trigger);
+
+    let isOpen = false;
+
+    function positionMenu() {
+      if (!isOpen) return;
+      if (!document.body.contains(shell)) {
+        cleanup();
+        return;
+      }
+      const rect = trigger.getBoundingClientRect();
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      const topSafe = 72;
+      const bottomSafe = 82;
+      const gap = 6;
+
+      const spaceBelow = Math.max(0, vh - rect.bottom - bottomSafe);
+      const spaceAbove = Math.max(0, rect.top - topSafe);
+
+      const minComfortable = 180;
+      const openUpward = spaceBelow < minComfortable && spaceAbove > spaceBelow;
+      const availableHeight = openUpward ? spaceAbove : spaceBelow;
+      const maxH = Math.max(130, Math.min(360, availableHeight - gap));
+
+      const horizontalMargin = 12;
+      const desiredWidth = Math.max(rect.width, Math.min(260, vw - horizontalMargin * 2));
+      const finalWidth = Math.min(desiredWidth, vw - horizontalMargin * 2);
+      let left = rect.left;
+      if (left + finalWidth > vw - horizontalMargin) {
+        left = Math.max(horizontalMargin, vw - horizontalMargin - finalWidth);
+      }
+      if (left < horizontalMargin) left = horizontalMargin;
+
+      menu.style.width = `${Math.round(finalWidth)}px`;
+      menu.style.left = `${Math.round(left)}px`;
+      menu.style.maxHeight = `${Math.round(maxH)}px`;
+
+      if (openUpward) {
+        menu.style.top = 'auto';
+        menu.style.bottom = `${Math.round(vh - rect.top + gap)}px`;
+      } else {
+        menu.style.bottom = 'auto';
+        menu.style.top = `${Math.round(rect.bottom + gap)}px`;
+      }
+    }
+
+    function open() {
+      if (select.disabled || isOpen) return;
+      closeAll(instance);
+      isOpen = true;
+      shell.classList.add('is-open');
+      menu.hidden = false;
+      trigger.setAttribute('aria-expanded', 'true');
+      positionMenu();
+      const selectedBtn = menu.querySelector('.neo-select-option[aria-selected="true"]');
+      if (selectedBtn) {
+        selectedBtn.scrollIntoView({ block: 'nearest' });
+      }
+    }
+
+    function close() {
+      if (!isOpen) return;
+      isOpen = false;
+      shell.classList.remove('is-open');
+      menu.hidden = true;
+      trigger.setAttribute('aria-expanded', 'false');
+    }
+
+    function cleanup() {
+      close();
+      menu.remove();
+      activeInstances.delete(instance);
+    }
+
+    function buildOptionButton(opt, flatIndex) {
+      const item = document.createElement('button');
+      item.type = 'button';
+      item.className = 'neo-select-option';
+      item.textContent = opt.textContent.trim();
+      item.disabled = opt.disabled || opt.parentElement?.disabled;
+      item.setAttribute('role', 'option');
+      item.setAttribute('aria-selected', String(opt.selected));
+      item.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (item.disabled) return;
+        select.selectedIndex = flatIndex;
+        select.dispatchEvent(new Event('change', { bubbles: true }));
+        refresh();
+        close();
+        trigger.focus();
+      });
+      return item;
+    }
+
+    function refresh() {
+      const selectedOpt = select.selectedOptions[0];
+      label.textContent = selectedOpt?.textContent?.trim() || select.getAttribute('placeholder') || 'Pilih opsi';
+      menu.replaceChildren();
+
+      let flatIndex = 0;
+      Array.from(select.children).forEach((child) => {
+        if (child.tagName === 'OPTGROUP') {
+          const grp = document.createElement('div');
+          grp.className = 'neo-select-group-label';
+          grp.textContent = child.label || '';
+          menu.appendChild(grp);
+          Array.from(child.children).forEach((opt) => {
+            if (opt.tagName === 'OPTION') {
+              menu.appendChild(buildOptionButton(opt, flatIndex++));
+            }
+          });
+        } else if (child.tagName === 'OPTION') {
+          menu.appendChild(buildOptionButton(child, flatIndex++));
+        }
+      });
+
+      trigger.disabled = select.disabled;
+      if (select.disabled) close();
+      if (isOpen) positionMenu();
+    }
+
+    trigger.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (isOpen) close();
+      else open();
+    });
+
+    select.addEventListener('change', refresh);
+    new MutationObserver(refresh).observe(select, { childList: true, subtree: true, attributes: true });
+
+    trigger.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        close();
+      } else if (e.key === 'ArrowDown' || e.key === 'Enter' || e.key === ' ') {
+        if (!isOpen) {
+          e.preventDefault();
+          open();
+          menu.querySelector('.neo-select-option:not(:disabled)')?.focus();
+        }
+      }
+    });
+
+    menu.addEventListener('keydown', (e) => {
+      const items = Array.from(menu.querySelectorAll('.neo-select-option:not(:disabled)'));
+      const currentIdx = items.indexOf(document.activeElement);
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        close();
+        trigger.focus();
+      } else if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        const next = items[(currentIdx + 1) % items.length];
+        next?.focus();
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        const prev = items[(currentIdx - 1 + items.length) % items.length];
+        prev?.focus();
+      }
+    });
+
+    const instance = { shell, menu, close, positionMenu };
+    activeInstances.add(instance);
+    refresh();
+  }
+
+  document.addEventListener('click', (e) => {
+    activeInstances.forEach((inst) => {
+      if (!inst.shell.contains(e.target) && !inst.menu.contains(e.target)) {
+        inst.close();
+      }
+    });
+  });
+
+  window.addEventListener('resize', () => {
+    activeInstances.forEach((inst) => inst.positionMenu());
+  });
+
+  window.addEventListener('scroll', (e) => {
+    activeInstances.forEach((inst) => {
+      if (e.target && inst.menu.contains(e.target)) return;
+      inst.positionMenu();
+    });
+  }, true);
+
+  document.querySelectorAll('select').forEach(enhance);
+  new MutationObserver((records) => {
+    records.forEach((r) => {
+      r.addedNodes.forEach((n) => {
+        if (n.nodeType !== 1) return;
+        if (n.matches?.('select')) enhance(n);
+        n.querySelectorAll?.('select').forEach(enhance);
+      });
+    });
+  }).observe(document.documentElement, { childList: true, subtree: true });
+})();
+</script>
+
 </body>
 </html>

@@ -1,0 +1,263 @@
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Transaksi · ArulzXD Pay</title><style>
+:root{font-family:Inter,system-ui,sans-serif;color:#171717;background:#f5f1e5}*{box-sizing:border-box}body{margin:0;padding:20px 16px 100px}main{max-width:900px;margin:auto}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0 auto 20px;max-width:900px}.brand{font-weight:1000;font-size:20px}.panel{background:white;border:3px solid #171717;box-shadow:5px 5px 0 #171717;border-radius:12px;margin:14px 0;overflow:hidden}.head{padding:14px 18px;background:#ffdf4f;border-bottom:3px solid #171717;font-weight:1000;text-transform:uppercase}.content{padding:18px}.btn{display:inline-block;padding:11px 14px;background:#c5f0dc;border:3px solid #171717;box-shadow:3px 3px 0 #171717;color:#171717;font-weight:900;text-decoration:none;cursor:pointer;border-radius:6px}.muted{color:#68645b;font-size:13px}.item{padding:13px 0;border-bottom:1px solid #ddd;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}.item:last-child{border:0}input,select{width:100%;padding:12px;border:3px solid #171717;border-radius:6px;margin:5px 0 12px;font-weight:700}.nav{position:fixed;bottom:12px;left:12px;right:12px;margin:auto;max-width:650px;display:flex;justify-content:space-around;gap:5px;padding:12px;background:#fff;border:3px solid #171717;box-shadow:4px 4px 0 #171717;border-radius:14px}.nav a{color:#171717;font-size:12px;font-weight:900;text-decoration:none;text-align:center}
+</style><style id="arulzxd-neo-refresh">
+.neo-select-shell{position:relative;display:block;width:100%;min-width:0}
+.neo-select-shell.is-open{z-index:60}
+.neo-select-native{position:absolute!important;inset:0;width:100%;height:100%;opacity:0!important;pointer-events:none!important}
+.neo-select-trigger{width:100%;min-height:44px;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 13px;background:#fff;border:3px solid #171717;box-shadow:3px 3px 0 #171717;border-radius:7px;font-weight:900;text-align:left;cursor:pointer;transition:transform .1s,box-shadow .1s,background-color .12s;color:#171717}
+.neo-select-trigger:hover:not(:disabled){background:#fffdf5;transform:translate(-1px,-1px);box-shadow:4px 4px 0 #171717}
+.neo-select-shell.is-open .neo-select-trigger{background:#ffdf4f;transform:translate(1px,1px);box-shadow:2px 2px 0 #171717}
+.neo-select-trigger:disabled{opacity:.6;cursor:not-allowed}
+.neo-select-trigger-label{flex:1 1 auto;min-width:0;white-space:normal;word-break:break-word;line-height:1.35}
+.neo-select-trigger-arrow{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;background:#171717;color:#ffdf4f;border-radius:4px;font-size:12px;line-height:1;transition:transform .16s ease}
+.neo-select-shell.is-open .neo-select-trigger-arrow{transform:rotate(180deg)}
+.neo-select-portal-menu{position:fixed;z-index:99999;box-sizing:border-box;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;background:#fff;border:3px solid #171717;box-shadow:6px 6px 0 #171717;border-radius:9px;padding:6px;display:flex;flex-direction:column;gap:4px}
+.neo-select-portal-menu[hidden]{display:none!important}
+.neo-select-group-label{padding:6px 10px 3px;font-size:10px;font-weight:900;text-transform:uppercase;letter-spacing:.05em;color:#525252}
+.neo-select-option{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;padding:10px 11px;text-align:left;font-weight:800;font-size:13px;line-height:1.35;white-space:normal;word-break:break-word;border:2px solid transparent;border-radius:6px;background:transparent;color:#171717;cursor:pointer;transition:background-color .1s,border-color .1s}
+.neo-select-option[aria-selected="true"]{background:#ffdf4f;border-color:#171717;font-weight:900}
+.neo-select-option[aria-selected="true"]::after{content:"✓";font-weight:900;flex-shrink:0}
+.neo-select-option:hover:not(:disabled),.neo-select-option:focus-visible:not(:disabled){background:#c8f2e2;border-color:#171717;outline:none}
+.neo-select-option:disabled{opacity:.45;cursor:not-allowed}
+@media(max-width:640px){.neo-select-trigger{padding:9px 11px;font-size:12px}.neo-select-option{padding:9px 10px;font-size:12px}}
+</style>
+</head><body><header class="top"><div class="brand">ArulzXD <span style="background:#171717;color:#ffdf4f;padding:2px 6px">Pay</span></div></header><main><section class="panel"><div class="head">Transaksi</div><div class="content"><p class="muted">Riwayat transaksi milik akun yang sedang login.</p><div id="list">Memuat transaksi…</div><button class="btn" id="more">Muat lainnya</button></div></section></main><nav class="nav"><a href="/dashboard">Dashboard</a><a href="/transactions">Transaksi</a><a href="/qris">QRIS</a><a href="/payout">Payout</a><a href="/profile">Profile</a></nav><script>
+let page=1;async function load(){const r=await fetch('/api/transactions?page='+page+'&limit=20');if(r.status===401)return location.href='/login';const d=await r.json();const el=document.getElementById('list');if(!d.transactions?.length&&page===1)el.textContent='Belum ada transaksi.';for(const t of d.transactions||[]){const x=document.createElement('div');x.className='item';const a=document.createElement('div'),b=document.createElement('strong'),c=document.createElement('div'),v=document.createElement('div');b.textContent=t.invoiceId;c.textContent=new Date(t.createdAt).toLocaleString('id-ID');c.className='muted';a.append(b,c);v.textContent='Rp '+Number(t.totalAmount).toLocaleString('id-ID')+' · '+t.status.toUpperCase();x.append(a,v);el.append(x)}document.getElementById('more').hidden=page*20>=d.total}document.getElementById('more').onclick=()=>{page++;load()};load();
+</script><script id="arulzxd-custom-select">
+(() => {
+  const activeInstances = new Set();
+
+  function closeAll(exceptInstance = null) {
+    activeInstances.forEach((inst) => {
+      if (inst !== exceptInstance) inst.close();
+    });
+  }
+
+  function enhance(select) {
+    if (!select || select.dataset.neoEnhanced === '1' || select.multiple || select.size > 1) return;
+    select.dataset.neoEnhanced = '1';
+
+    const shell = document.createElement('div');
+    shell.className = 'neo-select-shell';
+    select.parentNode.insertBefore(shell, select);
+    shell.appendChild(select);
+    select.classList.add('neo-select-native');
+
+    const trigger = document.createElement('button');
+    trigger.type = 'button';
+    trigger.className = 'neo-select-trigger';
+    trigger.setAttribute('aria-haspopup', 'listbox');
+    trigger.setAttribute('aria-expanded', 'false');
+
+    const label = document.createElement('span');
+    label.className = 'neo-select-trigger-label';
+    const arrow = document.createElement('span');
+    arrow.className = 'neo-select-trigger-arrow';
+    arrow.textContent = '▾';
+    arrow.setAttribute('aria-hidden', 'true');
+    trigger.append(label, arrow);
+
+    const menu = document.createElement('div');
+    menu.className = 'neo-select-portal-menu';
+    menu.hidden = true;
+    menu.setAttribute('role', 'listbox');
+    document.body.appendChild(menu);
+
+    shell.appendChild(trigger);
+
+    let isOpen = false;
+
+    function positionMenu() {
+      if (!isOpen) return;
+      if (!document.body.contains(shell)) {
+        cleanup();
+        return;
+      }
+      const rect = trigger.getBoundingClientRect();
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      const topSafe = 72;
+      const bottomSafe = 82;
+      const gap = 6;
+
+      const spaceBelow = Math.max(0, vh - rect.bottom - bottomSafe);
+      const spaceAbove = Math.max(0, rect.top - topSafe);
+
+      const minComfortable = 180;
+      const openUpward = spaceBelow < minComfortable && spaceAbove > spaceBelow;
+      const availableHeight = openUpward ? spaceAbove : spaceBelow;
+      const maxH = Math.max(130, Math.min(360, availableHeight - gap));
+
+      const horizontalMargin = 12;
+      const desiredWidth = Math.max(rect.width, Math.min(260, vw - horizontalMargin * 2));
+      const finalWidth = Math.min(desiredWidth, vw - horizontalMargin * 2);
+      let left = rect.left;
+      if (left + finalWidth > vw - horizontalMargin) {
+        left = Math.max(horizontalMargin, vw - horizontalMargin - finalWidth);
+      }
+      if (left < horizontalMargin) left = horizontalMargin;
+
+      menu.style.width = `${Math.round(finalWidth)}px`;
+      menu.style.left = `${Math.round(left)}px`;
+      menu.style.maxHeight = `${Math.round(maxH)}px`;
+
+      if (openUpward) {
+        menu.style.top = 'auto';
+        menu.style.bottom = `${Math.round(vh - rect.top + gap)}px`;
+      } else {
+        menu.style.bottom = 'auto';
+        menu.style.top = `${Math.round(rect.bottom + gap)}px`;
+      }
+    }
+
+    function open() {
+      if (select.disabled || isOpen) return;
+      closeAll(instance);
+      isOpen = true;
+      shell.classList.add('is-open');
+      menu.hidden = false;
+      trigger.setAttribute('aria-expanded', 'true');
+      positionMenu();
+      const selectedBtn = menu.querySelector('.neo-select-option[aria-selected="true"]');
+      if (selectedBtn) {
+        selectedBtn.scrollIntoView({ block: 'nearest' });
+      }
+    }
+
+    function close() {
+      if (!isOpen) return;
+      isOpen = false;
+      shell.classList.remove('is-open');
+      menu.hidden = true;
+      trigger.setAttribute('aria-expanded', 'false');
+    }
+
+    function cleanup() {
+      close();
+      menu.remove();
+      activeInstances.delete(instance);
+    }
+
+    function buildOptionButton(opt, flatIndex) {
+      const item = document.createElement('button');
+      item.type = 'button';
+      item.className = 'neo-select-option';
+      item.textContent = opt.textContent.trim();
+      item.disabled = opt.disabled || opt.parentElement?.disabled;
+      item.setAttribute('role', 'option');
+      item.setAttribute('aria-selected', String(opt.selected));
+      item.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (item.disabled) return;
+        select.selectedIndex = flatIndex;
+        select.dispatchEvent(new Event('change', { bubbles: true }));
+        refresh();
+        close();
+        trigger.focus();
+      });
+      return item;
+    }
+
+    function refresh() {
+      const selectedOpt = select.selectedOptions[0];
+      label.textContent = selectedOpt?.textContent?.trim() || select.getAttribute('placeholder') || 'Pilih opsi';
+      menu.replaceChildren();
+
+      let flatIndex = 0;
+      Array.from(select.children).forEach((child) => {
+        if (child.tagName === 'OPTGROUP') {
+          const grp = document.createElement('div');
+          grp.className = 'neo-select-group-label';
+          grp.textContent = child.label || '';
+          menu.appendChild(grp);
+          Array.from(child.children).forEach((opt) => {
+            if (opt.tagName === 'OPTION') {
+              menu.appendChild(buildOptionButton(opt, flatIndex++));
+            }
+          });
+        } else if (child.tagName === 'OPTION') {
+          menu.appendChild(buildOptionButton(child, flatIndex++));
+        }
+      });
+
+      trigger.disabled = select.disabled;
+      if (select.disabled) close();
+      if (isOpen) positionMenu();
+    }
+
+    trigger.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (isOpen) close();
+      else open();
+    });
+
+    select.addEventListener('change', refresh);
+    new MutationObserver(refresh).observe(select, { childList: true, subtree: true, attributes: true });
+
+    trigger.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        close();
+      } else if (e.key === 'ArrowDown' || e.key === 'Enter' || e.key === ' ') {
+        if (!isOpen) {
+          e.preventDefault();
+          open();
+          menu.querySelector('.neo-select-option:not(:disabled)')?.focus();
+        }
+      }
+    });
+
+    menu.addEventListener('keydown', (e) => {
+      const items = Array.from(menu.querySelectorAll('.neo-select-option:not(:disabled)'));
+      const currentIdx = items.indexOf(document.activeElement);
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        close();
+        trigger.focus();
+      } else if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        const next = items[(currentIdx + 1) % items.length];
+        next?.focus();
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        const prev = items[(currentIdx - 1 + items.length) % items.length];
+        prev?.focus();
+      }
+    });
+
+    const instance = { shell, menu, close, positionMenu };
+    activeInstances.add(instance);
+    refresh();
+  }
+
+  document.addEventListener('click', (e) => {
+    activeInstances.forEach((inst) => {
+      if (!inst.shell.contains(e.target) && !inst.menu.contains(e.target)) {
+        inst.close();
+      }
+    });
+  });
+
+  window.addEventListener('resize', () => {
+    activeInstances.forEach((inst) => inst.positionMenu());
+  });
+
+  window.addEventListener('scroll', (e) => {
+    activeInstances.forEach((inst) => {
+      if (e.target && inst.menu.contains(e.target)) return;
+      inst.positionMenu();
+    });
+  }, true);
+
+  document.querySelectorAll('select').forEach(enhance);
+  new MutationObserver((records) => {
+    records.forEach((r) => {
+      r.addedNodes.forEach((n) => {
+        if (n.nodeType !== 1) return;
+        if (n.matches?.('select')) enhance(n);
+        n.querySelectorAll?.('select').forEach(enhance);
+      });
+    });
+  }).observe(document.documentElement, { childList: true, subtree: true });
+})();
+</script>
+</body></html>
