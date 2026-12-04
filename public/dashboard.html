@@ -496,8 +496,17 @@
             containerEl.innerHTML = '';
             if (!qrisText) return;
 
-            const cleanPayload = String(qrisText).trim().replace(/\s+/g, '');
-            new QRCode(containerEl, {
+            const cleanPayload = String(qrisText).trim();
+            if (!/^000201/.test(cleanPayload) || cleanPayload.length < 30) {
+                containerEl.textContent = 'Payload QRIS tidak valid';
+                return;
+            }
+
+            // QRIS wajib memiliki quiet zone putih minimal 4 modul agar kamera e-wallet mudah mengunci pola.
+            const qrFrame = document.createElement('div');
+            qrFrame.style.cssText = 'display:inline-flex;align-items:center;justify-content:center;background:#fff;padding:24px;line-height:0;box-sizing:content-box;max-width:100%;';
+            containerEl.appendChild(qrFrame);
+            new QRCode(qrFrame, {
                 text: cleanPayload,
                 width: 600,
                 height: 600,
@@ -506,8 +515,8 @@
                 correctLevel: QRCode.CorrectLevel.M
             });
 
-            const canvas = containerEl.querySelector('canvas');
-            const img = containerEl.querySelector('img');
+            const canvas = qrFrame.querySelector('canvas');
+            const img = qrFrame.querySelector('img');
             if (canvas) {
                 canvas.style.display = 'block';
                 canvas.style.width = `${displaySize}px`;
@@ -1075,7 +1084,7 @@
         }
 
         function extractQrisMerchantName(qris) {
-            const str = String(qris || '').trim().replace(/\s+/g, '');
+            const str = String(qris || '').trim();
             let idx = 0;
             while (idx + 4 <= str.length) {
                 const tag = str.slice(idx, idx + 2);
@@ -1088,7 +1097,7 @@
         }
 
         function previewStaticQrisName() {
-            const val = document.getElementById('gobizStaticQris').value.trim().replace(/\s+/g, '');
+            const val = document.getElementById('gobizStaticQris').value.trim();
             const prevEl = document.getElementById('qrisMerchantPreview');
             if (val.startsWith('000201')) {
                 const mName = extractQrisMerchantName(val);
@@ -1445,7 +1454,7 @@
         }
 
         async function submitConnectMerchant() {
-            const staticQris = document.getElementById('gobizStaticQris').value.trim().replace(/\s+/g, '');
+            const staticQris = document.getElementById('gobizStaticQris').value.trim();
             if (!staticQris.startsWith('000201')) {
                 Swal.fire({ icon: 'warning', title: 'QRIS Statis Belum Diisi', text: 'Isi atau scan gambar QRIS statis GoPay Merchant Anda terlebih dahulu.', customClass: { popup: 'cyber-swal' } });
                 return;
