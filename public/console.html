@@ -188,7 +188,7 @@
             <div class="flex items-center gap-2">
                 <span class="hidden sm:inline-flex bg-white border-2 border-black px-2.5 py-1 rounded-none text-[11px] font-extrabold shadow-[2px_2px_0px_#000] items-center gap-1.5 uppercase font-cyber">
                     <span class="w-2.5 h-2.5 bg-neoGreen border border-black animate-pulse"></span>
-                    <span>GOPAY GATEWAY</span>
+                    <span>GOPAY GATEWAY • 0 FEE</span>
                 </span>
                 <a href="/dashboard" class="neo-btn-rect bg-white text-black px-3 py-1.5 text-[11px] font-cyber font-extrabold uppercase">
                     Dashboard
@@ -228,7 +228,7 @@
                     <textarea id="consoleBody" rows="6" class="w-full p-3 bg-neoBg border-[3px] border-black font-mono text-xs font-bold shadow-[3px_3px_0px_#000]">{
   "amount": 10000,
   "reference_id": "ORDER-TEST-01",
-  "unique_code": true,
+  "unique_code": false,
   "expiry_minutes": 15
 }</textarea>
                 </div>
@@ -247,7 +247,7 @@
             <div class="p-5 space-y-4">
                 <pre id="consoleResponseOutput" class="p-4 bg-neoBg border-[3px] border-black font-mono text-xs font-bold overflow-x-auto max-h-64 leading-relaxed">// Klik "Kirim Request Sekarang" untuk melihat respon server...</pre>
 
-                <!-- KARTU QRIS NEO-BRUTALISME IDENTIK DENGAN deposit.html -->
+                <!-- KARTU QRIS NEO-BRUTALISME IDENTIK DENGAN deposit.html (TANPA FEE) -->
                 <div id="consoleQrBox" class="hidden space-y-3">
                     <div class="bg-white border-[2.5px] border-black p-3 flex items-center justify-between shadow-[3px_3px_0px_#000]">
                         <div>
@@ -256,7 +256,7 @@
                         </div>
                         <div class="text-right">
                             <p class="text-[10px] font-extrabold text-slate-500 uppercase">STATUS MUTASI</p>
-                            <span id="livePaymentBadge" class="inline-block bg-neoYellow border border-black px-2 py-0.5 font-mono text-[10px] font-extrabold">AUTO-CEK 5s...</span>
+                            <span id="livePaymentBadge" class="inline-block bg-neoYellow border border-black px-2 py-0.5 font-mono text-[10px] font-extrabold">AUTO-CEK 10s...</span>
                         </div>
                     </div>
 
@@ -266,20 +266,20 @@
                                 <span class="bg-neoYellow text-black font-cyber font-black text-[11px] px-2 py-0.5 border border-black tracking-wider">QRIS</span>
                                 <span id="consoleMerchantName" class="text-[11px] font-cyber font-black tracking-wide uppercase text-white">ARULZXD PAY</span>
                             </div>
-                            <span id="consoleCardBadge" class="text-[10px] font-mono font-extrabold bg-neoCyan text-black px-2 py-0.5 border border-black">GOPAY QRIS</span>
+                            <span id="consoleCardBadge" class="text-[10px] font-mono font-extrabold bg-neoGreen text-black px-2 py-0.5 border border-black">BEBAS FEE • RP 0</span>
                         </div>
 
-                        <div class="p-4 flex flex-col items-center justify-center bg-white">
-                            <div id="consoleQrContainer" class="p-3.5 bg-white border-2 border-black inline-flex items-center justify-center"></div>
-                            <p class="text-[11px] font-extrabold text-center text-slate-700 mt-2.5">
-                                Scan QRIS di atas dengan e-Wallet / Mobile Banking Anda
+                        <div class="p-5 flex flex-col items-center justify-center bg-white">
+                            <div id="consoleQrContainer" class="p-4 bg-white border-2 border-black inline-flex items-center justify-center"></div>
+                            <p class="text-[11px] font-extrabold text-center text-slate-700 mt-3">
+                                Scan QRIS di atas dengan GoPay / DANA / OVO / ShopeePay / Mobile Banking
                             </p>
                         </div>
 
                         <div class="bg-neoBg border-t-2 border-dashed border-black px-4 py-2.5 flex items-center justify-between">
                             <div>
                                 <span class="text-[11px] font-black uppercase text-slate-700 block">TOTAL PEMBAYARAN</span>
-                                <span id="consoleSubAmountInfo" class="text-[10px] font-bold text-slate-600">Pokok: Rp 0 + Kode Unik: Rp 0</span>
+                                <span id="consoleSubAmountInfo" class="text-[10px] font-bold text-slate-600">Nominal: Rp 0 • Fee: Rp 0</span>
                             </div>
                             <div class="flex items-center gap-2">
                                 <span id="consoleAmountDisplay" class="font-cyber font-black text-lg text-black">Rp 0</span>
@@ -308,11 +308,12 @@
 
     <script>
         const BODY_TEMPLATES = {
-            create: JSON.stringify({ amount: 10000, reference_id: 'ORDER-TEST-01', unique_code: true, expiry_minutes: 15 }, null, 2),
+            create: JSON.stringify({ amount: 10000, reference_id: 'ORDER-TEST-01', unique_code: false, expiry_minutes: 15 }, null, 2),
             decode: JSON.stringify({ qris_string: '000201010211...' }, null, 2)
         };
 
         let liveWatcherTimer = null;
+        let isWatcherChecking = false;
         let activeConsoleQrData = null;
         let cachedMerchantName = 'ARULZXD PAY';
 
@@ -320,27 +321,35 @@
             return 'Rp ' + Number(num || 0).toLocaleString('id-ID');
         }
 
-        function renderCrispQris(containerEl, qrisText, size = 240) {
+        function renderCrispQris(containerEl, qrisText, displaySize = 240) {
             if (!containerEl) return;
             containerEl.innerHTML = '';
             if (!qrisText) return;
 
             const cleanPayload = String(qrisText).trim().replace(/\s+/g, '');
+            // Render kanvas internal 600x600 CorrectLevel.M agar tajam tanpa blur & 100% terbaca scanner
             new QRCode(containerEl, {
                 text: cleanPayload,
-                width: size,
-                height: size,
+                width: 600,
+                height: 600,
                 colorDark: '#000000',
                 colorLight: '#ffffff',
-                correctLevel: QRCode.CorrectLevel.L
+                correctLevel: QRCode.CorrectLevel.M
             });
 
-            const el = containerEl.querySelector('canvas, img');
-            if (el) {
-                el.style.display = 'block';
-                el.style.width = `${size}px`;
-                el.style.height = `${size}px`;
-                el.style.imageRendering = 'pixelated';
+            const canvas = containerEl.querySelector('canvas');
+            const img = containerEl.querySelector('img');
+            if (canvas) {
+                canvas.style.display = 'block';
+                canvas.style.width = `${displaySize}px`;
+                canvas.style.height = `${displaySize}px`;
+                canvas.style.imageRendering = 'pixelated';
+                if (img) img.style.display = 'none';
+            } else if (img) {
+                img.style.display = 'block';
+                img.style.width = `${displaySize}px`;
+                img.style.height = `${displaySize}px`;
+                img.style.imageRendering = 'pixelated';
             }
         }
 
@@ -359,7 +368,7 @@
         }
 
         /* =========================================================
-           DOWNLOAD POSTER QRIS 1440x2020 IDENTIK DENGAN deposit.html
+           DOWNLOAD POSTER QRIS 1440x2020 (BEBAS FEE / RP 0)
            ========================================================= */
         function generateNeoQrisPosterPng({ qrSourceEl, orderId, totalAmount, baseAmount, feeAmount, badgeLabel, brandTitle, footerUrl }) {
             if (!qrSourceEl) return;
@@ -665,7 +674,7 @@
             ctx.fillStyle = '#000000';
             ctx.font = '900 22px "Space Grotesk", sans-serif';
             ctx.textAlign = 'center';
-            ctx.fillText(badgeLabel || 'GOPAY QRIS • INSTAN', cardX + cardW - 189, cardY + 56);
+            ctx.fillText(badgeLabel || 'GOPAY QRIS • 0 FEE', cardX + cardW - 189, cardY + 56);
 
             ctx.fillStyle = '#000000';
             ctx.font = '900 46px "Space Grotesk", sans-serif';
@@ -674,7 +683,7 @@
 
             ctx.font = '800 20px "Plus Jakarta Sans", sans-serif';
             ctx.fillStyle = '#1E293B';
-            ctx.fillText('GERBANG PEMBAYARAN DIGITAL OTOMATIS • TERVERIFIKASI', W / 2, cardY + 178);
+            ctx.fillText('GERBANG PEMBAYARAN DIGITAL OTOMATIS • BEBAS BIAYA ADMIN', W / 2, cardY + 178);
 
             const metaY = cardY + headerH + 36;
             drawNeoRect(cardX + 46, metaY, cardW - 92, 114, '#FAF9F2', 10, 5);
@@ -731,7 +740,7 @@
             ctx.stroke();
 
             ctx.imageSmoothingEnabled = false;
-            const qrDrawSize = 604;
+            const qrDrawSize = 600;
             const qrDrawX = (W - qrDrawSize) / 2;
             const qrDrawY = qrFrameY + (qrFrameH - qrDrawSize) / 2 + 6;
             ctx.drawImage(qrSourceEl, qrDrawX, qrDrawY, qrDrawSize, qrDrawSize);
@@ -754,7 +763,7 @@
             ctx.fillText(`Nominal Pokok: ${formatRupiah(baseAmount)}`, cardX + 80, payBoxY + 102);
 
             ctx.textAlign = 'right';
-            ctx.fillText(`Kode Unik: ${formatRupiah(feeAmount)}`, cardX + cardW - 80, payBoxY + 102);
+            ctx.fillText(`Biaya Admin / Fee: ${formatRupiah(feeAmount)}`, cardX + cardW - 80, payBoxY + 102);
 
             ctx.strokeStyle = '#000000';
             ctx.lineWidth = 4;
@@ -840,15 +849,15 @@
             const orderId = activeConsoleQrData.invoice_id || activeConsoleQrData.invoiceId || 'QRIS-PAY';
             const totalAmount = Number(activeConsoleQrData.total_amount || activeConsoleQrData.amount || 0);
             const baseAmount = Number(activeConsoleQrData.amount || totalAmount);
-            const uniqueCode = Number(activeConsoleQrData.unique_code ?? Math.max(0, totalAmount - baseAmount));
+            const feeOrUnique = Number(activeConsoleQrData.unique_code ?? Math.max(0, totalAmount - baseAmount));
 
             generateNeoQrisPosterPng({
                 qrSourceEl: source,
                 orderId,
                 totalAmount,
                 baseAmount,
-                feeAmount: uniqueCode,
-                badgeLabel: 'GOPAY QRIS • INSTAN',
+                feeAmount: feeOrUnique,
+                badgeLabel: 'GOPAY QRIS • 0 FEE',
                 brandTitle: 'QRIS PEMBAYARAN - ARULZXD PAY'
             });
         }
@@ -858,6 +867,7 @@
                 clearInterval(liveWatcherTimer);
                 liveWatcherTimer = null;
             }
+            isWatcherChecking = false;
         }
 
         function startLivePaymentWatcher(apiKey, invoiceId) {
@@ -866,10 +876,12 @@
             const outEl = document.getElementById('consoleResponseOutput');
             const tagEl = document.getElementById('consoleStatusTag');
 
-            badgeEl.textContent = 'AUTO-CEK 5s...';
+            badgeEl.textContent = 'AUTO-CEK 10s...';
             badgeEl.className = 'inline-block bg-neoYellow border border-black px-2 py-0.5 font-mono text-[10px] font-extrabold';
 
             liveWatcherTimer = setInterval(async () => {
+                if (isWatcherChecking) return;
+                isWatcherChecking = true;
                 try {
                     const res = await fetch(`/api/v1/qris/invoice/${encodeURIComponent(invoiceId)}`, {
                         headers: { 'x-api-key': apiKey }
@@ -887,8 +899,10 @@
                         badgeEl.textContent = 'EXPIRED';
                         badgeEl.className = 'inline-block bg-neoPink text-white border border-black px-2 py-0.5 font-mono text-[10px] font-extrabold';
                     }
-                } catch {}
-            }, 5000);
+                } catch {} finally {
+                    isWatcherChecking = false;
+                }
+            }, 10000);
         }
 
         function onEndpointChange() {
@@ -964,8 +978,10 @@
 
                 document.getElementById('consoleModalOrderId').innerText = invId;
                 document.getElementById('consoleMerchantName').innerText = mName;
-                document.getElementById('consoleCardBadge').innerText = uniqueAmt > 0 ? `+KODE UNIK RP ${uniqueAmt}` : 'GOPAY QRIS';
-                document.getElementById('consoleSubAmountInfo').innerText = `Pokok: ${formatRupiah(baseAmt)} • Kode unik: ${formatRupiah(uniqueAmt)}`;
+                document.getElementById('consoleCardBadge').innerText = uniqueAmt > 0 ? `+KODE UNIK RP ${uniqueAmt}` : 'BEBAS FEE • RP 0';
+                document.getElementById('consoleSubAmountInfo').innerText = uniqueAmt > 0
+                    ? `Nominal: ${formatRupiah(baseAmt)} • Kode Unik: ${formatRupiah(uniqueAmt)}`
+                    : `Nominal: ${formatRupiah(baseAmt)} • Fee: Rp 0`;
                 document.getElementById('consoleAmountDisplay').innerText = formatRupiah(totalAmt);
 
                 renderCrispQris(qrContainer, payloadData.qris_string, 240);
