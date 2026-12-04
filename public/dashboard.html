@@ -6,6 +6,8 @@
     <title>Dashboard Merchant — ArulzXD Pay</title>
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jsQR/1.4.0/jsQR.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <meta name="theme-color" content="#FFDF4F">
@@ -78,8 +80,6 @@
             background: #FAF9F2 !important;
             color: #000000 !important;
         }
-
-        /* LIQUID NOTCH CURVE BOTTOM NAVIGATION */
         .liquid-nav-wrapper {
             position: fixed;
             bottom: 0;
@@ -173,20 +173,13 @@
             font-weight: 900;
             transform: translateY(3px);
         }
-        @media (prefers-reduced-motion: reduce) {
-            *, *::before, *::after {
-                scroll-behavior: auto !important;
-                animation-duration: 0.01ms !important;
-                animation-iteration-count: 1 !important;
-                transition-duration: 0.01ms !important;
-            }
-        }
         @media (hover: none) {
             .neo-btn-rect:hover, .neo-rect:hover, .neo-box:hover {
                 transform: none;
             }
         }
     </style>
+
 </head>
 <body class="font-sans antialiased text-black min-h-screen pb-32 selection:bg-neoYellow selection:text-black">
 
@@ -202,6 +195,10 @@
                 </span>
             </a>
             <div class="flex items-center gap-2">
+                <span class="hidden sm:inline-flex bg-white border-2 border-black px-2.5 py-1 text-[10px] font-mono font-extrabold items-center gap-1.5">
+                    <span class="w-2 h-2 bg-neoGreen border border-black animate-pulse"></span>
+                    AUTO-SYNC 10s
+                </span>
                 <a href="/profile" class="neo-btn-rect bg-white text-black px-3 py-1.5 text-[11px] font-cyber font-extrabold uppercase">
                     Profile
                 </a>
@@ -244,14 +241,14 @@
         <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
             <div class="lg:col-span-6 neo-rect bg-white overflow-hidden">
                 <div class="bg-neoGreen border-b-[3px] border-black px-5 py-3 flex items-center justify-between">
-                    <h2 class="font-cyber font-extrabold text-sm uppercase">Koneksi Akun GoPay Merchant (GoBiz)</h2>
+                    <h2 class="font-cyber font-extrabold text-sm uppercase">Koneksi GoPay Merchant (GoBiz)</h2>
                     <span id="merchantBadge" class="bg-black text-neoYellow font-mono text-[10px] font-extrabold px-2 py-0.5">DISCONNECTED</span>
                 </div>
                 <div class="p-5 space-y-4">
                     <div id="merchantConnectedBox" class="hidden bg-neoBg border-[2.5px] border-black p-4 space-y-3">
-                        <div class="flex items-center justify-between">
+                        <div class="flex items-center justify-between gap-2">
                             <div>
-                                <p class="text-[10px] font-extrabold uppercase text-slate-600">MERCHANT TERHUBUNG</p>
+                                <p class="text-[10px] font-extrabold uppercase text-slate-600">MERCHANT TERHUBUNG (AUTO-REFRESH AKTIF)</p>
                                 <p id="connectedMerchantTitle" class="font-cyber font-extrabold text-lg">-</p>
                                 <p id="connectedMerchantPhone" class="font-mono text-xs font-bold">-</p>
                             </div>
@@ -262,18 +259,61 @@
                     </div>
 
                     <div id="merchantConnectForm" class="space-y-4">
-                        <div class="flex gap-2">
-                            <input type="tel" id="gobizPhone" placeholder="Nomor HP GoBiz (0812xxxx)" class="flex-1 px-3 py-2.5 bg-neoBg border-[3px] border-black font-bold text-sm shadow-[3px_3px_0px_#000]">
-                            <button type="button" onclick="requestGobizOtp()" class="neo-btn-rect bg-neoYellow px-4 py-2.5 font-cyber font-extrabold text-xs uppercase whitespace-nowrap">
-                                Kirim OTP
+                        <!-- PILIH MODE KONEKSI -->
+                        <div class="grid grid-cols-3 gap-1.5 bg-neoBg p-1.5 border-[2.5px] border-black">
+                            <button type="button" id="tabBtnPassword" onclick="switchConnectMode('password')" class="py-2 px-2 font-cyber font-extrabold text-[11px] uppercase bg-neoYellow border-2 border-black">
+                                Email &amp; Pass
+                            </button>
+                            <button type="button" id="tabBtnOtp" onclick="switchConnectMode('otp')" class="py-2 px-2 font-cyber font-extrabold text-[11px] uppercase bg-white border-2 border-transparent">
+                                OTP HP
+                            </button>
+                            <button type="button" id="tabBtnToken" onclick="switchConnectMode('token')" class="py-2 px-2 font-cyber font-extrabold text-[11px] uppercase bg-white border-2 border-transparent">
+                                Token GoBiz
                             </button>
                         </div>
 
-                        <div>
-                            <label class="block text-xs font-extrabold uppercase mb-1">Kode OTP SMS / WhatsApp GoBiz</label>
-                            <input type="text" id="gobizOtp" placeholder="Masukkan 4-6 digit OTP" class="w-full px-3 py-2.5 bg-neoBg border-[3px] border-black font-mono font-bold text-sm shadow-[3px_3px_0px_#000]">
+                        <!-- MODE 1: EMAIL & PASSWORD (PALING STABIL & TANPA OTP) -->
+                        <div id="modePasswordBox" class="space-y-3">
+                            <div class="bg-neoCyan/30 border-2 border-black px-3 py-2 text-[11px] font-bold">
+                                Rekomendasi: Login langsung menggunakan Email &amp; Password akun GoBiz tanpa menunggu OTP SMS/WA.
+                            </div>
+                            <div>
+                                <label class="block text-xs font-extrabold uppercase mb-1">Email Akun GoBiz</label>
+                                <input type="email" id="gobizEmail" placeholder="merchant@email.com" class="w-full px-3 py-2.5 bg-neoBg border-[3px] border-black font-bold text-sm shadow-[3px_3px_0px_#000]">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-extrabold uppercase mb-1">Password GoBiz</label>
+                                <input type="password" id="gobizPassword" placeholder="Masukkan password GoBiz" class="w-full px-3 py-2.5 bg-neoBg border-[3px] border-black font-bold text-sm shadow-[3px_3px_0px_#000]">
+                            </div>
                         </div>
 
+                        <!-- MODE 2: OTP NOMOR HP -->
+                        <div id="modeOtpBox" class="hidden space-y-3">
+                            <div class="flex gap-2">
+                                <input type="tel" id="gobizPhone" placeholder="Nomor HP GoBiz (0812xxxx)" class="flex-1 px-3 py-2.5 bg-neoBg border-[3px] border-black font-bold text-sm shadow-[3px_3px_0px_#000]">
+                                <button type="button" id="btnRequestOtp" onclick="requestGobizOtp()" class="neo-btn-rect bg-neoYellow px-4 py-2.5 font-cyber font-extrabold text-xs uppercase whitespace-nowrap">
+                                    Kirim OTP
+                                </button>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-extrabold uppercase mb-1">Kode OTP SMS / WhatsApp GoBiz</label>
+                                <input type="text" id="gobizOtp" placeholder="Masukkan 4-6 digit OTP" class="w-full px-3 py-2.5 bg-neoBg border-[3px] border-black font-mono font-bold text-sm shadow-[3px_3px_0px_#000]">
+                            </div>
+                        </div>
+
+                        <!-- MODE 3: DIRECT TOKEN -->
+                        <div id="modeTokenBox" class="hidden space-y-3">
+                            <div>
+                                <label class="block text-xs font-extrabold uppercase mb-1">Access Token / JSON Response GoBiz</label>
+                                <textarea id="gobizAccessToken" rows="2" placeholder="Tempel access_token atau JSON hasil /goid/token..." class="w-full p-2.5 bg-neoBg border-[3px] border-black font-mono text-xs font-bold shadow-[3px_3px_0px_#000]"></textarea>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-extrabold uppercase mb-1">Refresh Token (Opsional, agar auto-renew 24 jam)</label>
+                                <input type="text" id="gobizRefreshToken" placeholder="Tempel refresh_token..." class="w-full px-3 py-2 bg-neoBg border-[3px] border-black font-mono text-xs font-bold shadow-[3px_3px_0px_#000]">
+                            </div>
+                        </div>
+
+                        <!-- QRIS STATIS (BERLAKU UNTUK SEMUA MODE) -->
                         <div>
                             <div class="flex items-center justify-between mb-1">
                                 <label class="text-xs font-extrabold uppercase">String QRIS Statis GoPay Merchant</label>
@@ -282,11 +322,12 @@
                                     <input type="file" accept="image/*" onchange="decodeQrisFile(this)" class="hidden">
                                 </label>
                             </div>
-                            <textarea id="gobizStaticQris" rows="3" placeholder="00020101021126610014ID.CO.GOPAY..." class="w-full p-3 bg-neoBg border-[3px] border-black font-mono text-xs font-bold shadow-[3px_3px_0px_#000]"></textarea>
+                            <textarea id="gobizStaticQris" oninput="previewStaticQrisName()" rows="3" placeholder="00020101021126610014ID.CO.GOPAY..." class="w-full p-3 bg-neoBg border-[3px] border-black font-mono text-xs font-bold shadow-[3px_3px_0px_#000]"></textarea>
+                            <p id="qrisMerchantPreview" class="hidden text-[11px] font-mono font-extrabold text-emerald-700 mt-1"></p>
                         </div>
 
-                        <button type="button" onclick="verifyGobizOtp()" class="w-full neo-btn-rect bg-neoGreen py-3.5 font-cyber font-extrabold text-xs uppercase">
-                            Verifikasi OTP &amp; Hubungkan Merchant
+                        <button type="button" id="btnConnectMerchant" onclick="submitConnectMerchant()" class="w-full neo-btn-rect bg-neoGreen py-3.5 font-cyber font-extrabold text-xs uppercase">
+                            Hubungkan Merchant Sekarang
                         </button>
                     </div>
                 </div>
@@ -321,28 +362,29 @@
                     </div>
 
                     <div class="pt-3 border-t-2 border-dashed border-black space-y-2.5">
-                        <div class="flex items-center justify-between gap-2">
+                        <div class="flex flex-wrap items-center justify-between gap-1">
                             <p class="text-xs font-extrabold uppercase">Beli / Upgrade Price Plan:</p>
-                            <span class="bg-neoPink text-white border border-black px-2 py-0.5 font-mono text-[9px] font-extrabold uppercase">MANUAL WA / TELEGRAM</span>
+                            <span class="bg-neoGreen border border-black px-2 py-0.5 text-[10px] font-cyber font-extrabold uppercase">AKTIVASI OTOMATIS</span>
                         </div>
                         <div class="grid grid-cols-3 gap-2.5">
-                            <button type="button" onclick="selectOrBuyPlan('free')" class="neo-btn-rect bg-white py-2.5 px-2 flex-col text-center font-cyber font-extrabold text-[11px]">
-                                <span>FREE (100/hr)</span>
-                                <span class="text-[9px] font-mono text-slate-600">Rp 0</span>
+                            <button type="button" id="btnPlanFree" onclick="selectPlanAction('free')" class="neo-btn-rect bg-white py-2.5 px-2 text-center font-cyber font-extrabold text-[11px] flex-col">
+                                <span>FREE</span>
+                                <span class="text-[10px] font-mono">100/hr • Rp 0</span>
                             </button>
-                            <button type="button" onclick="selectOrBuyPlan('pro')" class="neo-btn-rect bg-neoYellow py-2.5 px-2 flex-col text-center font-cyber font-extrabold text-[11px]">
-                                <span>PRO (5.000/hr)</span>
-                                <span class="text-[9px] font-mono">Rp 20.000</span>
+                            <button type="button" id="btnPlanPro" onclick="selectPlanAction('pro')" class="neo-btn-rect bg-neoYellow py-2.5 px-2 text-center font-cyber font-extrabold text-[11px] flex-col">
+                                <span>BELI PRO</span>
+                                <span class="text-[10px] font-mono">5.000/hr • 20rb</span>
                             </button>
-                            <button type="button" onclick="selectOrBuyPlan('business')" class="neo-btn-rect bg-neoPurple py-2.5 px-2 flex-col text-center font-cyber font-extrabold text-[11px]">
-                                <span>BIZ (50.000/hr)</span>
-                                <span class="text-[9px] font-mono">Rp 35.000</span>
+                            <button type="button" id="btnPlanBiz" onclick="selectPlanAction('business')" class="neo-btn-rect bg-neoPurple py-2.5 px-2 text-center font-cyber font-extrabold text-[11px] flex-col">
+                                <span>BELI BIZ</span>
+                                <span class="text-[10px] font-mono">50.000/hr • 35rb</span>
                             </button>
                         </div>
-                        <p class="text-[11px] font-bold text-slate-700 bg-neoBg border-2 border-black p-2">
-                            Sistem pembelian otomatis sedang tahap pengembangan. Klik paket <b>PRO</b> atau <b>BIZ</b> untuk membuat pesanan &amp; checkout manual via <b>WhatsApp</b> atau <b>Telegram</b>; setelah dikonfirmasi admin, akun otomatis beralih ke paket tersebut.
-                        </p>
-                        <div id="planOrdersBox" class="space-y-1.5"></div>
+
+                        <div id="planOrdersBox" class="hidden pt-2 space-y-1.5">
+                            <p class="text-[10px] font-black uppercase text-slate-700">Status Pembelian Paket Anda:</p>
+                            <div id="planOrdersList" class="space-y-1.5"></div>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -364,7 +406,7 @@
             <div class="lg:col-span-6 neo-rect bg-white overflow-hidden">
                 <div class="bg-neoYellow border-b-[3px] border-black px-5 py-3 flex items-center justify-between">
                     <h2 class="font-cyber font-extrabold text-sm uppercase">Transaksi QRIS Terbaru</h2>
-                    <button type="button" onclick="loadDashboard()" class="neo-btn-rect bg-white px-3 py-1 font-cyber font-extrabold text-[10px] uppercase">Refresh</button>
+                    <button type="button" onclick="loadDashboard(true)" class="neo-btn-rect bg-white px-3 py-1 font-cyber font-extrabold text-[10px] uppercase">Refresh</button>
                 </div>
                 <div class="p-5 space-y-2.5 max-h-[410px] overflow-y-auto" id="transactionsList"></div>
             </div>
@@ -373,9 +415,54 @@
 
     <script>
         const formatRp = (n) => 'Rp ' + Number(n || 0).toLocaleString('id-ID');
-        let dashboardState = null;
+        let currentDashboardData = null;
+        let currentConnectMode = 'password';
+        let autoDashboardPollTimer = null;
 
-        async function loadDashboard() {
+        function switchConnectMode(mode) {
+            currentConnectMode = mode;
+            const tabs = {
+                password: { btn: 'tabBtnPassword', box: 'modePasswordBox' },
+                otp: { btn: 'tabBtnOtp', box: 'modeOtpBox' },
+                token: { btn: 'tabBtnToken', box: 'modeTokenBox' }
+            };
+            Object.entries(tabs).forEach(([k, v]) => {
+                const isActive = k === mode;
+                const btnEl = document.getElementById(v.btn);
+                const boxEl = document.getElementById(v.box);
+                btnEl.className = isActive
+                    ? 'py-2 px-2 font-cyber font-extrabold text-[11px] uppercase bg-neoYellow border-2 border-black'
+                    : 'py-2 px-2 font-cyber font-extrabold text-[11px] uppercase bg-white border-2 border-transparent';
+                boxEl.classList.toggle('hidden', !isActive);
+            });
+        }
+
+        function extractQrisMerchantName(qris) {
+            const str = String(qris || '').trim();
+            let idx = 0;
+            while (idx + 4 <= str.length) {
+                const tag = str.slice(idx, idx + 2);
+                const len = parseInt(str.slice(idx + 2, idx + 4), 10);
+                if (isNaN(len) || idx + 4 + len > str.length) break;
+                if (tag === '59') return str.slice(idx + 4, idx + 4 + len);
+                idx += 4 + len;
+            }
+            return '';
+        }
+
+        function previewStaticQrisName() {
+            const val = document.getElementById('gobizStaticQris').value.trim();
+            const prevEl = document.getElementById('qrisMerchantPreview');
+            if (val.startsWith('000201')) {
+                const mName = extractQrisMerchantName(val);
+                prevEl.textContent = mName ? `QRIS Valid • Terdeteksi Merchant: ${mName}` : 'Format QRIS Valid';
+                prevEl.classList.remove('hidden');
+            } else {
+                prevEl.classList.add('hidden');
+            }
+        }
+
+        async function loadDashboard(showToast = false) {
             const res = await fetch('/api/dashboard/me');
             if (res.status === 401) {
                 window.location.href = '/login';
@@ -383,9 +470,10 @@
             }
             const json = await res.json();
             if (!json.status) return;
-            dashboardState = json;
 
-            const { user, summary, recentTransactions, planOrders, dailyLogs, recentLogs } = json;
+            currentDashboardData = json;
+            const { user, summary, recentTransactions, dailyLogs, recentLogs, planOrders } = json;
+
             document.getElementById('statTotalVolume').innerText = formatRp(summary.totalVolume);
             document.getElementById('statPaidCount').innerText = `${summary.totalPaidCount} transaksi berhasil`;
             document.getElementById('statQuotaText').innerText = `${user.dailyQuotaUsed} / ${user.dailyQuotaLimit}`;
@@ -393,12 +481,45 @@
             document.getElementById('statQuotaBar').style.width = pct + '%';
             document.getElementById('statPlanName').innerText = user.planInfo?.name || user.plan;
             document.getElementById('statPlanExpiry').innerText = user.planExpiredAt
-                ? 'Aktif s/d ' + new Date(user.planExpiredAt).toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' })
+                ? 'Aktif s/d ' + new Date(user.planExpiredAt).toLocaleDateString('id-ID')
                 : 'Reset kuota tiap 00:00 UTC';
 
             document.getElementById('apiKeyInput').value = user.apiKey;
-            document.getElementById('webhookUrlInput').value = user.webhookUrl || '';
+            if (document.activeElement !== document.getElementById('webhookUrlInput')) {
+                document.getElementById('webhookUrlInput').value = user.webhookUrl || '';
+            }
             document.getElementById('webhookSecretInput').value = user.webhookSecret || '';
+
+            document.getElementById('btnPlanFree').innerHTML = user.plan === 'free'
+                ? '<span>FREE (AKTIF)</span><span class="text-[10px] font-mono">100/hr • Rp 0</span>'
+                : '<span>FREE</span><span class="text-[10px] font-mono">100/hr • Rp 0</span>';
+            document.getElementById('btnPlanPro').innerHTML = user.plan === 'pro'
+                ? '<span>PRO (AKTIF)</span><span class="text-[10px] font-mono">5.000/hr</span>'
+                : '<span>BELI PRO</span><span class="text-[10px] font-mono">5.000/hr • 20rb</span>';
+            document.getElementById('btnPlanBiz').innerHTML = user.plan === 'business'
+                ? '<span>BIZ (AKTIF)</span><span class="text-[10px] font-mono">50.000/hr</span>'
+                : '<span>BELI BIZ</span><span class="text-[10px] font-mono">50.000/hr • 35rb</span>';
+
+            const ordersBox = document.getElementById('planOrdersBox');
+            const ordersList = document.getElementById('planOrdersList');
+            if (Array.isArray(planOrders) && planOrders.length > 0) {
+                ordersBox.classList.remove('hidden');
+                ordersList.innerHTML = planOrders.slice(0, 3).map(o => {
+                    const stBadge = o.status === 'paid'
+                        ? '<span class="bg-neoGreen border border-black px-1.5 py-0.5 text-[9px] font-cyber font-extrabold uppercase">LUNAS / AKTIF</span>'
+                        : '<span class="bg-neoYellow border border-black px-1.5 py-0.5 text-[9px] font-cyber font-extrabold uppercase">MENUNGGU</span>';
+                    return `
+                        <div class="bg-neoBg border-2 border-black px-2.5 py-2 flex items-center justify-between gap-2 text-[11px] font-mono">
+                            <div class="truncate">
+                                <span class="font-extrabold">${o.orderId}</span> • ${o.planName} (${formatRp(o.amount)})
+                            </div>
+                            ${stBadge}
+                        </div>
+                    `;
+                }).join('');
+            } else {
+                ordersBox.classList.add('hidden');
+            }
 
             const gm = user.gopayMerchant;
             if (gm.isConnected) {
@@ -408,26 +529,13 @@
                 document.getElementById('merchantConnectedBox').classList.remove('hidden');
                 document.getElementById('merchantConnectForm').classList.add('hidden');
                 document.getElementById('connectedMerchantTitle').innerText = gm.merchantName;
-                document.getElementById('connectedMerchantPhone').innerText = '+' + gm.phoneNumber;
+                document.getElementById('connectedMerchantPhone').innerText = gm.phoneNumber;
             } else {
                 document.getElementById('statMerchantStatus').innerText = 'BELUM TERHUBUNG';
                 document.getElementById('statMerchantName').innerText = 'Hubungkan GoBiz Anda';
                 document.getElementById('merchantBadge').innerText = 'DISCONNECTED';
                 document.getElementById('merchantConnectedBox').classList.add('hidden');
                 document.getElementById('merchantConnectForm').classList.remove('hidden');
-            }
-
-            const ordersBox = document.getElementById('planOrdersBox');
-            if (ordersBox) {
-                ordersBox.innerHTML = (planOrders || []).slice(0, 3).map(o => {
-                    const stBadge = o.status === 'paid' ? 'bg-neoGreen' : o.status === 'cancelled' ? 'bg-neoPink text-white' : 'bg-neoYellow';
-                    return `
-                        <div class="flex items-center justify-between bg-neoBg border-2 border-black px-2.5 py-1.5 text-[11px] font-mono">
-                            <span class="font-extrabold truncate">${o.orderId} • ${o.planName}</span>
-                            <span class="border border-black px-1.5 py-0.5 text-[9px] font-cyber font-extrabold uppercase ${stBadge}">${o.status === 'paid' ? 'AKTIF' : 'MENUNGGU BAYAR'}</span>
-                        </div>
-                    `;
-                }).join('');
             }
 
             const chartEl = document.getElementById('dailyChartContainer');
@@ -455,8 +563,11 @@
 
             document.getElementById('transactionsList').innerHTML = recentTransactions.map(t => {
                 const badge = t.status === 'paid' ? 'bg-neoGreen' : t.status === 'expired' ? 'bg-neoPink text-white' : 'bg-neoYellow';
+                const checkBtn = t.status === 'pending'
+                    ? `<button type="button" onclick="checkSingleTrx('${t.invoiceId}')" class="neo-btn-rect bg-neoCyan px-2 py-0.5 text-[9px] font-cyber font-extrabold uppercase">Cek Mutasi</button>`
+                    : '';
                 return `
-                    <div class="bg-neoBg border-2 border-black p-3 flex items-center justify-between">
+                    <div class="bg-neoBg border-2 border-black p-3 flex items-center justify-between gap-2">
                         <div>
                             <div class="flex items-center gap-2">
                                 <span class="font-mono font-extrabold text-xs">${t.invoiceId}</span>
@@ -464,10 +575,128 @@
                             </div>
                             <p class="font-cyber font-extrabold text-sm mt-1">${formatRp(t.totalAmount)} <span class="text-[10px] font-sans text-slate-600">(Pokok ${formatRp(t.amount)})</span></p>
                         </div>
-                        <span class="text-[10px] font-mono font-bold text-slate-600">${new Date(t.createdAt).toLocaleTimeString('id-ID')}</span>
+                        <div class="flex flex-col items-end gap-1">
+                            <span class="text-[10px] font-mono font-bold text-slate-600">${new Date(t.createdAt).toLocaleTimeString('id-ID')}</span>
+                            ${checkBtn}
+                        </div>
                     </div>
                 `;
             }).join('') || '<p class="text-xs font-bold text-slate-500">Belum ada transaksi QRIS.</p>';
+
+            if (showToast) {
+                Swal.fire({ toast: true, position: 'top-end', icon: 'success', title: 'Data diperbarui', showConfirmButton: false, timer: 1200 });
+            }
+        }
+
+        async function checkSingleTrx(invoiceId) {
+            const res = await fetch(`/api/dashboard/transactions/${encodeURIComponent(invoiceId)}/check`, { method: 'POST' });
+            const data = await res.json();
+            Swal.fire({
+                toast: true,
+                position: 'top-end',
+                icon: data.transaction?.status === 'paid' ? 'success' : 'info',
+                title: data.message || 'Selesai dicek',
+                showConfirmButton: false,
+                timer: 2200
+            });
+            loadDashboard();
+        }
+
+        async function selectPlanAction(plan) {
+            if (plan === 'free') {
+                if (currentDashboardData?.user?.plan === 'free') {
+                    Swal.fire({ icon: 'info', title: 'Paket Aktif', text: 'Anda sudah menggunakan paket Starter Free.', customClass: { popup: 'cyber-swal' } });
+                    return;
+                }
+                const confirm = await Swal.fire({
+                    icon: 'warning',
+                    title: 'Kembali ke Starter Free?',
+                    text: 'Limit kuota harian akan berubah menjadi 100 request/hari.',
+                    showCancelButton: true,
+                    confirmButtonText: 'Ya, Ubah',
+                    cancelButtonText: 'Batal',
+                    customClass: { popup: 'cyber-swal' }
+                });
+                if (!confirm.isConfirmed) return;
+
+                const res = await fetch('/api/dashboard/plan', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ plan: 'free' })
+                });
+                const data = await res.json();
+                Swal.fire({ icon: data.status ? 'success' : 'error', title: 'Update Paket', text: data.message, customClass: { popup: 'cyber-swal' } });
+                if (data.status) loadDashboard();
+                return;
+            }
+
+            Swal.fire({
+                title: 'Membuat Pesanan Paket...',
+                allowOutsideClick: false,
+                didOpen: () => Swal.showLoading(),
+                customClass: { popup: 'cyber-swal' }
+            });
+
+            const res = await fetch('/api/plans/order', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ plan, channel: 'whatsapp' })
+            });
+            const data = await res.json();
+            if (!data.status) {
+                Swal.fire({ icon: 'error', title: 'Gagal', text: data.message, customClass: { popup: 'cyber-swal' } });
+                return;
+            }
+
+            await loadDashboard();
+
+            const { order, autoQris, checkoutLinks } = data;
+            const qrBlock = autoQris ? `
+                <div class="bg-white border-2 border-black p-3 flex flex-col items-center gap-2">
+                    <span class="bg-neoGreen border border-black px-2 py-0.5 text-[10px] font-cyber font-extrabold uppercase">SCAN QRIS OTOMATIS (LANGSUNG AKTIF)</span>
+                    <div id="planAutoQrCanvas" class="p-2 bg-white border-2 border-black"></div>
+                    <div class="font-mono text-xs font-extrabold">Total Transfer: <span class="text-emerald-700">${formatRp(autoQris.totalAmount)}</span></div>
+                </div>
+            ` : `
+                <div class="bg-neoYellow border-2 border-black p-2.5">
+                    <p class="font-cyber font-extrabold uppercase text-[11px]">INFO AKTIVASI</p>
+                    <p class="mt-0.5">Silakan selesaikan pembelian melalui <strong>WhatsApp</strong> atau <strong>Telegram</strong>. Setelah dikonfirmasi, paket Anda otomatis aktif.</p>
+                </div>
+            `;
+
+            Swal.fire({
+                title: 'Pembelian Paket',
+                html: `
+                    <div class="text-left space-y-3 text-xs font-bold">
+                        ${qrBlock}
+                        <div class="bg-white border-2 border-black p-3 font-mono space-y-1">
+                            <div>Order ID : <span class="font-extrabold">${order.orderId}</span></div>
+                            <div>Paket    : <span class="font-extrabold">${order.planName}</span></div>
+                            <div>Harga    : <span class="font-extrabold">${formatRp(order.amount)}</span></div>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+                            <a href="${checkoutLinks.whatsapp}" target="_blank" rel="noopener" class="neo-btn-rect bg-neoGreen py-3 px-3 font-cyber font-extrabold text-xs uppercase text-black text-center">
+                                Konfirmasi WhatsApp
+                            </a>
+                            <a href="${checkoutLinks.telegram}" target="_blank" rel="noopener" class="neo-btn-rect bg-neoCyan py-3 px-3 font-cyber font-extrabold text-xs uppercase text-black text-center">
+                                Konfirmasi Telegram
+                            </a>
+                        </div>
+                    </div>
+                `,
+                didOpen: () => {
+                    if (autoQris?.qrisString && document.getElementById('planAutoQrCanvas')) {
+                        new QRCode(document.getElementById('planAutoQrCanvas'), {
+                            text: autoQris.qrisString,
+                            width: 170,
+                            height: 170
+                        });
+                    }
+                },
+                showConfirmButton: true,
+                confirmButtonText: 'Tutup & Cek Status',
+                customClass: { popup: 'cyber-swal' }
+            });
         }
 
         function decodeQrisFile(input) {
@@ -486,6 +715,7 @@
                     const code = jsQR(imgData.data, c.width, c.height);
                     if (code?.data && code.data.startsWith('000201')) {
                         document.getElementById('gobizStaticQris').value = code.data;
+                        previewStaticQrisName();
                         Swal.fire({ icon: 'success', title: 'QRIS Terbaca!', text: 'String QRIS merchant berhasil diekstrak.', timer: 1600, showConfirmButton: false, customClass: { popup: 'cyber-swal' } });
                     } else {
                         Swal.fire({ icon: 'error', title: 'QR Tidak Valid', text: 'Pastikan gambar yang diunggah adalah kode QRIS GoPay Merchant.', customClass: { popup: 'cyber-swal' } });
@@ -497,27 +727,96 @@
         }
 
         async function requestGobizOtp() {
-            const phoneNumber = document.getElementById('gobizPhone').value;
-            const res = await fetch('/api/merchant/request-otp', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ phoneNumber })
-            });
-            const data = await res.json();
-            Swal.fire({ icon: data.status ? 'success' : 'error', title: data.status ? 'OTP Terkirim' : 'Gagal', text: data.message, customClass: { popup: 'cyber-swal' } });
+            const phoneNumber = document.getElementById('gobizPhone').value.trim();
+            if (!phoneNumber) {
+                Swal.fire({ icon: 'warning', title: 'Nomor Kosong', text: 'Masukkan nomor HP GoBiz terlebih dahulu.', customClass: { popup: 'cyber-swal' } });
+                return;
+            }
+            const btn = document.getElementById('btnRequestOtp');
+            btn.disabled = true;
+            btn.innerText = 'Mengirim...';
+            try {
+                const res = await fetch('/api/merchant/request-otp', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ phoneNumber })
+                });
+                const data = await res.json();
+                Swal.fire({
+                    icon: data.status ? 'success' : 'error',
+                    title: data.status ? 'OTP Terkirim' : 'Gagal Request OTP',
+                    text: data.message,
+                    customClass: { popup: 'cyber-swal' }
+                });
+                if (data.status) {
+                    document.getElementById('gobizOtp').focus();
+                }
+            } finally {
+                btn.disabled = false;
+                btn.innerText = 'Kirim OTP';
+            }
         }
 
-        async function verifyGobizOtp() {
-            const otpCode = document.getElementById('gobizOtp').value;
-            const staticQris = document.getElementById('gobizStaticQris').value;
-            const res = await fetch('/api/merchant/verify-otp', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ otpCode, staticQris })
-            });
-            const data = await res.json();
-            Swal.fire({ icon: data.status ? 'success' : 'error', title: data.status ? 'Berhasil Terhubung' : 'Gagal', text: data.message, customClass: { popup: 'cyber-swal' } });
-            if (data.status) loadDashboard();
+        async function submitConnectMerchant() {
+            const staticQris = document.getElementById('gobizStaticQris').value.trim();
+            if (!staticQris.startsWith('000201')) {
+                Swal.fire({ icon: 'warning', title: 'QRIS Statis Belum Diisi', text: 'Isi atau scan gambar QRIS statis GoPay Merchant Anda terlebih dahulu.', customClass: { popup: 'cyber-swal' } });
+                return;
+            }
+
+            const btn = document.getElementById('btnConnectMerchant');
+            btn.disabled = true;
+            btn.innerText = 'Menghubungkan...';
+
+            try {
+                let endpoint = '/api/merchant/login-password';
+                let payload = {};
+
+                if (currentConnectMode === 'password') {
+                    const email = document.getElementById('gobizEmail').value.trim();
+                    const password = document.getElementById('gobizPassword').value;
+                    if (!email || !password) {
+                        Swal.fire({ icon: 'warning', title: 'Data Belum Lengkap', text: 'Masukkan Email dan Password GoBiz.', customClass: { popup: 'cyber-swal' } });
+                        return;
+                    }
+                    endpoint = '/api/merchant/login-password';
+                    payload = { email, password, staticQris };
+                } else if (currentConnectMode === 'otp') {
+                    const otpCode = document.getElementById('gobizOtp').value.trim();
+                    if (!otpCode) {
+                        Swal.fire({ icon: 'warning', title: 'OTP Kosong', text: 'Masukkan kode OTP dari SMS/WhatsApp GoBiz.', customClass: { popup: 'cyber-swal' } });
+                        return;
+                    }
+                    endpoint = '/api/merchant/verify-otp';
+                    payload = { otpCode, staticQris };
+                } else {
+                    const accessToken = document.getElementById('gobizAccessToken').value.trim();
+                    const refreshToken = document.getElementById('gobizRefreshToken').value.trim();
+                    if (!accessToken && !refreshToken) {
+                        Swal.fire({ icon: 'warning', title: 'Token Kosong', text: 'Tempel Access Token atau Refresh Token GoBiz.', customClass: { popup: 'cyber-swal' } });
+                        return;
+                    }
+                    endpoint = '/api/merchant/connect-token';
+                    payload = { accessToken, refreshToken, staticQris };
+                }
+
+                const res = await fetch(endpoint, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                const data = await res.json();
+                Swal.fire({
+                    icon: data.status ? 'success' : 'error',
+                    title: data.status ? 'Berhasil Terhubung' : 'Gagal Terhubung',
+                    text: data.message,
+                    customClass: { popup: 'cyber-swal' }
+                });
+                if (data.status) loadDashboard();
+            } finally {
+                btn.disabled = false;
+                btn.innerText = 'Hubungkan Merchant Sekarang';
+            }
         }
 
         async function disconnectMerchant() {
@@ -549,63 +848,6 @@
             }
         }
 
-        async function selectOrBuyPlan(plan) {
-            if (plan === 'free') {
-                const res = await fetch('/api/dashboard/plan', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ plan: 'free' })
-                });
-                const data = await res.json();
-                Swal.fire({ icon: data.status ? 'success' : 'error', title: 'Update Paket', text: data.message, customClass: { popup: 'cyber-swal' } });
-                if (data.status) loadDashboard();
-                return;
-            }
-
-            const res = await fetch('/api/dashboard/plan/order', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ plan })
-            });
-            const data = await res.json();
-            if (!data.status) {
-                Swal.fire({ icon: 'error', title: 'Gagal Membuat Order', text: data.message, customClass: { popup: 'cyber-swal' } });
-                return;
-            }
-
-            const o = data.order;
-            await loadDashboard();
-
-            Swal.fire({
-                title: 'Pembelian Paket Manual',
-                html: `
-                    <div class="text-left space-y-3 font-sans text-xs">
-                        <div class="bg-neoYellow border-2 border-black p-2.5 font-bold">
-                            Sistem checkout otomatis sedang tahap pengembangan. Silakan selesaikan pembayaran manual melalui <b>WhatsApp</b> atau <b>Telegram</b> di bawah agar paket otomatis diaktifkan pada akun Anda.
-                        </div>
-                        <div class="bg-white border-2 border-black p-3 font-mono space-y-1">
-                            <div><b>Order ID:</b> ${o.orderId}</div>
-                            <div><b>Paket:</b> ${o.planName} (${o.dailyQuota.toLocaleString('id-ID')} req/hari)</div>
-                            <div><b>Harga:</b> ${formatRp(o.amount)} / 30 hari</div>
-                            <div><b>Email Akun:</b> ${o.userEmail}</div>
-                        </div>
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
-                            <a href="${data.whatsappUrl}" target="_blank" rel="noopener" class="neo-btn-rect bg-neoGreen text-black py-3 px-3 font-cyber font-extrabold text-xs uppercase gap-1.5">
-                                Beli via WhatsApp
-                            </a>
-                            <a href="${data.telegramUrl}" target="_blank" rel="noopener" class="neo-btn-rect bg-neoCyan text-black py-3 px-3 font-cyber font-extrabold text-xs uppercase gap-1.5">
-                                Beli via Telegram
-                            </a>
-                        </div>
-                    </div>
-                `,
-                showConfirmButton: true,
-                confirmButtonText: 'Tutup',
-                confirmButtonColor: '#000000',
-                customClass: { popup: 'cyber-swal' }
-            });
-        }
-
         function copyText(id) {
             navigator.clipboard.writeText(document.getElementById(id).value);
             Swal.fire({ toast: true, position: 'top-end', icon: 'success', title: 'Disalin ke clipboard!', showConfirmButton: false, timer: 1400 });
@@ -618,16 +860,18 @@
 
         document.addEventListener('DOMContentLoaded', async () => {
             await loadDashboard();
+            autoDashboardPollTimer = setInterval(() => loadDashboard(false), 10000);
+
             const params = new URLSearchParams(window.location.search);
             const buyPlan = params.get('buy');
             if (buyPlan === 'pro' || buyPlan === 'business') {
                 window.history.replaceState({}, document.title, '/dashboard');
-                selectOrBuyPlan(buyPlan);
+                selectPlanAction(buyPlan);
             }
         });
     </script>
 
-    <!-- BOTTOM NAVIGATION 5-MENU DENGAN LEKUKAN LIQUID NOTCH -->
+
     <nav class="liquid-nav-wrapper" id="liquidBottomNav" aria-label="Navigasi Utama">
         <div class="liquid-nav-bg">
             <svg class="liquid-nav-svg" id="liquidNavSvg" xmlns="http://www.w3.org/2000/svg">
@@ -656,7 +900,7 @@
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square"><path d="M14 2H6v20h12V8l-4-6z"/><polyline points="14 2 14 8 18 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>
                 <span class="nav-label">Docs</span>
             </a>
-            <a href="/login" id="navAccountItem" data-index="4" onclick="handleLiquidNavClick(event, this)" class="liquid-nav-item">
+            <a href="/login" data-index="4" id="navAccountLink" onclick="handleLiquidNavClick(event, this)" class="liquid-nav-item">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a6 6 0 0 1 12 0v2"/></svg>
                 <span id="navAccountLabel" class="nav-label">Akun</span>
             </a>
@@ -668,7 +912,6 @@
         let liquidNavAnimationFrame = null;
         let currentNotchPixelX = 0;
         let activeNavIndex = 1;
-        window.__currentAuthUser = null;
 
         function buildPixelNotchPath(cx, totalW, totalH) {
             const notchHalfW = 40;
@@ -770,45 +1013,36 @@
             setLiquidNavActive(index, true);
             if (targetHref && targetHref !== currentPath) {
                 e.preventDefault();
-                setTimeout(() => { window.location.href = targetHref; }, 300);
+                setTimeout(() => { window.location.href = targetHref; }, 260);
             } else {
                 e.preventDefault();
             }
         }
 
-        async function syncAccountToProfileNav() {
+        async function syncAccountNavToProfile() {
             try {
-                const res = await fetch('/api/dashboard/me');
-                if (!res.ok) return null;
+                const res = await fetch('/api/auth/me');
+                if (!res.ok) return;
                 const data = await res.json();
-                if (data?.status && data?.user) {
-                    window.__currentAuthUser = data.user;
-                    const navAcc = document.getElementById('navAccountItem');
-                    const navLbl = document.getElementById('navAccountLabel');
-                    if (navAcc) {
-                        navAcc.setAttribute('href', '/profile');
-                        const profileSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square"><rect x="3" y="4" width="18" height="16"/><circle cx="9" cy="10" r="2.5"/><path d="M5.5 17c.7-2 2.1-3 3.5-3s2.8 1 3.5 3"/><line x1="14.5" y1="9" x2="18.5" y2="9"/><line x1="14.5" y1="13" x2="18.5" y2="13"/></svg>`;
-                        const oldSvg = navAcc.querySelector('svg');
-                        if (oldSvg) oldSvg.outerHTML = profileSvg;
-                        if (activeNavIndex === 4) {
-                            const orbIcon = document.getElementById('liquidOrbIcon');
-                            if (orbIcon) orbIcon.innerHTML = profileSvg;
-                        }
+                const linkEl = document.getElementById('navAccountLink');
+                const labelEl = document.getElementById('navAccountLabel');
+                if (data?.authenticated && linkEl && labelEl) {
+                    linkEl.setAttribute('href', '/profile');
+                    labelEl.textContent = 'Profile';
+                    window.__currentUser = data.user;
+                    if (typeof window.onAuthStateReady === 'function') {
+                        window.onAuthStateReady(data.user);
                     }
-                    if (navLbl) {
-                        navLbl.innerText = 'Profile';
-                    }
-                    return data;
                 }
             } catch {}
-            return null;
         }
 
         window.addEventListener('resize', () => setLiquidNavActive(activeNavIndex, false));
         document.addEventListener('DOMContentLoaded', () => {
             setLiquidNavActive(activeNavIndex, false);
-            syncAccountToProfileNav();
+            syncAccountNavToProfile();
         });
     </script>
+
 </body>
 </html>
