@@ -270,7 +270,7 @@
                         </div>
 
                         <div class="p-4 flex flex-col items-center justify-center bg-white">
-                            <div id="consoleQrContainer" class="p-2.5 bg-white border-2 border-black flex items-center justify-center min-h-[210px] min-w-[210px]"></div>
+                            <div id="consoleQrContainer" class="p-3.5 bg-white border-2 border-black inline-flex items-center justify-center"></div>
                             <p class="text-[11px] font-extrabold text-center text-slate-700 mt-2.5">
                                 Scan QRIS di atas dengan e-Wallet / Mobile Banking Anda
                             </p>
@@ -320,17 +320,28 @@
             return 'Rp ' + Number(num || 0).toLocaleString('id-ID');
         }
 
-        function renderCrispQris(containerEl, qrisText, size = 210) {
+        function renderCrispQris(containerEl, qrisText, size = 240) {
+            if (!containerEl) return;
             containerEl.innerHTML = '';
             if (!qrisText) return;
+
+            const cleanPayload = String(qrisText).trim().replace(/\s+/g, '');
             new QRCode(containerEl, {
-                text: String(qrisText).trim(),
+                text: cleanPayload,
                 width: size,
                 height: size,
                 colorDark: '#000000',
                 colorLight: '#ffffff',
-                correctLevel: QRCode.CorrectLevel.M
+                correctLevel: QRCode.CorrectLevel.L
             });
+
+            const el = containerEl.querySelector('canvas, img');
+            if (el) {
+                el.style.display = 'block';
+                el.style.width = `${size}px`;
+                el.style.height = `${size}px`;
+                el.style.imageRendering = 'pixelated';
+            }
         }
 
         function copyConsoleAmount() {
@@ -957,7 +968,7 @@
                 document.getElementById('consoleSubAmountInfo').innerText = `Pokok: ${formatRupiah(baseAmt)} • Kode unik: ${formatRupiah(uniqueAmt)}`;
                 document.getElementById('consoleAmountDisplay').innerText = formatRupiah(totalAmt);
 
-                renderCrispQris(qrContainer, payloadData.qris_string, 210);
+                renderCrispQris(qrContainer, payloadData.qris_string, 240);
 
                 if (payloadData.status === 'pending' && invId !== '-') {
                     startLivePaymentWatcher(apiKey, invId);
