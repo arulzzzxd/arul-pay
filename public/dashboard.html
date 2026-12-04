@@ -554,20 +554,20 @@ input,textarea{border-radius:7px!important}
                 correctLevel: QRCode.CorrectLevel.M
             });
 
-            const canvas = containerEl.querySelector('canvas');
+            // Wajib menggunakan <canvas> untuk menampilkan QRIS
             const img = containerEl.querySelector('img');
-            if (canvas) {
-                canvas.style.display = 'block';
-                canvas.style.width = `${displaySize}px`;
-                canvas.style.height = `${displaySize}px`;
-                canvas.style.imageRendering = 'pixelated';
-                if (img) img.style.display = 'none';
-            } else if (img) {
-                img.style.display = 'block';
-                img.style.width = `${displaySize}px`;
-                img.style.height = `${displaySize}px`;
-                img.style.imageRendering = 'pixelated';
+            if (img) img.remove();
+            let canvas = containerEl.querySelector('canvas');
+            if (!canvas) {
+                canvas = document.createElement('canvas');
+                canvas.width = 600;
+                canvas.height = 600;
+                containerEl.appendChild(canvas);
             }
+            canvas.style.display = 'block';
+            canvas.style.width = `${displaySize}px`;
+            canvas.style.height = `${displaySize}px`;
+            canvas.style.imageRendering = 'pixelated';
         }
 
         /* =========================================================
@@ -1597,9 +1597,25 @@ input,textarea{border-radius:7px!important}
             window.location.href = '/login';
         }
 
+        async function runUserBackgroundInvoicePoll() {
+            try {
+                const hasPending = (currentDashboardData?.recentTransactions || []).some((t) => t.status === 'pending');
+                if (!hasPending) return;
+                const res = await fetch('/api/dashboard/invoices/poll-background');
+                if (!res.ok) return;
+                const data = await res.json();
+                if (data?.updates?.some((u) => u.status === 'paid' || u.status === 'expired')) {
+                    await loadDashboard(false);
+                }
+            } catch {}
+        }
+
         document.addEventListener('DOMContentLoaded', async () => {
             await loadDashboard();
-            autoDashboardPollTimer = setInterval(() => loadDashboard(false), 15000);
+            autoDashboardPollTimer = setInterval(async () => {
+                await runUserBackgroundInvoicePoll();
+                await loadDashboard(false);
+            }, 10000);
 
             const params = new URLSearchParams(window.location.search);
             const buyPlan = params.get('buy');

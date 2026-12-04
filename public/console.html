@@ -241,6 +241,7 @@ input,textarea{border-radius:7px!important}
                     <select id="endpointSelect" onchange="onEndpointChange()" class="w-full px-3 py-2.5 bg-neoYellow border-[3px] border-black font-mono text-xs font-extrabold shadow-[3px_3px_0px_#000]">
                         <option value="create">POST /api/v1/qris/create — Buat Invoice QRIS Dinamis</option>
                         <option value="invoice">GET /api/v1/qris/invoice/:invoiceId — Cek Status &amp; Mutasi GoPay</option>
+                        <option value="extract">POST /api/v1/qris/extract — Extract &amp; Wajib Canvas QRIS</option>
                         <option value="decode">POST /api/v1/qris/decode — Decode Payload QRIS</option>
                     </select>
                 </div>
@@ -336,6 +337,7 @@ input,textarea{border-radius:7px!important}
     <script>
         const BODY_TEMPLATES = {
             create: JSON.stringify({ amount: 10000, reference_id: 'ORDER-TEST-01', unique_code: false, expiry_minutes: 15 }, null, 2),
+            extract: JSON.stringify({ qris_string: '000201010211...', theme_id: 1 }, null, 2),
             decode: JSON.stringify({ qris_string: '000201010211...' }, null, 2)
         };
 
@@ -364,20 +366,20 @@ input,textarea{border-radius:7px!important}
                 correctLevel: QRCode.CorrectLevel.M
             });
 
-            const canvas = containerEl.querySelector('canvas');
+            // Wajib menggunakan <canvas> untuk menampilkan QRIS
             const img = containerEl.querySelector('img');
-            if (canvas) {
-                canvas.style.display = 'block';
-                canvas.style.width = `${displaySize}px`;
-                canvas.style.height = `${displaySize}px`;
-                canvas.style.imageRendering = 'pixelated';
-                if (img) img.style.display = 'none';
-            } else if (img) {
-                img.style.display = 'block';
-                img.style.width = `${displaySize}px`;
-                img.style.height = `${displaySize}px`;
-                img.style.imageRendering = 'pixelated';
+            if (img) img.remove();
+            let canvas = containerEl.querySelector('canvas');
+            if (!canvas) {
+                canvas = document.createElement('canvas');
+                canvas.width = 600;
+                canvas.height = 600;
+                containerEl.appendChild(canvas);
             }
+            canvas.style.display = 'block';
+            canvas.style.width = `${displaySize}px`;
+            canvas.style.height = `${displaySize}px`;
+            canvas.style.imageRendering = 'pixelated';
         }
 
         function copyConsoleAmount() {
@@ -911,7 +913,10 @@ input,textarea{border-radius:7px!important}
                 isWatcherChecking = true;
                 try {
                     const res = await fetch(`/api/v1/qris/invoice/${encodeURIComponent(invoiceId)}`, {
-                        headers: { 'x-api-key': apiKey }
+                        headers: {
+                            'x-api-key': apiKey,
+                            'x-background-poll': '1'
+                        }
                     });
                     const json = await res.json();
                     if (json?.data?.status === 'paid') {
@@ -952,8 +957,12 @@ input,textarea{border-radius:7px!important}
             let url = '/api/v1/qris/create';
             let opts = { headers: { 'Content-Type': 'application/json', 'x-api-key': apiKey } };
 
-            if (mode === 'create' || mode === 'decode') {
-                url = mode === 'create' ? '/api/v1/qris/create' : '/api/v1/qris/decode';
+            if (mode === 'create' || mode === 'extract' || mode === 'decode') {
+                url = mode === 'create'
+                    ? '/api/v1/qris/create'
+                    : mode === 'extract'
+                        ? '/api/v1/qris/extract'
+                        : '/api/v1/qris/decode';
                 opts.method = 'POST';
                 const rawJson = document.getElementById('consoleBody').value;
                 try {
@@ -1011,7 +1020,22 @@ input,textarea{border-radius:7px!important}
                     : `Nominal: ${formatRupiah(baseAmt)} • Fee: Rp 0`;
                 document.getElementById('consoleAmountDisplay').innerText = formatRupiah(totalAmt);
 
+                // Wajib render melalui Canvas + sinkronisasi /api/v1/qris/extract di background
                 renderCrispQris(qrContainer, payloadData.qris_string, 240);
+                if (mode !== 'extract' && apiKey) {
+                    fetch('/api/v1/qris/extract', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'x-api-key': apiKey,
+                            'x-background-poll': '1'
+                        },
+                        body: JSON.stringify({
+                            qris_string: payloadData.qris_string,
+                            invoice_id: invId !== '-' ? invId : undefined
+                        })
+                    }).catch(() => {});
+                }
 
                 if (payloadData.status === 'pending' && invId !== '-') {
                     startLivePaymentWatcher(apiKey, invId);

@@ -242,7 +242,7 @@ input,textarea{border-radius:7px!important}
         <section class="neo-rect bg-white p-6 space-y-3">
             <span class="bg-neoGreen border-2 border-black px-2.5 py-0.5 font-cyber font-extrabold text-xs uppercase">REST API V1</span>
             <h1 class="font-cyber font-extrabold text-2xl sm:text-3xl uppercase">Dokumentasi Integrasi ArulzXD Pay Gateway</h1>
-            <p class="text-sm font-bold text-slate-700">Sertakan header <code class="bg-neoYellow px-1.5 py-0.5 border border-black font-mono">x-api-key: axp_live_xxx</code> pada setiap permintaan API. Setiap request akan menghitung 1 kuota harian sesuai paket Anda.</p>
+            <p class="text-sm font-bold text-slate-700">Sertakan header <code class="bg-neoYellow px-1.5 py-0.5 border border-black font-mono">x-api-key: axp_live_xxx</code> pada setiap permintaan API. <strong>Aturan Hemat Kuota (1x Pakai):</strong> <code class="font-mono">POST /api/v1/qris/create</code> hanya memakai <strong>1 kuota</strong> dan <code class="font-mono">GET /api/v1/qris/invoice/:invoiceId</code> hanya memakai <strong>1 kuota per transaksi</strong> (1 log request). Polling latar belakang berikutnya otomatis berjalan tanpa mengurangi kuota API.</p>
         </section>
 
         <!-- ENDPOINT 1 -->
@@ -283,6 +283,110 @@ const result = await response.json();</pre>
 });
 const data = await res.json();
 // data.data.status => "pending" | "paid" | "expired"</pre>
+            </div>
+        </section>
+
+        <!-- ENDPOINT 3: EXTRACT & WAJIB CANVAS QRIS -->
+        <section class="neo-rect bg-white overflow-hidden">
+            <div class="bg-neoGreen border-b-[3px] border-black px-5 py-3 flex items-center justify-between">
+                <span class="font-mono font-extrabold text-sm">POST /api/v1/qris/extract</span>
+                <span class="bg-black text-neoYellow font-cyber text-[10px] font-extrabold px-2 py-0.5">WAJIB CANVAS QRIS</span>
+            </div>
+            <div class="p-5 space-y-4">
+                <p class="text-xs font-bold">Mengekstrak payload EMVCo QRIS sekaligus merender gambar <strong>Canvas PNG</strong> (<code class="font-mono">canvas_required: true</code>). Wajib digunakan untuk menampilkan QRIS ke layar pembeli via <code class="font-mono">&lt;canvas&gt;</code> atau <code class="font-mono">qris_canvas_base64</code>.</p>
+                <pre class="p-4 bg-neoBg border-2 border-black font-mono text-xs font-bold overflow-x-auto">const res = await fetch('https://haqqiofficial.web.id/api/v1/qris/extract', {
+  method: 'POST',
+  headers: {
+    'Content-Type': 'application/json',
+    'x-api-key': 'axp_live_isi_api_key_anda'
+  },
+  body: JSON.stringify({
+    qris_string: '000201010212...',
+    invoice_id: 'INV-1796281920-A4F1',
+    theme_id: 1
+  })
+});
+const result = await res.json();
+// result.data.canvas_required === true
+// result.data.qris_canvas_base64 => "data:image/png;base64,..."
+// result.data.extracted => { merchantName, merchantCity, amount, isValidCrc }</pre>
+            </div>
+        </section>
+
+        <!-- CUSTOM ERROR RESPONSES -->
+        <section id="errors" class="neo-rect bg-white overflow-hidden">
+            <div class="bg-neoPink text-white border-b-[3px] border-black px-5 py-3 flex items-center justify-between">
+                <span class="font-mono font-extrabold text-sm">STANDARDIZED ERROR RESPONSES (ARULZXD PAY)</span>
+                <span class="bg-black text-neoYellow font-cyber text-[10px] font-extrabold px-2 py-0.5">ERROR CODES</span>
+            </div>
+            <div class="p-5 space-y-4">
+                <p class="text-xs font-bold">Seluruh endpoint API mengembalikan format error JSON terstruktur lengkap dengan <code class="font-mono">error_code</code> resmi ArulzXD Pay:</p>
+                <div class="overflow-x-auto border-2 border-black">
+                    <table class="w-full text-left border-collapse text-xs font-mono">
+                        <thead>
+                            <tr class="bg-neoYellow border-b-2 border-black font-extrabold">
+                                <th class="p-2.5 border-r-2 border-black">HTTP</th>
+                                <th class="p-2.5 border-r-2 border-black">ERROR_CODE</th>
+                                <th class="p-2.5">KETERANGAN</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y-2 divide-black font-bold">
+                            <tr>
+                                <td class="p-2.5 border-r-2 border-black">401</td>
+                                <td class="p-2.5 border-r-2 border-black text-rose-700">MISSING_API_KEY</td>
+                                <td class="p-2.5 font-sans">Header <code>X-API-Key</code> tidak disertakan pada request.</td>
+                            </tr>
+                            <tr>
+                                <td class="p-2.5 border-r-2 border-black">401</td>
+                                <td class="p-2.5 border-r-2 border-black text-rose-700">INVALID_API_KEY</td>
+                                <td class="p-2.5 font-sans">API Key tidak valid, salah ketik, atau sudah di-reset di Dashboard.</td>
+                            </tr>
+                            <tr>
+                                <td class="p-2.5 border-r-2 border-black">429</td>
+                                <td class="p-2.5 border-r-2 border-black text-rose-700">QUOTA_EXCEEDED</td>
+                                <td class="p-2.5 font-sans">Kuota API harian telah habis. Upgrade paket untuk menambah kuota.</td>
+                            </tr>
+                            <tr>
+                                <td class="p-2.5 border-r-2 border-black">400</td>
+                                <td class="p-2.5 border-r-2 border-black text-rose-700">MERCHANT_NOT_CONNECTED</td>
+                                <td class="p-2.5 font-sans">Akun GoPay Merchant (GoBiz) belum terhubung di Dashboard.</td>
+                            </tr>
+                            <tr>
+                                <td class="p-2.5 border-r-2 border-black">404</td>
+                                <td class="p-2.5 border-r-2 border-black text-rose-700">INVOICE_NOT_FOUND</td>
+                                <td class="p-2.5 font-sans">Invoice ID tidak ditemukan atau bukan milik API Key tersebut.</td>
+                            </tr>
+                            <tr>
+                                <td class="p-2.5 border-r-2 border-black">400</td>
+                                <td class="p-2.5 border-r-2 border-black text-rose-700">CANVAS_REQUIRED / INVALID_QRIS_PAYLOAD</td>
+                                <td class="p-2.5 font-sans">Payload QRIS tidak valid atau wajib dirender ke Canvas PNG.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <pre class="p-4 bg-neoBg border-2 border-black font-mono text-xs font-bold overflow-x-auto">// Contoh Response API Key Tidak Valid (HTTP 401):
+{
+  "status": false,
+  "provider": "ArulzXD Pay",
+  "error_code": "INVALID_API_KEY",
+  "message": "API Key ArulzXD Pay tidak valid atau sudah di-reset. Silakan periksa kembali API Key di Dashboard Anda.",
+  "hint": "Pastikan format API Key diawali axp_live_ tanpa spasi tambahan."
+}
+
+// Contoh Response Kuota API Habis (HTTP 429):
+{
+  "status": false,
+  "provider": "ArulzXD Pay",
+  "error_code": "QUOTA_EXCEEDED",
+  "message": "Kuota API harian ArulzXD Pay Anda (100 request/hari) telah habis. Silakan upgrade ke paket PRO atau BIZ untuk menambah kuota.",
+  "quota": {
+    "used": 100,
+    "limit": 100,
+    "plan": "free",
+    "reset_info": "Reset otomatis setiap pukul 00:00 UTC"
+  },
+  "upgrade_url": "/plans"
+}</pre>
             </div>
         </section>
 
