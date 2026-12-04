@@ -964,10 +964,13 @@ app.post('/api/v1/qris/create', requireApiKey, async (req, res) => {
             });
         }
 
-        const amount = Math.round(Number(req.body.amount || 0));
-        const referenceId = String(req.body.reference_id || '').trim();
+        const amount = Math.round(Number(req.body?.amount || 0));
+        const referenceId = String(req.body?.reference_id ?? '').trim();
         const useUniqueCode = req.body.unique_code !== false;
-        const expiryMinutes = Math.min(Math.max(Number(req.body.expiry_minutes || 15), 5), 60);
+        const requestedExpiry = Number(req.body?.expiry_minutes || 15);
+        const expiryMinutes = Number.isFinite(requestedExpiry)
+            ? Math.min(Math.max(Math.round(requestedExpiry), 5), 60)
+            : 15;
 
         if (!amount || amount < 100) {
             return res.status(400).json({ status: false, message: 'Minimal nominal transaksi adalah Rp 100.' });
@@ -1017,9 +1020,11 @@ app.post('/api/v1/qris/create', requireApiKey, async (req, res) => {
             total_amount: trx.totalAmount,
             status: trx.status,
             qris_string: trx.qrisString,
-            qris: trx.qrisString,
             qr_string: trx.qrisString,
-            expired_at: trx.expiredAt
+            qris: trx.qrisString,
+            created_at: trx.createdAt,
+            expired_at: trx.expiredAt,
+            expires_in: Math.max(0, Math.ceil((new Date(trx.expiredAt).getTime() - Date.now()) / 1000))
         };
 
         res.json({
@@ -1059,8 +1064,10 @@ app.get('/api/v1/qris/invoice/:invoiceId', requireApiKey, async (req, res) => {
             paid_at: trx.paidAt,
             expired_at: trx.expiredAt,
             qris_string: trx.qrisString,
+            qr_string: trx.qrisString,
             qris: trx.qrisString,
-            qr_string: trx.qrisString
+            created_at: trx.createdAt,
+            expires_in: Math.max(0, Math.ceil((new Date(trx.expiredAt).getTime() - Date.now()) / 1000))
         };
 
         res.json({
