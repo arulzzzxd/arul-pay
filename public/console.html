@@ -326,9 +326,17 @@
             containerEl.innerHTML = '';
             if (!qrisText) return;
 
-            const cleanPayload = String(qrisText).trim().replace(/\s+/g, '');
-            // Render kanvas internal 600x600 CorrectLevel.M agar tajam tanpa blur & 100% terbaca scanner
-            new QRCode(containerEl, {
+            const cleanPayload = String(qrisText).trim();
+            if (!/^000201/.test(cleanPayload) || cleanPayload.length < 30) {
+                containerEl.textContent = 'Payload QRIS tidak valid';
+                return;
+            }
+
+            // Quiet zone putih minimal 4 modul meningkatkan keberhasilan pemindaian kamera e-wallet.
+            const qrFrame = document.createElement('div');
+            qrFrame.style.cssText = 'display:inline-flex;align-items:center;justify-content:center;background:#fff;padding:24px;line-height:0;box-sizing:content-box;max-width:100%;';
+            containerEl.appendChild(qrFrame);
+            new QRCode(qrFrame, {
                 text: cleanPayload,
                 width: 600,
                 height: 600,
@@ -337,8 +345,8 @@
                 correctLevel: QRCode.CorrectLevel.M
             });
 
-            const canvas = containerEl.querySelector('canvas');
-            const img = containerEl.querySelector('img');
+            const canvas = qrFrame.querySelector('canvas');
+            const img = qrFrame.querySelector('img');
             if (canvas) {
                 canvas.style.display = 'block';
                 canvas.style.width = `${displaySize}px`;
@@ -351,20 +359,6 @@
                 img.style.height = `${displaySize}px`;
                 img.style.imageRendering = 'pixelated';
             }
-        }
-
-        function copyConsoleAmount() {
-            if (!activeConsoleQrData) return;
-            const total = activeConsoleQrData.total_amount || activeConsoleQrData.amount || 0;
-            navigator.clipboard.writeText(String(total));
-            Swal.fire({
-                toast: true,
-                position: 'top-end',
-                icon: 'success',
-                title: 'Nominal disalin!',
-                showConfirmButton: false,
-                timer: 1400
-            });
         }
 
         /* =========================================================
