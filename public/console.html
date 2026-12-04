@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>API Console — ArulzXD Pay</title>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrious/4.0.2/qrious.min.js"></script>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -246,13 +246,18 @@
             <div class="p-5 space-y-4">
                 <pre id="consoleResponseOutput" class="p-4 bg-neoBg border-[3px] border-black font-mono text-xs font-bold overflow-x-auto max-h-80 leading-relaxed">// Klik "Kirim Request Sekarang" untuk melihat respon server...</pre>
 
-                <div id="consoleQrBox" class="hidden bg-neoYellow/30 border-[3px] border-black p-4 flex flex-col items-center gap-2.5">
-                    <div class="flex items-center gap-2">
+                <div id="consoleQrBox" class="hidden bg-neoYellow/30 border-[3px] border-black p-4 flex flex-col items-center gap-3">
+                    <div class="flex flex-wrap items-center justify-center gap-2">
                         <span class="font-cyber font-extrabold text-xs uppercase">LIVE QRIS GENERATED</span>
                         <span id="livePaymentBadge" class="bg-neoYellow border border-black px-2 py-0.5 font-mono text-[10px] font-extrabold">AUTO-CEK MUTASI (5s)...</span>
                     </div>
-                    <div id="consoleQrCanvas" class="p-2 bg-white border-2 border-black"></div>
-                    <p id="consoleQrAmountInfo" class="font-mono text-xs font-extrabold"></p>
+                    <div id="consoleQrCanvas" class="p-3 bg-white border-[3px] border-black shadow-[4px_4px_0px_#000]">
+                        <img id="consoleQrImg" alt="QRIS Dinamis" class="w-48 h-48 block" />
+                    </div>
+                    <p id="consoleQrAmountInfo" class="font-mono text-xs font-extrabold text-center"></p>
+                    <button type="button" onclick="downloadConsoleQr()" class="neo-btn-rect bg-neoCyan px-4 py-2 font-cyber font-extrabold text-xs uppercase">
+                        Download Gambar QRIS
+                    </button>
                 </div>
             </div>
         </section>
@@ -265,6 +270,28 @@
         };
 
         let liveWatcherTimer = null;
+        let lastInvoiceId = 'QRIS';
+
+        function renderQrisImage(imgElement, qrisText, size = 240) {
+            const qr = new QRious({
+                value: String(qrisText || ''),
+                size: size,
+                level: 'M',
+                background: '#FFFFFF',
+                foreground: '#000000',
+                padding: 8
+            });
+            imgElement.src = qr.toDataURL('image/png');
+        }
+
+        function downloadConsoleQr() {
+            const img = document.getElementById('consoleQrImg');
+            if (!img || !img.src) return;
+            const a = document.createElement('a');
+            a.href = img.src;
+            a.download = `${lastInvoiceId || 'QRIS'}.png`;
+            a.click();
+        }
 
         function stopLiveWatcher() {
             if (liveWatcherTimer) {
@@ -319,7 +346,7 @@
             const outEl = document.getElementById('consoleResponseOutput');
             const tagEl = document.getElementById('consoleStatusTag');
             const qrBox = document.getElementById('consoleQrBox');
-            const qrCanvas = document.getElementById('consoleQrCanvas');
+            const qrImg = document.getElementById('consoleQrImg');
 
             let url = '/api/v1/qris/create';
             let opts = { headers: { 'Content-Type': 'application/json', 'x-api-key': apiKey } };
@@ -343,37 +370,44 @@
                 opts.method = 'GET';
             }
 
+            let res, ms, json;
             try {
                 const t0 = performance.now();
-                const res = await fetch(url, opts);
-                const ms = Math.round(performance.now() - t0);
-                const json = await res.json().catch(() => ({ status: false, message: 'Non-JSON response from server' }));
-
-                tagEl.innerText = `HTTP ${res.status} • ${ms}ms`;
-                tagEl.className = `font-mono text-[10px] font-extrabold px-2 py-0.5 ${res.ok ? 'bg-neoGreen text-black' : 'bg-neoPink text-white'}`;
-                outEl.textContent = JSON.stringify(json, null, 2);
-
-                if (json?.data?.invoice_id) {
-                    document.getElementById('consoleInvoiceId').value = json.data.invoice_id;
-                }
-                if (json?.data?.qris_string) {
-                    qrBox.classList.remove('hidden');
-                    qrCanvas.innerHTML = '';
-                    new QRCode(qrCanvas, { text: json.data.qris_string, width: 180, height: 180 });
-                    document.getElementById('consoleQrAmountInfo').textContent =
-                        `Total Bayar: Rp ${Number(json.data.total_amount || 0).toLocaleString('id-ID')} (${json.data.invoice_id})`;
-
-                    if (json.data.status === 'pending' && json.data.invoice_id) {
-                        startLivePaymentWatcher(apiKey, json.data.invoice_id);
-                    }
-                } else {
-                    stopLiveWatcher();
-                    qrBox.classList.add('hidden');
-                }
+                res = await fetch(url, opts);
+                ms = Math.round(performance.now() - t0);
+                json = await res.json().catch(() => ({ status: false, message: 'Non-JSON response from server' }));
             } catch (err) {
                 tagEl.innerText = 'NETWORK ERROR';
                 tagEl.className = 'font-mono text-[10px] font-extrabold px-2 py-0.5 bg-neoPink text-white';
                 outEl.textContent = err.message;
+                return;
+            }
+
+            tagEl.innerText = `HTTP ${res.status} • ${ms}ms`;
+            tagEl.className = `font-mono text-[10px] font-extrabold px-2 py-0.5 ${res.ok ? 'bg-neoGreen text-black' : 'bg-neoPink text-white'}`;
+            outEl.textContent = JSON.stringify(json, null, 2);
+
+            if (json?.data?.invoice_id) {
+                lastInvoiceId = json.data.invoice_id;
+                document.getElementById('consoleInvoiceId').value = json.data.invoice_id;
+            }
+
+            if (json?.data?.qris_string) {
+                qrBox.classList.remove('hidden');
+                try {
+                    renderQrisImage(qrImg, json.data.qris_string, 240);
+                } catch (qrErr) {
+                    console.error('QR Render Error:', qrErr);
+                }
+                document.getElementById('consoleQrAmountInfo').textContent =
+                    `Total Bayar: Rp ${Number(json.data.total_amount || 0).toLocaleString('id-ID')} (${json.data.invoice_id})`;
+
+                if (json.data.status === 'pending' && json.data.invoice_id) {
+                    startLivePaymentWatcher(apiKey, json.data.invoice_id);
+                }
+            } else {
+                stopLiveWatcher();
+                qrBox.classList.add('hidden');
             }
         }
 

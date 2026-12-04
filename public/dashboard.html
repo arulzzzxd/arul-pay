@@ -6,7 +6,7 @@
     <title>Dashboard Merchant — ArulzXD Pay</title>
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jsQR/1.4.0/jsQR.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrious/4.0.2/qrious.min.js"></script>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -654,7 +654,9 @@
             const qrBlock = autoQris ? `
                 <div class="bg-white border-2 border-black p-3 flex flex-col items-center gap-2">
                     <span class="bg-neoGreen border border-black px-2 py-0.5 text-[10px] font-cyber font-extrabold uppercase">SCAN QRIS OTOMATIS (LANGSUNG AKTIF)</span>
-                    <div id="planAutoQrCanvas" class="p-2 bg-white border-2 border-black"></div>
+                    <div class="p-2 bg-white border-2 border-black">
+                        <img id="planAutoQrImg" alt="QRIS Pembayaran Paket" class="w-44 h-44 block" />
+                    </div>
                     <div class="font-mono text-xs font-extrabold">Total Transfer: <span class="text-emerald-700">${formatRp(autoQris.totalAmount)}</span></div>
                 </div>
             ` : `
@@ -685,12 +687,15 @@
                     </div>
                 `,
                 didOpen: () => {
-                    if (autoQris?.qrisString && document.getElementById('planAutoQrCanvas')) {
-                        new QRCode(document.getElementById('planAutoQrCanvas'), {
-                            text: autoQris.qrisString,
-                            width: 170,
-                            height: 170
+                    const imgEl = document.getElementById('planAutoQrImg');
+                    if (autoQris?.qrisString && imgEl) {
+                        const qr = new QRious({
+                            value: autoQris.qrisString,
+                            size: 220,
+                            level: 'M',
+                            padding: 8
                         });
+                        imgEl.src = qr.toDataURL('image/png');
                     }
                 },
                 showConfirmButton: true,
