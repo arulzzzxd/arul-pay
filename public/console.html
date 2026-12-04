@@ -4,7 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>API Console — ArulzXD Pay</title>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrious/4.0.2/qrious.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -244,19 +245,61 @@
                 <span id="consoleStatusTag" class="bg-neoBg text-black font-mono text-[10px] font-extrabold px-2 py-0.5">IDLE</span>
             </div>
             <div class="p-5 space-y-4">
-                <pre id="consoleResponseOutput" class="p-4 bg-neoBg border-[3px] border-black font-mono text-xs font-bold overflow-x-auto max-h-80 leading-relaxed">// Klik "Kirim Request Sekarang" untuk melihat respon server...</pre>
+                <pre id="consoleResponseOutput" class="p-4 bg-neoBg border-[3px] border-black font-mono text-xs font-bold overflow-x-auto max-h-64 leading-relaxed">// Klik "Kirim Request Sekarang" untuk melihat respon server...</pre>
 
-                <div id="consoleQrBox" class="hidden bg-neoYellow/30 border-[3px] border-black p-4 flex flex-col items-center gap-3">
-                    <div class="flex flex-wrap items-center justify-center gap-2">
-                        <span class="font-cyber font-extrabold text-xs uppercase">LIVE QRIS GENERATED</span>
-                        <span id="livePaymentBadge" class="bg-neoYellow border border-black px-2 py-0.5 font-mono text-[10px] font-extrabold">AUTO-CEK MUTASI (5s)...</span>
+                <!-- KARTU QRIS NEO-BRUTALISME IDENTIK DENGAN deposit.html -->
+                <div id="consoleQrBox" class="hidden space-y-3">
+                    <div class="bg-white border-[2.5px] border-black p-3 flex items-center justify-between shadow-[3px_3px_0px_#000]">
+                        <div>
+                            <p class="text-[10px] font-extrabold text-slate-500 uppercase">INVOICE ID</p>
+                            <p id="consoleModalOrderId" class="font-mono font-extrabold text-xs text-black">-</p>
+                        </div>
+                        <div class="text-right">
+                            <p class="text-[10px] font-extrabold text-slate-500 uppercase">STATUS MUTASI</p>
+                            <span id="livePaymentBadge" class="inline-block bg-neoYellow border border-black px-2 py-0.5 font-mono text-[10px] font-extrabold">AUTO-CEK 5s...</span>
+                        </div>
                     </div>
-                    <div id="consoleQrCanvas" class="p-3 bg-white border-[3px] border-black shadow-[4px_4px_0px_#000]">
-                        <img id="consoleQrImg" alt="QRIS Dinamis" class="w-48 h-48 block" />
+
+                    <div class="bg-white border-[3px] border-black overflow-hidden shadow-[4px_4px_0px_#000]">
+                        <div class="bg-black text-white px-4 py-2 flex items-center justify-between border-b-[3px] border-black">
+                            <div class="flex items-center gap-2">
+                                <span class="bg-neoYellow text-black font-cyber font-black text-[11px] px-2 py-0.5 border border-black tracking-wider">QRIS</span>
+                                <span id="consoleMerchantName" class="text-[11px] font-cyber font-black tracking-wide uppercase text-white">ARULZXD PAY</span>
+                            </div>
+                            <span id="consoleCardBadge" class="text-[10px] font-mono font-extrabold bg-neoCyan text-black px-2 py-0.5 border border-black">GOPAY QRIS</span>
+                        </div>
+
+                        <div class="p-4 flex flex-col items-center justify-center bg-white">
+                            <div id="consoleQrContainer" class="p-2.5 bg-white border-2 border-black flex items-center justify-center min-h-[210px] min-w-[210px]"></div>
+                            <p class="text-[11px] font-extrabold text-center text-slate-700 mt-2.5">
+                                Scan QRIS di atas dengan e-Wallet / Mobile Banking Anda
+                            </p>
+                        </div>
+
+                        <div class="bg-neoBg border-t-2 border-dashed border-black px-4 py-2.5 flex items-center justify-between">
+                            <div>
+                                <span class="text-[11px] font-black uppercase text-slate-700 block">TOTAL PEMBAYARAN</span>
+                                <span id="consoleSubAmountInfo" class="text-[10px] font-bold text-slate-600">Pokok: Rp 0 + Kode Unik: Rp 0</span>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <span id="consoleAmountDisplay" class="font-cyber font-black text-lg text-black">Rp 0</span>
+                                <button type="button" onclick="copyConsoleAmount()" title="Salin Nominal" class="w-7 h-7 bg-neoYellow border-2 border-black flex items-center justify-center text-xs shadow-[2px_2px_0px_#000]">
+                                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                                        <rect x="9" y="9" width="13" height="13"></rect>
+                                        <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
                     </div>
-                    <p id="consoleQrAmountInfo" class="font-mono text-xs font-extrabold text-center"></p>
-                    <button type="button" onclick="downloadConsoleQr()" class="neo-btn-rect bg-neoCyan px-4 py-2 font-cyber font-extrabold text-xs uppercase">
-                        Download Gambar QRIS
+
+                    <button type="button" onclick="downloadConsoleQr()" class="w-full neo-btn-rect bg-neoCyan text-black font-cyber font-extrabold text-xs py-3 gap-2 uppercase">
+                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                            <polyline points="7 10 12 15 17 10"></polyline>
+                            <line x1="12" y1="15" x2="12" y2="3"></line>
+                        </svg>
+                        SIMPAN GAMBAR QRIS
                     </button>
                 </div>
             </div>
@@ -270,115 +313,533 @@
         };
 
         let liveWatcherTimer = null;
-        let lastInvoiceId = 'QRIS';
-        let activeConsoleInvoice = null;
+        let activeConsoleQrData = null;
+        let cachedMerchantName = 'ARULZXD PAY';
 
-        function renderQrisImage(imgElement, qrisText, size = 240) {
-            const qr = new QRious({
-                value: String(qrisText || ''),
-                size: size,
-                level: 'M',
-                background: '#FFFFFF',
-                foreground: '#000000',
-                padding: 8
-            });
-            imgElement.src = qr.toDataURL('image/png');
+        function formatRupiah(num) {
+            return 'Rp ' + Number(num || 0).toLocaleString('id-ID');
         }
 
-        function downloadConsoleQr() {
-            const qrImg = document.getElementById('consoleQrImg');
-            if (!qrImg || !qrImg.src || !activeConsoleInvoice) return;
+        function renderCrispQris(containerEl, qrisText, size = 210) {
+            containerEl.innerHTML = '';
+            if (!qrisText) return;
+            new QRCode(containerEl, {
+                text: String(qrisText).trim(),
+                width: size,
+                height: size,
+                colorDark: '#000000',
+                colorLight: '#ffffff',
+                correctLevel: QRCode.CorrectLevel.M
+            });
+        }
 
-            const invoice = activeConsoleInvoice;
-            const W = 1200, H = 1600;
+        function copyConsoleAmount() {
+            if (!activeConsoleQrData) return;
+            const total = activeConsoleQrData.total_amount || activeConsoleQrData.amount || 0;
+            navigator.clipboard.writeText(String(total));
+            Swal.fire({
+                toast: true,
+                position: 'top-end',
+                icon: 'success',
+                title: 'Nominal disalin!',
+                showConfirmButton: false,
+                timer: 1400
+            });
+        }
+
+        /* =========================================================
+           DOWNLOAD POSTER QRIS 1440x2020 IDENTIK DENGAN deposit.html
+           ========================================================= */
+        function generateNeoQrisPosterPng({ qrSourceEl, orderId, totalAmount, baseAmount, feeAmount, badgeLabel, brandTitle, footerUrl }) {
+            if (!qrSourceEl) return;
+
+            const W = 1440;
+            const H = 2020;
             const canvas = document.createElement('canvas');
             canvas.width = W;
             canvas.height = H;
             const ctx = canvas.getContext('2d', { alpha: false });
-            if (!ctx) return;
+
+            function drawNeoRect(x, y, w, h, fill, shadow = 14, border = 7) {
+                if (shadow > 0) {
+                    ctx.fillStyle = '#000000';
+                    ctx.fillRect(x + shadow, y + shadow, w, h);
+                }
+                ctx.fillStyle = fill;
+                ctx.fillRect(x, y, w, h);
+                if (border > 0) {
+                    ctx.lineWidth = border;
+                    ctx.strokeStyle = '#000000';
+                    ctx.strokeRect(x, y, w, h);
+                }
+            }
+
+            function drawProviderBadge(key, x, y, w, h) {
+                drawNeoRect(x, y, w, h, '#FFFFFF', 5, 3.5);
+
+                const iconSize = 36;
+                const iconX = x + 12;
+                const iconY = y + (h - iconSize) / 2;
+                const textX = iconX + iconSize + 10;
+                const textCenterY = y + h / 2 + 6;
+
+                ctx.save();
+                ctx.textAlign = 'left';
+
+                switch (key) {
+                    case 'DANA': {
+                        ctx.fillStyle = '#118EEA';
+                        ctx.fillRect(iconX, iconY, iconSize, iconSize);
+                        ctx.strokeStyle = '#000000';
+                        ctx.lineWidth = 2;
+                        ctx.strokeRect(iconX, iconY, iconSize, iconSize);
+                        ctx.fillStyle = '#FFFFFF';
+                        ctx.beginPath();
+                        ctx.moveTo(iconX + 5, iconY + 14);
+                        ctx.quadraticCurveTo(iconX + 18, iconY + 9, iconX + 31, iconY + 14);
+                        ctx.lineTo(iconX + 31, iconY + 23);
+                        ctx.quadraticCurveTo(iconX + 18, iconY + 18, iconX + 5, iconY + 23);
+                        ctx.closePath();
+                        ctx.fill();
+
+                        ctx.fillStyle = '#118EEA';
+                        ctx.font = '900 18px "Space Grotesk", sans-serif';
+                        ctx.fillText('DANA', textX, textCenterY);
+                        break;
+                    }
+                    case 'OVO': {
+                        ctx.fillStyle = '#4C3494';
+                        ctx.fillRect(iconX, iconY, iconSize, iconSize);
+                        ctx.strokeStyle = '#000000';
+                        ctx.lineWidth = 2;
+                        ctx.strokeRect(iconX, iconY, iconSize, iconSize);
+                        ctx.strokeStyle = '#FFFFFF';
+                        ctx.lineWidth = 4;
+                        ctx.beginPath();
+                        ctx.arc(iconX + iconSize / 2, iconY + iconSize / 2, 9, 0, Math.PI * 2);
+                        ctx.stroke();
+
+                        ctx.fillStyle = '#4C3494';
+                        ctx.font = '900 19px "Space Grotesk", sans-serif';
+                        ctx.fillText('OVO', textX, textCenterY);
+                        break;
+                    }
+                    case 'GOPAY': {
+                        ctx.fillStyle = '#00AED6';
+                        ctx.fillRect(iconX, iconY, iconSize, iconSize);
+                        ctx.strokeStyle = '#000000';
+                        ctx.lineWidth = 2;
+                        ctx.strokeRect(iconX, iconY, iconSize, iconSize);
+                        ctx.fillStyle = '#FFFFFF';
+                        ctx.beginPath();
+                        ctx.arc(iconX + iconSize / 2, iconY + iconSize / 2, 10, 0, Math.PI * 2);
+                        ctx.fill();
+                        ctx.fillStyle = '#00AED6';
+                        ctx.beginPath();
+                        ctx.arc(iconX + iconSize / 2, iconY + iconSize / 2, 4.5, 0, Math.PI * 2);
+                        ctx.fill();
+
+                        ctx.fillStyle = '#0088A8';
+                        ctx.font = '900 17px "Space Grotesk", sans-serif';
+                        ctx.fillText('gopay', textX, textCenterY);
+                        break;
+                    }
+                    case 'SHOPEEPAY': {
+                        ctx.fillStyle = '#EE4D2D';
+                        ctx.fillRect(iconX, iconY, iconSize, iconSize);
+                        ctx.strokeStyle = '#000000';
+                        ctx.lineWidth = 2;
+                        ctx.strokeRect(iconX, iconY, iconSize, iconSize);
+                        ctx.strokeStyle = '#FFFFFF';
+                        ctx.lineWidth = 2.5;
+                        ctx.beginPath();
+                        ctx.arc(iconX + 18, iconY + 11, 5, Math.PI, 0);
+                        ctx.stroke();
+                        ctx.fillStyle = '#FFFFFF';
+                        ctx.fillRect(iconX + 9, iconY + 11, 18, 18);
+                        ctx.fillStyle = '#EE4D2D';
+                        ctx.font = '900 14px "Space Grotesk", sans-serif';
+                        ctx.textAlign = 'center';
+                        ctx.fillText('S', iconX + 18, iconY + 25);
+                        ctx.textAlign = 'left';
+
+                        ctx.fillStyle = '#EE4D2D';
+                        ctx.font = '900 14.5px "Space Grotesk", sans-serif';
+                        ctx.fillText('ShopeePay', textX - 2, textCenterY - 1);
+                        break;
+                    }
+                    case 'LINKAJA': {
+                        ctx.fillStyle = '#E82529';
+                        ctx.fillRect(iconX, iconY, iconSize, iconSize);
+                        ctx.strokeStyle = '#000000';
+                        ctx.lineWidth = 2;
+                        ctx.strokeRect(iconX, iconY, iconSize, iconSize);
+                        ctx.fillStyle = '#FFFFFF';
+                        ctx.font = '900 12px "Space Grotesk", sans-serif';
+                        ctx.textAlign = 'center';
+                        ctx.fillText('Link', iconX + 18, iconY + 16);
+                        ctx.fillStyle = '#FFDF4F';
+                        ctx.fillText('Aja!', iconX + 18, iconY + 29);
+                        ctx.textAlign = 'left';
+
+                        ctx.fillStyle = '#E82529';
+                        ctx.font = '900 17px "Space Grotesk", sans-serif';
+                        ctx.fillText('LinkAja', textX, textCenterY);
+                        break;
+                    }
+                    case 'SEABANK': {
+                        ctx.fillStyle = '#FF6B00';
+                        ctx.fillRect(iconX, iconY, iconSize, iconSize);
+                        ctx.strokeStyle = '#000000';
+                        ctx.lineWidth = 2;
+                        ctx.strokeRect(iconX, iconY, iconSize, iconSize);
+                        ctx.strokeStyle = '#FFFFFF';
+                        ctx.lineWidth = 3;
+                        ctx.beginPath();
+                        ctx.moveTo(iconX + 6, iconY + 15);
+                        ctx.quadraticCurveTo(iconX + 13, iconY + 9, iconX + 18, iconY + 15);
+                        ctx.quadraticCurveTo(iconX + 23, iconY + 21, iconX + 30, iconY + 15);
+                        ctx.stroke();
+                        ctx.beginPath();
+                        ctx.moveTo(iconX + 6, iconY + 24);
+                        ctx.quadraticCurveTo(iconX + 13, iconY + 18, iconX + 18, iconY + 24);
+                        ctx.quadraticCurveTo(iconX + 23, iconY + 30, iconX + 30, iconY + 24);
+                        ctx.stroke();
+
+                        ctx.fillStyle = '#EA580C';
+                        ctx.font = '900 15.5px "Space Grotesk", sans-serif';
+                        ctx.fillText('SeaBank', textX - 1, textCenterY);
+                        break;
+                    }
+                    case 'BCA': {
+                        ctx.fillStyle = '#0060AF';
+                        ctx.fillRect(iconX, iconY, iconSize, iconSize);
+                        ctx.strokeStyle = '#000000';
+                        ctx.lineWidth = 2;
+                        ctx.strokeRect(iconX, iconY, iconSize, iconSize);
+                        ctx.strokeStyle = '#FFFFFF';
+                        ctx.lineWidth = 2.8;
+                        ctx.beginPath();
+                        ctx.arc(iconX + 14, iconY + 18, 6, 0.4, Math.PI * 1.85);
+                        ctx.stroke();
+                        ctx.beginPath();
+                        ctx.arc(iconX + 23, iconY + 18, 6, Math.PI * 1.15, Math.PI * 0.6, true);
+                        ctx.stroke();
+
+                        ctx.fillStyle = '#0060AF';
+                        ctx.font = '900 19px "Space Grotesk", sans-serif';
+                        ctx.fillText('BCA', textX + 2, textCenterY);
+                        break;
+                    }
+                    case 'BRI': {
+                        ctx.fillStyle = '#00529C';
+                        ctx.fillRect(iconX, iconY, iconSize, iconSize);
+                        ctx.strokeStyle = '#000000';
+                        ctx.lineWidth = 2;
+                        ctx.strokeRect(iconX, iconY, iconSize, iconSize);
+                        ctx.strokeStyle = '#FFFFFF';
+                        ctx.lineWidth = 2.5;
+                        ctx.strokeRect(iconX + 7, iconY + 7, 22, 22);
+                        ctx.fillStyle = '#FFFFFF';
+                        ctx.font = '900 12px "Space Grotesk", sans-serif';
+                        ctx.textAlign = 'center';
+                        ctx.fillText('BRI', iconX + 18, iconY + 22);
+                        ctx.textAlign = 'left';
+
+                        ctx.fillStyle = '#00529C';
+                        ctx.font = '900 19px "Space Grotesk", sans-serif';
+                        ctx.fillText('BRI', textX + 2, textCenterY);
+                        break;
+                    }
+                    case 'MANDIRI': {
+                        ctx.fillStyle = '#003D79';
+                        ctx.fillRect(iconX, iconY, iconSize, iconSize);
+                        ctx.strokeStyle = '#000000';
+                        ctx.lineWidth = 2;
+                        ctx.strokeRect(iconX, iconY, iconSize, iconSize);
+                        ctx.fillStyle = '#FFB81C';
+                        ctx.beginPath();
+                        ctx.moveTo(iconX + 5, iconY + 22);
+                        ctx.quadraticCurveTo(iconX + 18, iconY + 10, iconX + 31, iconY + 15);
+                        ctx.lineTo(iconX + 31, iconY + 21);
+                        ctx.quadraticCurveTo(iconX + 18, iconY + 17, iconX + 5, iconY + 28);
+                        ctx.closePath();
+                        ctx.fill();
+
+                        ctx.fillStyle = '#003D79';
+                        ctx.font = '900 16.5px "Space Grotesk", sans-serif';
+                        ctx.fillText('mandiri', textX, textCenterY);
+                        break;
+                    }
+                    case 'BNI': {
+                        ctx.fillStyle = '#006677';
+                        ctx.fillRect(iconX, iconY, iconSize, iconSize);
+                        ctx.strokeStyle = '#000000';
+                        ctx.lineWidth = 2;
+                        ctx.strokeRect(iconX, iconY, iconSize, iconSize);
+                        ctx.fillStyle = '#F15A22';
+                        ctx.beginPath();
+                        ctx.moveTo(iconX + 18, iconY + 6);
+                        ctx.lineTo(iconX + 30, iconY + 28);
+                        ctx.lineTo(iconX + 6, iconY + 28);
+                        ctx.closePath();
+                        ctx.fill();
+                        ctx.fillStyle = '#FFFFFF';
+                        ctx.font = '900 11px "Space Grotesk", sans-serif';
+                        ctx.textAlign = 'center';
+                        ctx.fillText('46', iconX + 18, iconY + 25);
+                        ctx.textAlign = 'left';
+
+                        ctx.fillStyle = '#006677';
+                        ctx.font = '900 19px "Space Grotesk", sans-serif';
+                        ctx.fillText('BNI', textX + 2, textCenterY);
+                        break;
+                    }
+                }
+                ctx.restore();
+            }
 
             ctx.fillStyle = '#FAF9F2';
             ctx.fillRect(0, 0, W, H);
-            ctx.strokeStyle = 'rgba(0,0,0,.07)';
+
+            ctx.strokeStyle = 'rgba(0, 0, 0, 0.06)';
             ctx.lineWidth = 2;
-            for (let x = 0; x < W; x += 40) {
-                ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke();
+            for (let gx = 0; gx <= W; gx += 48) {
+                ctx.beginPath();
+                ctx.moveTo(gx, 0);
+                ctx.lineTo(gx, H);
+                ctx.stroke();
             }
-            for (let y = 0; y < H; y += 40) {
-                ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+            for (let gy = 0; gy <= H; gy += 48) {
+                ctx.beginPath();
+                ctx.moveTo(0, gy);
+                ctx.lineTo(W, gy);
+                ctx.stroke();
             }
 
-            // Decorative neo-brutalist corner accents and main card.
             ctx.fillStyle = '#1AE5FF';
-            ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(250, 0); ctx.lineTo(0, 250); ctx.fill();
+            ctx.beginPath();
+            ctx.moveTo(0, 0);
+            ctx.lineTo(320, 0);
+            ctx.lineTo(0, 320);
+            ctx.closePath();
+            ctx.fill();
+            ctx.lineWidth = 7;
+            ctx.strokeStyle = '#000000';
+            ctx.stroke();
+
             ctx.fillStyle = '#FF4D6D';
-            ctx.beginPath(); ctx.moveTo(W, H); ctx.lineTo(W - 250, H); ctx.lineTo(W, H - 250); ctx.fill();
+            ctx.beginPath();
+            ctx.moveTo(W, H);
+            ctx.lineTo(W - 320, H);
+            ctx.lineTo(W, H - 320);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
 
-            const card = { x: 55, y: 55, w: 1090, h: 1490 };
-            ctx.fillStyle = '#000'; ctx.fillRect(card.x + 16, card.y + 16, card.w, card.h);
-            ctx.fillStyle = '#fff'; ctx.fillRect(card.x, card.y, card.w, card.h);
-            ctx.strokeStyle = '#000'; ctx.lineWidth = 8; ctx.strokeRect(card.x, card.y, card.w, card.h);
+            const cardX = 68;
+            const cardY = 64;
+            const cardW = W - 136;
+            const cardH = H - 128;
+            drawNeoRect(cardX, cardY, cardW, cardH, '#FFFFFF', 20, 8);
 
-            ctx.fillStyle = '#FFDF4F'; ctx.fillRect(card.x, card.y, card.w, 205);
-            ctx.strokeStyle = '#000'; ctx.lineWidth = 8; ctx.strokeRect(card.x, card.y, card.w, 205);
-            ctx.textAlign = 'center'; ctx.fillStyle = '#000';
-            ctx.font = '900 58px "Space Grotesk", sans-serif';
-            ctx.fillText('ARULZXD PAY', W / 2, 105);
-            ctx.font = '900 34px "Space Grotesk", sans-serif';
-            ctx.fillText('QRIS PEMBAYARAN', W / 2, 160);
-            ctx.font = '700 20px "Plus Jakarta Sans", sans-serif';
-            ctx.fillText('SCAN MENGGUNAKAN E-WALLET ATAU MOBILE BANKING', W / 2, 190);
+            const headerH = 205;
+            drawNeoRect(cardX, cardY, cardW, headerH, '#FFDF4F', 0, 8);
 
-            const invoiceId = String(invoice.invoice_id || invoice.invoiceId || lastInvoiceId || 'QRIS');
-            ctx.fillStyle = '#FAF9F2'; ctx.fillRect(105, 300, 990, 125);
-            ctx.strokeStyle = '#000'; ctx.lineWidth = 5; ctx.strokeRect(105, 300, 990, 125);
-            ctx.textAlign = 'left'; ctx.fillStyle = '#475569';
-            ctx.font = '800 21px "Plus Jakarta Sans", sans-serif';
-            ctx.fillText('NOMOR INVOICE', 140, 345);
-            ctx.fillStyle = '#000'; ctx.font = '900 31px monospace';
-            ctx.fillText(invoiceId.slice(0, 34), 140, 395);
+            drawNeoRect(cardX + 38, cardY + 32, 26, 26, '#FF4D6D', 0, 4);
+            drawNeoRect(cardX + 76, cardY + 32, 26, 26, '#1AE5FF', 0, 4);
+            drawNeoRect(cardX + 114, cardY + 32, 26, 26, '#2CE875', 0, 4);
 
-            ctx.fillStyle = '#fff'; ctx.fillRect(255, 485, 690, 690);
-            ctx.strokeStyle = '#000'; ctx.lineWidth = 8; ctx.strokeRect(255, 485, 690, 690);
-            const qrSize = 600;
-            const qrX = (W - qrSize) / 2;
-            const qrY = 530;
+            drawNeoRect(cardX + cardW - 340, cardY + 24, 302, 48, '#1AE5FF', 6, 4);
+            ctx.fillStyle = '#000000';
+            ctx.font = '900 22px "Space Grotesk", sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText(badgeLabel || 'GOPAY QRIS • INSTAN', cardX + cardW - 189, cardY + 56);
+
+            ctx.fillStyle = '#000000';
+            ctx.font = '900 46px "Space Grotesk", sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText(brandTitle || 'QRIS PEMBAYARAN - ARULZXD PAY', W / 2, cardY + 136);
+
+            ctx.font = '800 20px "Plus Jakarta Sans", sans-serif';
+            ctx.fillStyle = '#1E293B';
+            ctx.fillText('GERBANG PEMBAYARAN DIGITAL OTOMATIS • TERVERIFIKASI', W / 2, cardY + 178);
+
+            const metaY = cardY + headerH + 36;
+            drawNeoRect(cardX + 46, metaY, cardW - 92, 114, '#FAF9F2', 10, 5);
+
+            ctx.textAlign = 'left';
+            ctx.fillStyle = '#475569';
+            ctx.font = '800 20px "Plus Jakarta Sans", sans-serif';
+            ctx.fillText('NOMOR INVOICE / ORDER ID', cardX + 76, metaY + 42);
+
+            ctx.fillStyle = '#000000';
+            ctx.font = '900 32px monospace';
+            ctx.fillText(orderId, cardX + 76, metaY + 88);
+
+            drawNeoRect(cardX + cardW - 306, metaY + 26, 232, 62, '#000000', 0, 0);
+            ctx.fillStyle = '#FFDF4F';
+            ctx.font = '900 24px "Space Grotesk", sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('QRIS NASIONAL', cardX + cardW - 190, metaY + 65);
+
+            const qrFrameW = 730;
+            const qrFrameH = 730;
+            const qrFrameX = (W - qrFrameW) / 2;
+            const qrFrameY = metaY + 150;
+            drawNeoRect(qrFrameX, qrFrameY, qrFrameW, qrFrameH, '#FFFFFF', 16, 8);
+
+            drawNeoRect((W - 280) / 2, qrFrameY - 22, 280, 42, '#FFDF4F', 4, 4);
+            ctx.fillStyle = '#000000';
+            ctx.font = '900 18px "Space Grotesk", sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('⚡ SCAN & PAY QRIS', W / 2, qrFrameY + 5);
+
+            const bLen = 54;
+            ctx.strokeStyle = '#FF4D6D';
+            ctx.lineWidth = 10;
+            ctx.beginPath();
+            ctx.moveTo(qrFrameX + 26, qrFrameY + 34 + bLen);
+            ctx.lineTo(qrFrameX + 26, qrFrameY + 34);
+            ctx.lineTo(qrFrameX + 26 + bLen, qrFrameY + 34);
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.moveTo(qrFrameX + qrFrameW - 26 - bLen, qrFrameY + 34);
+            ctx.lineTo(qrFrameX + qrFrameW - 26, qrFrameY + 34);
+            ctx.lineTo(qrFrameX + qrFrameW - 26, qrFrameY + 34 + bLen);
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.moveTo(qrFrameX + 26, qrFrameY + qrFrameH - 26 - bLen);
+            ctx.lineTo(qrFrameX + 26, qrFrameY + qrFrameH - 26);
+            ctx.lineTo(qrFrameX + 26 + bLen, qrFrameY + qrFrameH - 26);
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.moveTo(qrFrameX + qrFrameW - 26 - bLen, qrFrameY + qrFrameH - 26);
+            ctx.lineTo(qrFrameX + qrFrameW - 26, qrFrameY + qrFrameH - 26);
+            ctx.lineTo(qrFrameX + qrFrameW - 26, qrFrameY + qrFrameH - 26 - bLen);
+            ctx.stroke();
+
             ctx.imageSmoothingEnabled = false;
-            ctx.drawImage(qrImg, qrX, qrY, qrSize, qrSize);
+            const qrDrawSize = 604;
+            const qrDrawX = (W - qrDrawSize) / 2;
+            const qrDrawY = qrFrameY + (qrFrameH - qrDrawSize) / 2 + 6;
+            ctx.drawImage(qrSourceEl, qrDrawX, qrDrawY, qrDrawSize, qrDrawSize);
             ctx.imageSmoothingEnabled = true;
 
-            const total = Number(invoice.total_amount ?? invoice.totalAmount ?? invoice.amount ?? 0);
-            const amount = Number(invoice.amount ?? total);
-            const unique = Number(invoice.unique_code ?? invoice.uniqueCode ?? Math.max(0, total - amount));
-            ctx.fillStyle = '#2CE875'; ctx.fillRect(105, 1230, 990, 195);
-            ctx.strokeStyle = '#000'; ctx.lineWidth = 6; ctx.strokeRect(105, 1230, 990, 195);
-            ctx.fillStyle = '#000'; ctx.fillRect(105, 1230, 990, 55);
-            ctx.fillStyle = '#FFDF4F'; ctx.textAlign = 'center';
-            ctx.font = '900 25px "Space Grotesk", sans-serif';
-            ctx.fillText('RINCIAN PEMBAYARAN', W / 2, 1267);
-            ctx.fillStyle = '#000'; ctx.textAlign = 'left';
-            ctx.font = '800 24px "Plus Jakarta Sans", sans-serif';
-            ctx.fillText(`Nominal: Rp ${amount.toLocaleString('id-ID')}`, 145, 1335);
-            ctx.textAlign = 'right';
-            ctx.fillText(`Kode unik: Rp ${unique.toLocaleString('id-ID')}`, 1055, 1335);
-            ctx.textAlign = 'center'; ctx.font = '900 42px "Space Grotesk", sans-serif';
-            ctx.fillText(`TOTAL BAYAR: Rp ${total.toLocaleString('id-ID')}`, W / 2, 1390);
+            const payBoxY = qrFrameY + qrFrameH + 44;
+            const payBoxH = 240;
+            drawNeoRect(cardX + 46, payBoxY, cardW - 92, payBoxH, '#2CE875', 12, 6);
 
-            ctx.fillStyle = '#000'; ctx.fillRect(55, 1470, 1090, 75);
-            ctx.fillStyle = '#FFDF4F'; ctx.font = '800 19px monospace';
-            ctx.fillText('Selesaikan pembayaran sebelum invoice kedaluwarsa • ArulzXD Pay', W / 2, 1515);
+            ctx.fillStyle = '#000000';
+            ctx.fillRect(cardX + 46, payBoxY, cardW - 92, 52);
+            ctx.fillStyle = '#FFFFFF';
+            ctx.font = '900 22px "Space Grotesk", sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('RINCIAN NOMINAL PEMBAYARAN', W / 2, payBoxY + 34);
+
+            ctx.textAlign = 'left';
+            ctx.fillStyle = '#000000';
+            ctx.font = '800 25px "Plus Jakarta Sans", sans-serif';
+            ctx.fillText(`Nominal Pokok: ${formatRupiah(baseAmount)}`, cardX + 80, payBoxY + 102);
+
+            ctx.textAlign = 'right';
+            ctx.fillText(`Kode Unik: ${formatRupiah(feeAmount)}`, cardX + cardW - 80, payBoxY + 102);
+
+            ctx.strokeStyle = '#000000';
+            ctx.lineWidth = 4;
+            ctx.setLineDash([14, 10]);
+            ctx.beginPath();
+            ctx.moveTo(cardX + 74, payBoxY + 130);
+            ctx.lineTo(cardX + cardW - 74, payBoxY + 130);
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            ctx.textAlign = 'left';
+            ctx.font = '900 32px "Space Grotesk", sans-serif';
+            ctx.fillText('TOTAL BAYAR:', cardX + 80, payBoxY + 198);
+
+            ctx.textAlign = 'right';
+            ctx.font = '900 54px "Space Grotesk", sans-serif';
+            ctx.fillText(formatRupiah(totalAmount), cardX + cardW - 80, payBoxY + 204);
+
+            const supportBoxY = payBoxY + payBoxH + 38;
+            const supportBoxH = 250;
+            drawNeoRect(cardX + 46, supportBoxY, cardW - 92, supportBoxH, '#FAF9F2', 12, 6);
+
+            ctx.fillStyle = '#000000';
+            ctx.fillRect(cardX + 46, supportBoxY, cardW - 92, 48);
+            ctx.textAlign = 'center';
+            ctx.fillStyle = '#FFDF4F';
+            ctx.font = '900 20px "Space Grotesk", sans-serif';
+            ctx.fillText('MENDUKUNG SEMUA E-WALLET & MOBILE BANKING', W / 2, supportBoxY + 31);
+
+            const row1 = ['DANA', 'OVO', 'GOPAY', 'SHOPEEPAY', 'LINKAJA'];
+            const row2 = ['SEABANK', 'BCA', 'BRI', 'MANDIRI', 'BNI'];
+
+            function drawLogoRow(items, yPos) {
+                const pillW = 216;
+                const pillH = 66;
+                const gap = 18;
+                const totalRowW = items.length * pillW + (items.length - 1) * gap;
+                let startX = (W - totalRowW) / 2;
+
+                items.forEach((key) => {
+                    drawProviderBadge(key, startX, yPos, pillW, pillH);
+                    startX += pillW + gap;
+                });
+            }
+
+            drawLogoRow(row1, supportBoxY + 68);
+            drawLogoRow(row2, supportBoxY + 154);
+
+            const footerBarH = 74;
+            const footerBarY = cardY + cardH - footerBarH;
+            ctx.fillStyle = '#000000';
+            ctx.fillRect(cardX, footerBarY, cardW, footerBarH);
+
+            ctx.fillStyle = '#FFDF4F';
+            ctx.font = '800 22px monospace';
+            ctx.textAlign = 'center';
+            ctx.fillText(footerUrl || `${window.location.origin}   •   Pembayaran QRIS Otomatis 24 Jam`, W / 2, footerBarY + 45);
 
             canvas.toBlob((blob) => {
                 if (!blob) return;
                 const blobUrl = URL.createObjectURL(blob);
                 const link = document.createElement('a');
                 link.href = blobUrl;
-                link.download = `QRIS-ARULZXD-PAY-${invoiceId}.png`;
+                link.download = `QRIS-ARULZXD-PAY-${orderId}.png`;
                 document.body.appendChild(link);
                 link.click();
-                link.remove();
-                setTimeout(() => URL.revokeObjectURL(blobUrl), 1500);
+                document.body.removeChild(link);
+
+                setTimeout(() => {
+                    URL.revokeObjectURL(blobUrl);
+                    canvas.width = 0;
+                    canvas.height = 0;
+                }, 1500);
             }, 'image/png');
+        }
+
+        function downloadConsoleQr() {
+            const qrCanvas = document.querySelector('#consoleQrContainer canvas');
+            const qrImg = document.querySelector('#consoleQrContainer img');
+            const source = qrCanvas || qrImg;
+            if (!source || !activeConsoleQrData) return;
+
+            const orderId = activeConsoleQrData.invoice_id || activeConsoleQrData.invoiceId || 'QRIS-PAY';
+            const totalAmount = Number(activeConsoleQrData.total_amount || activeConsoleQrData.amount || 0);
+            const baseAmount = Number(activeConsoleQrData.amount || totalAmount);
+            const uniqueCode = Number(activeConsoleQrData.unique_code ?? Math.max(0, totalAmount - baseAmount));
+
+            generateNeoQrisPosterPng({
+                qrSourceEl: source,
+                orderId,
+                totalAmount,
+                baseAmount,
+                feeAmount: uniqueCode,
+                badgeLabel: 'GOPAY QRIS • INSTAN',
+                brandTitle: 'QRIS PEMBAYARAN - ARULZXD PAY'
+            });
         }
 
         function stopLiveWatcher() {
@@ -394,8 +855,8 @@
             const outEl = document.getElementById('consoleResponseOutput');
             const tagEl = document.getElementById('consoleStatusTag');
 
-            badgeEl.textContent = 'AUTO-CEK MUTASI (5s)...';
-            badgeEl.className = 'bg-neoYellow border border-black px-2 py-0.5 font-mono text-[10px] font-extrabold';
+            badgeEl.textContent = 'AUTO-CEK 5s...';
+            badgeEl.className = 'inline-block bg-neoYellow border border-black px-2 py-0.5 font-mono text-[10px] font-extrabold';
 
             liveWatcherTimer = setInterval(async () => {
                 try {
@@ -403,17 +864,17 @@
                         headers: { 'x-api-key': apiKey }
                     });
                     const json = await res.json();
-                    if (String((json?.data || json)?.status || '').toLowerCase() === 'paid') {
+                    if (json?.data?.status === 'paid') {
                         stopLiveWatcher();
                         badgeEl.textContent = 'LUNAS / PAID!';
-                        badgeEl.className = 'bg-neoGreen border border-black px-2 py-0.5 font-mono text-[10px] font-extrabold';
+                        badgeEl.className = 'inline-block bg-neoGreen border border-black px-2 py-0.5 font-mono text-[10px] font-extrabold';
                         tagEl.innerText = 'PAID • AUTO DETECTED';
                         tagEl.className = 'font-mono text-[10px] font-extrabold px-2 py-0.5 bg-neoGreen text-black';
                         outEl.textContent = JSON.stringify(json, null, 2);
-                    } else if (String((json?.data || json)?.status || '').toLowerCase() === 'expired') {
+                    } else if (json?.data?.status === 'expired') {
                         stopLiveWatcher();
                         badgeEl.textContent = 'EXPIRED';
-                        badgeEl.className = 'bg-neoPink text-white border border-black px-2 py-0.5 font-mono text-[10px] font-extrabold';
+                        badgeEl.className = 'inline-block bg-neoPink text-white border border-black px-2 py-0.5 font-mono text-[10px] font-extrabold';
                     }
                 } catch {}
             }, 5000);
@@ -434,7 +895,7 @@
             const outEl = document.getElementById('consoleResponseOutput');
             const tagEl = document.getElementById('consoleStatusTag');
             const qrBox = document.getElementById('consoleQrBox');
-            const qrImg = document.getElementById('consoleQrImg');
+            const qrContainer = document.getElementById('consoleQrContainer');
 
             let url = '/api/v1/qris/create';
             let opts = { headers: { 'Content-Type': 'application/json', 'x-api-key': apiKey } };
@@ -454,12 +915,6 @@
                 opts.body = rawJson;
             } else {
                 const inv = document.getElementById('consoleInvoiceId').value.trim();
-                if (!inv) {
-                    tagEl.innerText = 'INVOICE REQUIRED';
-                    tagEl.className = 'font-mono text-[10px] font-extrabold px-2 py-0.5 bg-neoPink text-white';
-                    outEl.textContent = 'Masukkan Invoice ID terlebih dahulu.';
-                    return;
-                }
                 url = `/api/v1/qris/invoice/${encodeURIComponent(inv)}`;
                 opts.method = 'GET';
             }
@@ -481,40 +936,42 @@
             tagEl.className = `font-mono text-[10px] font-extrabold px-2 py-0.5 ${res.ok ? 'bg-neoGreen text-black' : 'bg-neoPink text-white'}`;
             outEl.textContent = JSON.stringify(json, null, 2);
 
-            const invoiceData = json?.data || json;
-            const qrisText = invoiceData?.qris_string || invoiceData?.qr_string || invoiceData?.qris || '';
-            const invoiceId = invoiceData?.invoice_id || invoiceData?.invoiceId || '';
-
-            if (invoiceId) {
-                lastInvoiceId = invoiceId;
-                document.getElementById('consoleInvoiceId').value = invoiceId;
+            const payloadData = json?.data || json;
+            if (payloadData?.invoice_id) {
+                document.getElementById('consoleInvoiceId').value = payloadData.invoice_id;
             }
 
-            if (res.ok && json?.status && qrisText) {
-                activeConsoleInvoice = { ...invoiceData, invoice_id: invoiceId || lastInvoiceId };
+            if (payloadData?.qris_string) {
+                activeConsoleQrData = payloadData;
                 qrBox.classList.remove('hidden');
-                try {
-                    renderQrisImage(qrImg, qrisText, 320);
-                } catch (qrErr) {
-                    qrBox.classList.add('hidden');
-                    outEl.textContent += '\\nQR render gagal: ' + qrErr.message;
-                    console.error('QR Render Error:', qrErr);
-                    return;
-                }
-                const total = Number(invoiceData.total_amount ?? invoiceData.totalAmount ?? invoiceData.amount ?? 0);
-                document.getElementById('consoleQrAmountInfo').textContent =
-                    `Total Bayar: Rp ${total.toLocaleString('id-ID')} (${invoiceId || lastInvoiceId})`;
 
-                if (String(invoiceData.status || '').toLowerCase() === 'pending' && invoiceId) {
-                    startLivePaymentWatcher(apiKey, invoiceId);
+                const invId = payloadData.invoice_id || payloadData.invoiceId || '-';
+                const mName = payloadData.merchant_name || cachedMerchantName || 'ARULZXD PAY';
+                const totalAmt = Number(payloadData.total_amount || payloadData.amount || 0);
+                const baseAmt = Number(payloadData.amount || totalAmt);
+                const uniqueAmt = Number(payloadData.unique_code ?? Math.max(0, totalAmt - baseAmt));
+
+                document.getElementById('consoleModalOrderId').innerText = invId;
+                document.getElementById('consoleMerchantName').innerText = mName;
+                document.getElementById('consoleCardBadge').innerText = uniqueAmt > 0 ? `+KODE UNIK RP ${uniqueAmt}` : 'GOPAY QRIS';
+                document.getElementById('consoleSubAmountInfo').innerText = `Pokok: ${formatRupiah(baseAmt)} • Kode unik: ${formatRupiah(uniqueAmt)}`;
+                document.getElementById('consoleAmountDisplay').innerText = formatRupiah(totalAmt);
+
+                renderCrispQris(qrContainer, payloadData.qris_string, 210);
+
+                if (payloadData.status === 'pending' && invId !== '-') {
+                    startLivePaymentWatcher(apiKey, invId);
                 } else {
                     stopLiveWatcher();
-                    const badge = document.getElementById('livePaymentBadge');
-                    badge.textContent = String(invoiceData.status || 'QRIS READY').toUpperCase();
+                    const badgeEl = document.getElementById('livePaymentBadge');
+                    badgeEl.textContent = String(payloadData.status || 'READY').toUpperCase();
+                    badgeEl.className = payloadData.status === 'paid'
+                        ? 'inline-block bg-neoGreen border border-black px-2 py-0.5 font-mono text-[10px] font-extrabold'
+                        : 'inline-block bg-neoCyan border border-black px-2 py-0.5 font-mono text-[10px] font-extrabold';
                 }
             } else {
+                activeConsoleQrData = null;
                 stopLiveWatcher();
-                activeConsoleInvoice = null;
                 qrBox.classList.add('hidden');
             }
         }
@@ -525,6 +982,9 @@
                 if (res.ok) {
                     const data = await res.json();
                     if (data.user?.apiKey) document.getElementById('consoleApiKey').value = data.user.apiKey;
+                    if (data.user?.gopayMerchant?.merchantName) {
+                        cachedMerchantName = data.user.gopayMerchant.merchantName;
+                    }
                 }
             } catch {}
         });
