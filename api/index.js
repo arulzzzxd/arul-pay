@@ -1007,19 +1007,25 @@ app.post('/api/v1/qris/create', requireApiKey, async (req, res) => {
             expiredAt
         });
 
+        const responseData = {
+            invoice_id: trx.invoiceId,
+            invoiceId: trx.invoiceId,
+            reference_id: trx.referenceId,
+            merchant_name: user.gopayMerchant.merchantName,
+            amount: trx.amount,
+            unique_code: trx.uniqueCode,
+            total_amount: trx.totalAmount,
+            status: trx.status,
+            qris_string: trx.qrisString,
+            qris: trx.qrisString,
+            qr_string: trx.qrisString,
+            expired_at: trx.expiredAt
+        };
+
         res.json({
             status: true,
-            data: {
-                invoice_id: trx.invoiceId,
-                reference_id: trx.referenceId,
-                merchant_name: user.gopayMerchant.merchantName,
-                amount: trx.amount,
-                unique_code: trx.uniqueCode,
-                total_amount: trx.totalAmount,
-                status: trx.status,
-                qris_string: trx.qrisString,
-                expired_at: trx.expiredAt
-            }
+            ...responseData,
+            data: responseData
         });
     } catch (err) {
         res.status(500).json({ status: false, message: err.message });
@@ -1040,21 +1046,27 @@ app.get('/api/v1/qris/invoice/:invoiceId', requireApiKey, async (req, res) => {
 
         await verifySingleTransaction(user, trx);
 
+        const responseData = {
+            invoice_id: trx.invoiceId,
+            invoiceId: trx.invoiceId,
+            reference_id: trx.referenceId,
+            amount: trx.amount,
+            unique_code: trx.uniqueCode,
+            total_amount: trx.totalAmount,
+            status: trx.status,
+            gopay_trx_id: trx.gopayTrxId || null,
+            customer_name: trx.customerName || null,
+            paid_at: trx.paidAt,
+            expired_at: trx.expiredAt,
+            qris_string: trx.qrisString,
+            qris: trx.qrisString,
+            qr_string: trx.qrisString
+        };
+
         res.json({
             status: true,
-            data: {
-                invoice_id: trx.invoiceId,
-                reference_id: trx.referenceId,
-                amount: trx.amount,
-                unique_code: trx.uniqueCode,
-                total_amount: trx.totalAmount,
-                status: trx.status,
-                gopay_trx_id: trx.gopayTrxId || null,
-                customer_name: trx.customerName || null,
-                paid_at: trx.paidAt,
-                expired_at: trx.expiredAt,
-                qris_string: trx.qrisString
-            }
+            ...responseData,
+            data: responseData
         });
     } catch (err) {
         res.status(500).json({ status: false, message: err.message });
