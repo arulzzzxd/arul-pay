@@ -453,7 +453,7 @@
                     </div>
 
                     <div class="p-4 flex flex-col items-center justify-center bg-white">
-                        <div id="dashModalQrContainer" class="p-2.5 bg-white border-2 border-black flex items-center justify-center min-h-[210px] min-w-[210px]"></div>
+                        <div id="dashModalQrContainer" class="p-3.5 bg-white border-2 border-black inline-flex items-center justify-center"></div>
                         <p class="text-[11px] font-extrabold text-center text-slate-700 mt-2.5">
                             Scan QRIS di atas dengan e-Wallet / Mobile Banking Anda
                         </p>
@@ -490,18 +490,28 @@
         let autoDashboardPollTimer = null;
         let activeDashModalTrx = null;
 
-        function renderCrispQris(containerEl, qrisText, size = 210) {
+        function renderCrispQris(containerEl, qrisText, size = 240) {
             if (!containerEl) return;
             containerEl.innerHTML = '';
             if (!qrisText) return;
+
+            const cleanPayload = String(qrisText).trim().replace(/\s+/g, '');
             new QRCode(containerEl, {
-                text: String(qrisText).trim(),
+                text: cleanPayload,
                 width: size,
                 height: size,
                 colorDark: '#000000',
                 colorLight: '#ffffff',
-                correctLevel: QRCode.CorrectLevel.M
+                correctLevel: QRCode.CorrectLevel.L
             });
+
+            const el = containerEl.querySelector('canvas, img');
+            if (el) {
+                el.style.display = 'block';
+                el.style.width = `${size}px`;
+                el.style.height = `${size}px`;
+                el.style.imageRendering = 'pixelated';
+            }
         }
 
         /* =========================================================
@@ -994,7 +1004,7 @@
             document.getElementById('dashModalSubAmountInfo').innerText = `Pokok: ${formatRp(baseAmount)} • Kode Unik: ${formatRp(uniqueCode)}`;
             document.getElementById('dashModalAmountDisplay').innerText = formatRp(totalAmount);
 
-            renderCrispQris(document.getElementById('dashModalQrContainer'), trx.qrisString, 210);
+            renderCrispQris(document.getElementById('dashModalQrContainer'), trx.qrisString, 240);
             document.getElementById('dashboardQrisModal').classList.remove('hidden');
         }
 
@@ -1285,7 +1295,7 @@
                             <span class="text-[9px] font-mono font-extrabold bg-neoGreen text-black px-1.5 py-0.5 border border-black">AUTO AKTIF</span>
                         </div>
                         <div class="p-3.5 flex flex-col items-center justify-center bg-white">
-                            <div id="planAutoQrContainer" class="p-2.5 bg-white border-2 border-black flex items-center justify-center min-h-[210px] min-w-[210px]"></div>
+                            <div id="planAutoQrContainer" class="p-3.5 bg-white border-2 border-black inline-flex items-center justify-center"></div>
                             <p class="text-[10px] font-extrabold text-center text-slate-700 mt-2">
                                 Scan QRIS di atas dengan e-Wallet / Mobile Banking Anda
                             </p>
@@ -1332,7 +1342,7 @@
                 didOpen: () => {
                     const containerEl = document.getElementById('planAutoQrContainer');
                     if (autoQris?.qrisString && containerEl) {
-                        renderCrispQris(containerEl, autoQris.qrisString, 210);
+                        renderCrispQris(containerEl, autoQris.qrisString, 240);
                     }
                     const dlBtn = document.getElementById('btnDownloadPlanQris');
                     if (dlBtn && autoQris) {
