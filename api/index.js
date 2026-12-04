@@ -10,8 +10,6 @@ import { config, PLANS } from '../lib/config.js';
 import { connectDB } from '../lib/db.js';
 import { User, PlanOrder, Transaction, ApiLog } from '../lib/models.js';
 import {
-    convertStaticToDynamicQris,
-    decodeQrisPayload,
     gobizRequestOtp,
     gobizVerifyOtp,
     gobizLoginWithPassword,
@@ -28,6 +26,131 @@ app.set('trust proxy', 1);
 
 const GOOGLE_CLIENT_ID = config.googleClientId || process.env.GOOGLE_CLIENT_ID || '';
 const GOOGLE_CLIENT_SECRET = config.googleClientSecret || process.env.GOOGLE_CLIENT_SECRET || '';
+
+/* =========================================================================
+   EMVCo QRIS DINAMIS & CRC16-CCITT (IDENTIK & KOMPATIBEL DENGAN index2.js)
+   ========================================================================= */
+function calcCRC16(str) {
+    let crc = 0xFFFF;
+    for (let c = 0; c < str.length; c++) {
+        crc ^= str.charCodeAt(c) << 8;
+        for (let i = 0; i < 8; i++) {
+            if (crc & 0x8000) {
+                crc = (crc << 1) ^ 0x1021;
+            } else {
+                crc = crc << 1;
+            }
+        }
+    }
+    return (crc & 0xFFFF).toString(16).toUpperCase().padStart(4, '0');
+}
+
+function parseEmvTlvTags(qrisPayload) {
+    const raw = String(qrisPayload || '').trim();
+    const tags = [];
+    let idx = 0;
+    while (idx + 4 <= raw.length) {
+        const tag = raw.slice(idx, idx + 2);
+        const len = parseInt(raw.slice(idx + 2, idx + 4), 10);
+        if (isNaN(len) || len < 0 || idx + 4 + len > raw.length) break;
+        const value = raw.slice(idx + 4, idx + 4 + len);
+        tags.push({ tag, value });
+        idx += 4 + len;
+    }
+    return tags;
+}
+
+function decodeQrisPayload(qrisString) {
+    const raw = String(qrisString || '').trim();
+    if (!raw.startsWith('000201') || raw.length < 20) {
+        throw new Error('Format string QRIS tidak valid (harus diawali 000201).');
+    }
+    const tags = parseEmvTlvTags(raw);
+    const map = {};
+    tags.forEach((t) => {
+        map[t.tag] = t.value;
+    });
+
+    const providedCrc = raw.slice(-4).toUpperCase();
+    const bodyWithoutCrc = raw.slice(0, -4);
+    const computedCrc = calcCRC16(bodyWithoutCrc);
+
+    return {
+        isValidCrc: providedCrc === computedCrc,
+        providedCrc,
+        computedCrc,
+        pointOfInitiation: map['01'] === '12' ? 'dynamic' : 'static',
+        merchantName: (map['59'] || 'MERCHANT').trim(),
+        merchantCity: (map['60'] || '').trim(),
+        postalCode: (map['61'] || '').trim(),
+        currencyCode: map['53'] || '360',
+        countryCode: map['58'] || 'ID',
+        amount: map['54'] ? Number(map['54']) : null
+    };
+}
+
+function convertStaticToDynamicQris(staticQris, nominal) {
+    const raw = String(staticQris || '').trim();
+    if (!raw.startsWith('000201')) {
+        throw new Error('String QRIS statis tidak valid.');
+    }
+
+    const amountInt = Math.floor(Number(nominal));
+    if (!amountInt || amountInt <= 0) {
+        throw new Error('Nominal QRIS harus lebih besar dari 0.');
+    }
+
+    const amountStr = String(amountInt);
+    const tag54Value = `54${String(amountStr.length).padStart(2, '0')}${amountStr}`;
+
+    const tags = parseEmvTlvTags(raw);
+    if (tags.length > 0) {
+        const rebuilt = [];
+        let inserted54 = false;
+
+        for (const item of tags) {
+            if (item.tag === '63') break;
+            if (item.tag === '54') continue; // Hapus tag 54 lama jika sudah ada
+
+            if (item.tag === '01') {
+                rebuilt.push('010212'); // Ubah statis (11) -> dinamis (12)
+                continue;
+            }
+
+            if (item.tag === '58' && !inserted54) {
+                rebuilt.push(tag54Value);
+                inserted54 = true;
+            }
+
+            const lenStr = String(item.value.length).padStart(2, '0');
+            rebuilt.push(`${item.tag}${lenStr}${item.value}`);
+        }
+
+        if (!inserted54) {
+            rebuilt.push(tag54Value);
+        }
+
+        const payloadBeforeCrc = rebuilt.join('') + '6304';
+        return payloadBeforeCrc + calcCRC16(payloadBeforeCrc);
+    }
+
+    // Fallback string manipulation identik dengan index2.js
+    let qrisWithoutCrc = raw.slice(0, -4).replace('010211', '010212');
+    const countryTagIndex = qrisWithoutCrc.indexOf('5802ID');
+    if (countryTagIndex !== -1) {
+        qrisWithoutCrc =
+            qrisWithoutCrc.slice(0, countryTagIndex) +
+            tag54Value +
+            qrisWithoutCrc.slice(countryTagIndex);
+    } else {
+        const crcTagIndex = qrisWithoutCrc.lastIndexOf('6304');
+        qrisWithoutCrc =
+            qrisWithoutCrc.slice(0, crcTagIndex) +
+            tag54Value +
+            qrisWithoutCrc.slice(crcTagIndex);
+    }
+    return qrisWithoutCrc + calcCRC16(qrisWithoutCrc);
+}
 
 function getBaseUrl(req) {
     const envBase = (config.baseUrl || process.env.BASE_URL || '').replace(/\/$/, '');
@@ -518,6 +641,9 @@ app.post('/api/plans/order', requireUser, async (req, res) => {
 
             autoQris = {
                 invoiceId: existingTrx.invoiceId,
+                merchantName: adminMerchant.gopayMerchant.merchantName || 'ARULZXD PAY',
+                amount: existingTrx.amount,
+                uniqueCode: existingTrx.uniqueCode,
                 totalAmount: existingTrx.totalAmount,
                 qrisString: existingTrx.qrisString,
                 expiredAt: existingTrx.expiredAt
@@ -964,13 +1090,10 @@ app.post('/api/v1/qris/create', requireApiKey, async (req, res) => {
             });
         }
 
-        const amount = Math.round(Number(req.body?.amount || 0));
-        const referenceId = String(req.body?.reference_id ?? '').trim();
+        const amount = Math.round(Number(req.body.amount || 0));
+        const referenceId = String(req.body.reference_id || '').trim();
         const useUniqueCode = req.body.unique_code !== false;
-        const requestedExpiry = Number(req.body?.expiry_minutes || 15);
-        const expiryMinutes = Number.isFinite(requestedExpiry)
-            ? Math.min(Math.max(Math.round(requestedExpiry), 5), 60)
-            : 15;
+        const expiryMinutes = Math.min(Math.max(Number(req.body.expiry_minutes || 15), 5), 60);
 
         if (!amount || amount < 100) {
             return res.status(400).json({ status: false, message: 'Minimal nominal transaksi adalah Rp 100.' });
@@ -995,6 +1118,8 @@ app.post('/api/v1/qris/create', requireApiKey, async (req, res) => {
 
         const totalAmount = amount + uniqueCode;
         const qrisString = convertStaticToDynamicQris(user.gopayMerchant.staticQris, totalAmount);
+        const decodedInfo = decodeQrisPayload(qrisString);
+        const resolvedMerchantName = user.gopayMerchant.merchantName || decodedInfo.merchantName || 'ARULZXD PAY';
         const invoiceId = 'INV-' + Date.now() + '-' + crypto.randomBytes(2).toString('hex').toUpperCase();
         const expiredAt = new Date(Date.now() + expiryMinutes * 60 * 1000);
 
@@ -1014,17 +1139,15 @@ app.post('/api/v1/qris/create', requireApiKey, async (req, res) => {
             invoice_id: trx.invoiceId,
             invoiceId: trx.invoiceId,
             reference_id: trx.referenceId,
-            merchant_name: user.gopayMerchant.merchantName,
+            merchant_name: resolvedMerchantName,
             amount: trx.amount,
             unique_code: trx.uniqueCode,
             total_amount: trx.totalAmount,
             status: trx.status,
             qris_string: trx.qrisString,
-            qr_string: trx.qrisString,
             qris: trx.qrisString,
-            created_at: trx.createdAt,
-            expired_at: trx.expiredAt,
-            expires_in: Math.max(0, Math.ceil((new Date(trx.expiredAt).getTime() - Date.now()) / 1000))
+            qr_string: trx.qrisString,
+            expired_at: trx.expiredAt
         };
 
         res.json({
@@ -1055,6 +1178,7 @@ app.get('/api/v1/qris/invoice/:invoiceId', requireApiKey, async (req, res) => {
             invoice_id: trx.invoiceId,
             invoiceId: trx.invoiceId,
             reference_id: trx.referenceId,
+            merchant_name: user.gopayMerchant?.merchantName || 'ARULZXD PAY',
             amount: trx.amount,
             unique_code: trx.uniqueCode,
             total_amount: trx.totalAmount,
@@ -1064,10 +1188,8 @@ app.get('/api/v1/qris/invoice/:invoiceId', requireApiKey, async (req, res) => {
             paid_at: trx.paidAt,
             expired_at: trx.expiredAt,
             qris_string: trx.qrisString,
-            qr_string: trx.qrisString,
             qris: trx.qrisString,
-            created_at: trx.createdAt,
-            expires_in: Math.max(0, Math.ceil((new Date(trx.expiredAt).getTime() - Date.now()) / 1000))
+            qr_string: trx.qrisString
         };
 
         res.json({
