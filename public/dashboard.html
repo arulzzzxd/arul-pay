@@ -658,6 +658,7 @@
                         <img id="planAutoQrImg" alt="QRIS Pembayaran Paket" class="w-44 h-44 block" />
                     </div>
                     <div class="font-mono text-xs font-extrabold">Total Transfer: <span class="text-emerald-700">${formatRp(autoQris.totalAmount)}</span></div>
+                    <button type="button" id="downloadPlanAutoQrBtn" class="neo-btn-rect bg-neoCyan px-4 py-2 font-cyber font-extrabold text-xs uppercase">Download Gambar QRIS</button>
                 </div>
             ` : `
                 <div class="bg-neoYellow border-2 border-black p-2.5">
@@ -697,11 +698,62 @@
                         });
                         imgEl.src = qr.toDataURL('image/png');
                     }
+                    const downloadBtn = document.getElementById('downloadPlanAutoQrBtn');
+                    if (downloadBtn && autoQris?.qrisString) {
+                        downloadBtn.addEventListener('click', () => downloadBrandedPlanQris(autoQris, order));
+                    }
                 },
                 showConfirmButton: true,
                 confirmButtonText: 'Tutup & Cek Status',
                 customClass: { popup: 'cyber-swal' }
             });
+        }
+
+        function downloadBrandedPlanQris(autoQris, order) {
+            const qrText = String(autoQris?.qrisString || '');
+            if (!qrText) return;
+            const qr = new QRious({ value: qrText, size: 600, level: 'H', background: '#FFFFFF', foreground: '#000000', padding: 12 });
+            const qrImage = new Image();
+            qrImage.onload = () => {
+                const canvas = document.createElement('canvas');
+                canvas.width = 1200; canvas.height = 1500;
+                const ctx = canvas.getContext('2d', { alpha: false });
+                ctx.fillStyle = '#FAF9F2'; ctx.fillRect(0, 0, 1200, 1500);
+                ctx.fillStyle = '#1AE5FF'; ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(260,0); ctx.lineTo(0,260); ctx.fill();
+                ctx.fillStyle = '#FF4D6D'; ctx.beginPath(); ctx.moveTo(1200,1500); ctx.lineTo(940,1500); ctx.lineTo(1200,1240); ctx.fill();
+                ctx.fillStyle = '#000'; ctx.fillRect(72,72,1070,1370);
+                ctx.fillStyle = '#fff'; ctx.fillRect(55,55,1070,1370);
+                ctx.strokeStyle = '#000'; ctx.lineWidth = 8; ctx.strokeRect(55,55,1070,1370);
+                ctx.fillStyle = '#FFDF4F'; ctx.fillRect(55,55,1070,210);
+                ctx.strokeRect(55,55,1070,210);
+                ctx.textAlign = 'center'; ctx.fillStyle = '#000';
+                ctx.font = '900 58px "Space Grotesk", sans-serif'; ctx.fillText('ARULZXD PAY',600,135);
+                ctx.font = '900 34px "Space Grotesk", sans-serif'; ctx.fillText('QRIS PEMBAYARAN PAKET',600,195);
+                ctx.fillStyle = '#fff'; ctx.fillRect(270,320,660,660);
+                ctx.strokeStyle = '#000'; ctx.lineWidth = 8; ctx.strokeRect(270,320,660,660);
+                ctx.imageSmoothingEnabled = false; ctx.drawImage(qrImage,300,350,600,600); ctx.imageSmoothingEnabled = true;
+                ctx.fillStyle = '#2CE875'; ctx.fillRect(110,1040,980,250);
+                ctx.strokeStyle = '#000'; ctx.lineWidth = 6; ctx.strokeRect(110,1040,980,250);
+                ctx.fillStyle = '#000'; ctx.fillRect(110,1040,980,58);
+                ctx.fillStyle = '#FFDF4F'; ctx.font = '900 25px "Space Grotesk", sans-serif'; ctx.fillText('RINCIAN PEMBAYARAN',600,1080);
+                ctx.fillStyle = '#000'; ctx.font = '800 25px "Plus Jakarta Sans", sans-serif';
+                ctx.fillText(`Order: ${order?.orderId || 'PLAN'}`,600,1150);
+                ctx.font = '900 44px "Space Grotesk", sans-serif';
+                ctx.fillText(`TOTAL BAYAR: ${formatRp(autoQris.totalAmount)}`,600,1230);
+                ctx.fillStyle = '#000'; ctx.fillRect(55,1340,1070,85);
+                ctx.fillStyle = '#FFDF4F'; ctx.font = '800 20px monospace';
+                ctx.fillText('Selesaikan pembayaran sebelum invoice kedaluwarsa • ArulzXD Pay',590,1390);
+                canvas.toBlob(blob => {
+                    if (!blob) return;
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url; a.download = `QRIS-ARULZXD-PAY-${autoQris.invoiceId || order?.orderId || 'PLAN'}.png`;
+                    document.body.appendChild(a); a.click(); a.remove();
+                    setTimeout(() => URL.revokeObjectURL(url), 1500);
+                }, 'image/png');
+            };
+            qrImage.onerror = () => Swal.fire({ icon: 'error', title: 'QRIS Gagal Dimuat', text: 'Gagal menyiapkan gambar QRIS.', customClass: { popup: 'cyber-swal' } });
+            qrImage.src = qr.toDataURL('image/png');
         }
 
         function decodeQrisFile(input) {

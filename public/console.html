@@ -271,6 +271,7 @@
 
         let liveWatcherTimer = null;
         let lastInvoiceId = 'QRIS';
+        let activeConsoleInvoice = null;
 
         function renderQrisImage(imgElement, qrisText, size = 240) {
             const qr = new QRious({
@@ -285,12 +286,99 @@
         }
 
         function downloadConsoleQr() {
-            const img = document.getElementById('consoleQrImg');
-            if (!img || !img.src) return;
-            const a = document.createElement('a');
-            a.href = img.src;
-            a.download = `${lastInvoiceId || 'QRIS'}.png`;
-            a.click();
+            const qrImg = document.getElementById('consoleQrImg');
+            if (!qrImg || !qrImg.src || !activeConsoleInvoice) return;
+
+            const invoice = activeConsoleInvoice;
+            const W = 1200, H = 1600;
+            const canvas = document.createElement('canvas');
+            canvas.width = W;
+            canvas.height = H;
+            const ctx = canvas.getContext('2d', { alpha: false });
+            if (!ctx) return;
+
+            ctx.fillStyle = '#FAF9F2';
+            ctx.fillRect(0, 0, W, H);
+            ctx.strokeStyle = 'rgba(0,0,0,.07)';
+            ctx.lineWidth = 2;
+            for (let x = 0; x < W; x += 40) {
+                ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke();
+            }
+            for (let y = 0; y < H; y += 40) {
+                ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+            }
+
+            // Decorative neo-brutalist corner accents and main card.
+            ctx.fillStyle = '#1AE5FF';
+            ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(250, 0); ctx.lineTo(0, 250); ctx.fill();
+            ctx.fillStyle = '#FF4D6D';
+            ctx.beginPath(); ctx.moveTo(W, H); ctx.lineTo(W - 250, H); ctx.lineTo(W, H - 250); ctx.fill();
+
+            const card = { x: 55, y: 55, w: 1090, h: 1490 };
+            ctx.fillStyle = '#000'; ctx.fillRect(card.x + 16, card.y + 16, card.w, card.h);
+            ctx.fillStyle = '#fff'; ctx.fillRect(card.x, card.y, card.w, card.h);
+            ctx.strokeStyle = '#000'; ctx.lineWidth = 8; ctx.strokeRect(card.x, card.y, card.w, card.h);
+
+            ctx.fillStyle = '#FFDF4F'; ctx.fillRect(card.x, card.y, card.w, 205);
+            ctx.strokeStyle = '#000'; ctx.lineWidth = 8; ctx.strokeRect(card.x, card.y, card.w, 205);
+            ctx.textAlign = 'center'; ctx.fillStyle = '#000';
+            ctx.font = '900 58px "Space Grotesk", sans-serif';
+            ctx.fillText('ARULZXD PAY', W / 2, 105);
+            ctx.font = '900 34px "Space Grotesk", sans-serif';
+            ctx.fillText('QRIS PEMBAYARAN', W / 2, 160);
+            ctx.font = '700 20px "Plus Jakarta Sans", sans-serif';
+            ctx.fillText('SCAN MENGGUNAKAN E-WALLET ATAU MOBILE BANKING', W / 2, 190);
+
+            const invoiceId = String(invoice.invoice_id || invoice.invoiceId || lastInvoiceId || 'QRIS');
+            ctx.fillStyle = '#FAF9F2'; ctx.fillRect(105, 300, 990, 125);
+            ctx.strokeStyle = '#000'; ctx.lineWidth = 5; ctx.strokeRect(105, 300, 990, 125);
+            ctx.textAlign = 'left'; ctx.fillStyle = '#475569';
+            ctx.font = '800 21px "Plus Jakarta Sans", sans-serif';
+            ctx.fillText('NOMOR INVOICE', 140, 345);
+            ctx.fillStyle = '#000'; ctx.font = '900 31px monospace';
+            ctx.fillText(invoiceId.slice(0, 34), 140, 395);
+
+            ctx.fillStyle = '#fff'; ctx.fillRect(255, 485, 690, 690);
+            ctx.strokeStyle = '#000'; ctx.lineWidth = 8; ctx.strokeRect(255, 485, 690, 690);
+            const qrSize = 600;
+            const qrX = (W - qrSize) / 2;
+            const qrY = 530;
+            ctx.imageSmoothingEnabled = false;
+            ctx.drawImage(qrImg, qrX, qrY, qrSize, qrSize);
+            ctx.imageSmoothingEnabled = true;
+
+            const total = Number(invoice.total_amount ?? invoice.totalAmount ?? invoice.amount ?? 0);
+            const amount = Number(invoice.amount ?? total);
+            const unique = Number(invoice.unique_code ?? invoice.uniqueCode ?? Math.max(0, total - amount));
+            ctx.fillStyle = '#2CE875'; ctx.fillRect(105, 1230, 990, 195);
+            ctx.strokeStyle = '#000'; ctx.lineWidth = 6; ctx.strokeRect(105, 1230, 990, 195);
+            ctx.fillStyle = '#000'; ctx.fillRect(105, 1230, 990, 55);
+            ctx.fillStyle = '#FFDF4F'; ctx.textAlign = 'center';
+            ctx.font = '900 25px "Space Grotesk", sans-serif';
+            ctx.fillText('RINCIAN PEMBAYARAN', W / 2, 1267);
+            ctx.fillStyle = '#000'; ctx.textAlign = 'left';
+            ctx.font = '800 24px "Plus Jakarta Sans", sans-serif';
+            ctx.fillText(`Nominal: Rp ${amount.toLocaleString('id-ID')}`, 145, 1335);
+            ctx.textAlign = 'right';
+            ctx.fillText(`Kode unik: Rp ${unique.toLocaleString('id-ID')}`, 1055, 1335);
+            ctx.textAlign = 'center'; ctx.font = '900 42px "Space Grotesk", sans-serif';
+            ctx.fillText(`TOTAL BAYAR: Rp ${total.toLocaleString('id-ID')}`, W / 2, 1390);
+
+            ctx.fillStyle = '#000'; ctx.fillRect(55, 1470, 1090, 75);
+            ctx.fillStyle = '#FFDF4F'; ctx.font = '800 19px monospace';
+            ctx.fillText('Selesaikan pembayaran sebelum invoice kedaluwarsa • ArulzXD Pay', W / 2, 1515);
+
+            canvas.toBlob((blob) => {
+                if (!blob) return;
+                const blobUrl = URL.createObjectURL(blob);
+                const link = document.createElement('a');
+                link.href = blobUrl;
+                link.download = `QRIS-ARULZXD-PAY-${invoiceId}.png`;
+                document.body.appendChild(link);
+                link.click();
+                link.remove();
+                setTimeout(() => URL.revokeObjectURL(blobUrl), 1500);
+            }, 'image/png');
         }
 
         function stopLiveWatcher() {
@@ -315,14 +403,14 @@
                         headers: { 'x-api-key': apiKey }
                     });
                     const json = await res.json();
-                    if (json?.data?.status === 'paid') {
+                    if (String((json?.data || json)?.status || '').toLowerCase() === 'paid') {
                         stopLiveWatcher();
                         badgeEl.textContent = 'LUNAS / PAID!';
                         badgeEl.className = 'bg-neoGreen border border-black px-2 py-0.5 font-mono text-[10px] font-extrabold';
                         tagEl.innerText = 'PAID • AUTO DETECTED';
                         tagEl.className = 'font-mono text-[10px] font-extrabold px-2 py-0.5 bg-neoGreen text-black';
                         outEl.textContent = JSON.stringify(json, null, 2);
-                    } else if (json?.data?.status === 'expired') {
+                    } else if (String((json?.data || json)?.status || '').toLowerCase() === 'expired') {
                         stopLiveWatcher();
                         badgeEl.textContent = 'EXPIRED';
                         badgeEl.className = 'bg-neoPink text-white border border-black px-2 py-0.5 font-mono text-[10px] font-extrabold';
@@ -366,6 +454,12 @@
                 opts.body = rawJson;
             } else {
                 const inv = document.getElementById('consoleInvoiceId').value.trim();
+                if (!inv) {
+                    tagEl.innerText = 'INVOICE REQUIRED';
+                    tagEl.className = 'font-mono text-[10px] font-extrabold px-2 py-0.5 bg-neoPink text-white';
+                    outEl.textContent = 'Masukkan Invoice ID terlebih dahulu.';
+                    return;
+                }
                 url = `/api/v1/qris/invoice/${encodeURIComponent(inv)}`;
                 opts.method = 'GET';
             }
@@ -387,26 +481,40 @@
             tagEl.className = `font-mono text-[10px] font-extrabold px-2 py-0.5 ${res.ok ? 'bg-neoGreen text-black' : 'bg-neoPink text-white'}`;
             outEl.textContent = JSON.stringify(json, null, 2);
 
-            if (json?.data?.invoice_id) {
-                lastInvoiceId = json.data.invoice_id;
-                document.getElementById('consoleInvoiceId').value = json.data.invoice_id;
+            const invoiceData = json?.data || json;
+            const qrisText = invoiceData?.qris_string || invoiceData?.qr_string || invoiceData?.qris || '';
+            const invoiceId = invoiceData?.invoice_id || invoiceData?.invoiceId || '';
+
+            if (invoiceId) {
+                lastInvoiceId = invoiceId;
+                document.getElementById('consoleInvoiceId').value = invoiceId;
             }
 
-            if (json?.data?.qris_string) {
+            if (res.ok && json?.status && qrisText) {
+                activeConsoleInvoice = { ...invoiceData, invoice_id: invoiceId || lastInvoiceId };
                 qrBox.classList.remove('hidden');
                 try {
-                    renderQrisImage(qrImg, json.data.qris_string, 240);
+                    renderQrisImage(qrImg, qrisText, 320);
                 } catch (qrErr) {
+                    qrBox.classList.add('hidden');
+                    outEl.textContent += '\\nQR render gagal: ' + qrErr.message;
                     console.error('QR Render Error:', qrErr);
+                    return;
                 }
+                const total = Number(invoiceData.total_amount ?? invoiceData.totalAmount ?? invoiceData.amount ?? 0);
                 document.getElementById('consoleQrAmountInfo').textContent =
-                    `Total Bayar: Rp ${Number(json.data.total_amount || 0).toLocaleString('id-ID')} (${json.data.invoice_id})`;
+                    `Total Bayar: Rp ${total.toLocaleString('id-ID')} (${invoiceId || lastInvoiceId})`;
 
-                if (json.data.status === 'pending' && json.data.invoice_id) {
-                    startLivePaymentWatcher(apiKey, json.data.invoice_id);
+                if (String(invoiceData.status || '').toLowerCase() === 'pending' && invoiceId) {
+                    startLivePaymentWatcher(apiKey, invoiceId);
+                } else {
+                    stopLiveWatcher();
+                    const badge = document.getElementById('livePaymentBadge');
+                    badge.textContent = String(invoiceData.status || 'QRIS READY').toUpperCase();
                 }
             } else {
                 stopLiveWatcher();
+                activeConsoleInvoice = null;
                 qrBox.classList.add('hidden');
             }
         }
