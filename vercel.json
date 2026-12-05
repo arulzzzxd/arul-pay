@@ -4,32 +4,18 @@
     {
       "src": "api/index.js",
       "use": "@vercel/node"
-    },
-    {
-      "src": "public/**",
-      "use": "@vercel/static"
     }
   ],
   "routes": [
     {
-      "src": "/api/(.*)",
-      "dest": "/api/index.js"
-    },
-    {
-      "src": "/auth/(.*)",
-      "dest": "/api/index.js"
-    },
-    {
-      "src": "^/$",
-      "dest": "/api/index.js"
-    },
-    {
-      "src": "^/(login|dashboard|console|docs|profile|transactions|qris|payout|plans)$",
-      "dest": "/api/index.js"
-    },
-    {
       "src": "/(.*)",
-      "dest": "/public/$1"
+      "dest": "/api/index.js"
+    }
+  ],
+  "crons": [
+    {
+      "path": "/api/cron/plan-reminders",
+      "schedule": "0 2 * * *"
     }
   ]
 }
