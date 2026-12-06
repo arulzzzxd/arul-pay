@@ -6,7 +6,9 @@
   "main": "api/index.js",
   "scripts": {
     "start": "node api/index.js",
-    "dev": "node --watch api/index.js"
+    "dev": "node --watch api/index.js",
+    "check": "node --check api/index.js && node --check lib/gopay.js",
+    "deploy:termux": "bash deploy-termux.sh"
   },
   "dependencies": {
     "axios": "^1.7.9",
