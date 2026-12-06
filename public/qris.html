@@ -33,7 +33,7 @@ button:focus-visible,a:focus-visible{outline:3px solid #087653;outline-offset:3p
 @media(hover:hover){.neo-rect:hover,.neo-box:hover,.panel:hover,.card:hover,.stat-card:hover{transform:translateY(-2px)}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}body{animation:none}*,*::before,*::after{transition:none!important;animation:none!important}}
 </style>
-</head><body><header class="top"><div class="brand">ArulzXD <span style="background:#171717;color:#ffdf4f;padding:2px 6px">Pay</span></div></header><main><section class="panel"><div class="head">QRIS Merchant</div><div class="content"><div id="status">Memuat status merchant…</div>
+<link rel="stylesheet" href="/aurora-theme.css"></head><body><header class="top"><div class="brand">ArulzXD <span style="background:#171717;color:#ffdf4f;padding:2px 6px">Pay</span></div></header><main><section class="panel"><div class="head">QRIS Merchant</div><div class="content"><div id="status">Memuat status merchant…</div>
 <form id="invoiceForm" style="display:none;margin-top:18px">
 <label for="amount"><strong>Nominal invoice (Rp)</strong></label><input id="amount" type="number" min="100" max="100000000" step="1" value="10000" required>
 <label for="reference"><strong>Reference ID (opsional)</strong></label><input id="reference" maxlength="100" placeholder="ORDER-001">
@@ -42,7 +42,17 @@ button:focus-visible,a:focus-visible{outline:3px solid #087653;outline-offset:3p
 <div id="invoiceResult" style="display:none;margin-top:18px;border-top:3px dashed #171717;padding-top:16px">
 <strong id="invoiceTotal"></strong><p class="muted" id="invoiceExpiry"></p><label><strong>QRIS String</strong></label><textarea id="qrisString" rows="5" readonly style="width:100%;padding:10px;border:3px solid #171717;font-size:11px;word-break:break-all"></textarea>
 <button class="btn" type="button" id="copyQris">Salin QRIS</button></div>
-<p class="muted" style="margin-top:18px">Untuk menghubungkan merchant atau upload gambar QRIS, buka halaman Profile.</p><a class="btn" href="/profile">Pengaturan QRIS di Profile</a></div></section></main><nav class="nav"><a href="/dashboard">Dashboard</a><a href="/transactions">Transaksi</a><a href="/qris">QRIS</a><a href="/payout">Payout</a><a href="/profile">Profile</a></nav><script>
+<p class="muted" style="margin-top:18px">Untuk menghubungkan merchant atau upload gambar QRIS, buka halaman Profile.</p><a class="btn" href="/profile">Pengaturan QRIS di Profile</a></div></section></main><nav class="liquid-nav-wrapper" id="liquidBottomNav" aria-label="Navigasi utama">
+ <div class="liquid-nav-bg"><svg class="liquid-nav-svg" id="liquidNavSvg" xmlns="http://www.w3.org/2000/svg"><path id="liquidNavPath" d="" fill="#fff" stroke="#e2eee7" stroke-width="1.5"/></svg></div>
+ <div class="liquid-floating-orb" id="liquidFloatingOrb"><span id="liquidOrbIcon"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg></span></div>
+ <div class="liquid-nav-items">
+  <a href="/dashboard" data-index="0" data-path="/dashboard" class="liquid-nav-item"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg><span class="nav-label">Beranda</span></a>
+  <a href="/plans" data-index="1" data-path="/plans" class="liquid-nav-item"><svg viewBox="0 0 24 24"><path d="M4 7h16M6 7l1 14h10l1-14M9 7V4a3 3 0 0 1 6 0v3"/></svg><span class="nav-label">Paket</span></a>
+  <a href="/qris" data-index="2" data-path="/qris" data-center="true" class="liquid-nav-item active"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM19 14v3M14 19h3M19 19h2"/></svg><span class="nav-label">QRIS</span></a>
+  <a href="/docs" data-index="3" data-path="/docs" class="liquid-nav-item"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h7"/></svg><span class="nav-label">Docs</span></a>
+  <a href="/profile" id="navAccountItem" data-index="4" data-path="/profile" class="liquid-nav-item"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/></svg><span id="navAccountLabel" class="nav-label">Profil</span></a>
+ </div>
+</nav><script>
 let apiKey='';
 fetch('/api/dashboard/me').then(r=>{if(r.status===401)location.href='/login';return r.json()}).then(d=>{
  const g=d.user.gopayMerchant;apiKey=d.user.apiKey||'';
@@ -298,4 +308,4 @@ document.getElementById('copyQris').onclick=()=>navigator.clipboard.writeText(do
   }).observe(document.documentElement, { childList: true, subtree: true });
 })();
 </script>
-</body></html>
+<footer class="axp-footer"><div><b>ArulzXD Pay</b><p>QRIS payment gateway dan pengelolaan transaksi untuk integrasi bisnis.</p></div><div class="footer-links"><a href="/dashboard">Beranda</a><a href="/plans">Paket</a><a href="/docs">Dokumentasi API</a><a href="/privacy">Kebijakan Privasi</a><a href="/terms">Syarat & Ketentuan</a></div><small>© <span class="axp-year"></span> ArulzXD Pay</small></footer><script>document.querySelectorAll(".axp-year").forEach(x=>x.textContent=new Date().getFullYear())</script><script id="axpNavAutoActive">(()=>{const p=location.pathname.replace(/\/$/,'')||'/dashboard';document.querySelectorAll('.liquid-nav-item[data-path]').forEach(a=>{const target=a.dataset.path;if(target===p || (target==='/dashboard'&&p==='/'))a.classList.add('active');else a.classList.remove('active')});})();</script><script src="/arulzxd-pay-ui.js" defer></script></body></html>
