@@ -13,13 +13,10 @@ import multer from 'multer';
 import sharp from 'sharp';
 import jsQR from 'jsqr';
 import QRCode from 'qrcode';
-import axios from 'axios';
-import nodemailer from 'nodemailer';
 
 import { config, PLANS } from '../lib/config.js';
 import { connectDB } from '../lib/db.js';
 import { User, PlanOrder, Transaction, ApiLog } from '../lib/models.js';
-import { memCache, invalidateUserCache, enqueueApiLog } from '../lib/cache.js';
 import {
     gobizRequestOtp,
     gobizVerifyOtp,
@@ -33,11 +30,9 @@ const __dirname = path.dirname(__filename);
 const publicDir = path.join(__dirname, '..', 'public');
 
 const app = express();
-const asyncHandler = (fn) => (req, res, next) => Promise.resolve(fn(req, res, next)).catch(next);
 app.set('trust proxy', 1);
 app.disable('x-powered-by');
 app.use(helmet({ contentSecurityPolicy: false, crossOriginEmbedderPolicy: false }));
-
 const imageUpload = multer({
     storage: multer.memoryStorage(),
     limits: { fileSize: 4 * 1024 * 1024, files: 1 },
@@ -46,10 +41,9 @@ const imageUpload = multer({
         cb(allowed.includes(file.mimetype) ? null : new Error('Format gambar harus PNG, JPG, atau WEBP.'), allowed.includes(file.mimetype));
     }
 });
-
 function isPrivateIp(ip) {
     if (net.isIPv4(ip)) {
-        const [a, b] = ip.split('.').map(Number);
+        const [a,b] = ip.split('.').map(Number);
         return a === 10 || a === 127 || a === 0 || (a === 169 && b === 254) ||
             (a === 172 && b >= 16 && b <= 31) || (a === 192 && b === 168) ||
             (a === 100 && b >= 64 && b <= 127) || a >= 224 ||
@@ -57,33 +51,28 @@ function isPrivateIp(ip) {
     }
     if (net.isIPv6(ip)) {
         const normalized = ip.toLowerCase();
+        // Only globally routable 2000::/3 is allowed; this also blocks mapped IPv4.
         return !(normalized.startsWith('2') || normalized.startsWith('3')) ||
             normalized.startsWith('2001:db8:') || normalized.startsWith('2001:10:');
     }
     return true;
 }
-
 async function assertSafeWebhook(raw) {
     const u = new URL(raw);
-    if (u.protocol !== 'https:' || u.username || u.password) {
-        throw new Error('Webhook wajib menggunakan HTTPS dan tanpa kredensial URL.');
-    }
+    if (u.protocol !== 'https:' || u.username || u.password) throw new Error('Webhook wajib menggunakan HTTPS dan tanpa kredensial URL.');
     const host = u.hostname.toLowerCase();
-    if (host === 'localhost' || host.endsWith('.localhost') || host.endsWith('.local')) {
-        throw new Error('Host webhook tidak diizinkan.');
-    }
+    if (host === 'localhost' || host.endsWith('.localhost') || host.endsWith('.local')) throw new Error('Host webhook tidak diizinkan.');
     const ips = net.isIP(host) ? [host] : (await dns.lookup(host, { all: true })).map(x => x.address);
-    if (!ips.length || ips.some(isPrivateIp)) {
-        throw new Error('Alamat IP webhook tidak diizinkan.');
-    }
+    if (!ips.length || ips.some(isPrivateIp)) throw new Error('Alamat IP webhook tidak diizinkan.');
     return u.toString();
 }
+
 
 const GOOGLE_CLIENT_ID = config.googleClientId || process.env.GOOGLE_CLIENT_ID || '';
 const GOOGLE_CLIENT_SECRET = config.googleClientSecret || process.env.GOOGLE_CLIENT_SECRET || '';
 
 /* =========================================================================
-   EMVCo QRIS DINAMIS & CRC16-CCITT
+   EMVCo QRIS DINAMIS & CRC16-CCITT (IDENTIK & KOMPATIBEL DENGAN index2.js)
    ========================================================================= */
 function calcCRC16(str) {
     let crc = 0xFFFF;
@@ -149,9 +138,7 @@ function convertStaticToDynamicQris(staticQris, nominal) {
     if (!raw.startsWith('000201')) {
         throw new Error('String QRIS statis tidak valid.');
     }
-    if (!decodeQrisPayload(raw).isValidCrc) {
-        throw new Error('Checksum CRC QRIS statis tidak valid.');
-    }
+    if (!decodeQrisPayload(raw).isValidCrc) throw new Error('Checksum CRC QRIS statis tidak valid.');
 
     const amountInt = Math.floor(Number(nominal));
     if (!amountInt || amountInt <= 0) {
@@ -168,10 +155,10 @@ function convertStaticToDynamicQris(staticQris, nominal) {
 
         for (const item of tags) {
             if (item.tag === '63') break;
-            if (item.tag === '54') continue;
+            if (item.tag === '54') continue; // Hapus tag 54 lama jika sudah ada
 
             if (item.tag === '01') {
-                rebuilt.push('010212');
+                rebuilt.push('010212'); // Ubah statis (11) -> dinamis (12)
                 continue;
             }
 
@@ -192,6 +179,7 @@ function convertStaticToDynamicQris(staticQris, nominal) {
         return payloadBeforeCrc + calcCRC16(payloadBeforeCrc);
     }
 
+    // Fallback string manipulation identik dengan index2.js
     let qrisWithoutCrc = raw.slice(0, -4).replace('010211', '010212');
     const countryTagIndex = qrisWithoutCrc.indexOf('5802ID');
     if (countryTagIndex !== -1) {
@@ -231,40 +219,25 @@ function sanitizeReturnTo(rawUrl, fallback = '/dashboard') {
 app.use(express.json({ limit: '256kb' }));
 app.use(express.urlencoded({ extended: true, limit: '64kb', parameterLimit: 100 }));
 app.use(cookieParser());
-
-const authLimiter = rateLimit({
-    windowMs: 15 * 60 * 1000,
-    limit: 30,
-    standardHeaders: true,
-    legacyHeaders: false,
-    message: { status: false, message: 'Terlalu banyak percobaan. Coba lagi 15 menit.' }
-});
-const uploadLimiter = rateLimit({ windowMs: 10 * 60 * 1000, limit: 15, standardHeaders: true, legacyHeaders: false });
-const apiLimiter = rateLimit({ windowMs: 60 * 1000, limit: 180, standardHeaders: true, legacyHeaders: false });
-
+const authLimiter = rateLimit({ windowMs: 15 * 60 * 1000, limit: 20, standardHeaders: true, legacyHeaders: false, message: { status: false, message: 'Terlalu banyak percobaan. Coba lagi 15 menit.' } });
+const uploadLimiter = rateLimit({ windowMs: 10 * 60 * 1000, limit: 8, standardHeaders: true, legacyHeaders: false });
+const apiLimiter = rateLimit({ windowMs: 60 * 1000, limit: 120, standardHeaders: true, legacyHeaders: false });
 app.use('/api/v1', apiLimiter);
 app.use('/api/merchant', authLimiter);
 app.use(['/api/auth/login', '/api/auth/register'], authLimiter);
-app.use(express.static(publicDir, { maxAge: '1h' }));
-app.get('/privacy', (_req, res) => res.sendFile(path.join(publicDir, 'privacy.html')));
-app.get('/terms', (_req, res) => res.sendFile(path.join(publicDir, 'terms.html')));
-
+app.use(express.static(publicDir));
 app.use((req, res, next) => {
     if (!['POST', 'PUT', 'PATCH', 'DELETE'].includes(req.method)) return next();
     if (req.path.startsWith('/api/v1/')) return next();
     const origin = req.get('origin');
     if (!origin) return next();
     try {
-        if (new URL(origin).host !== req.get('host')) {
-            return res.status(403).json({ status: false, message: 'Origin tidak diizinkan.' });
-        }
-    } catch {
-        return res.status(403).json({ status: false, message: 'Origin tidak valid.' });
-    }
+        if (new URL(origin).host !== req.get('host')) return res.status(403).json({ status: false, message: 'Origin tidak diizinkan.' });
+    } catch { return res.status(403).json({ status: false, message: 'Origin tidak valid.' }); }
     next();
 });
 
-// Koneksi database pool instan
+// Pastikan koneksi database aktif untuk /api dan /auth
 app.use(['/api', '/auth'], async (req, res, next) => {
     if (req.originalUrl.startsWith('/api/plans') && req.method === 'GET') {
         return next();
@@ -292,56 +265,26 @@ function setAuthCookie(res, userId) {
     return token;
 }
 
-// Atomic quota & plan sync (tanpa full document .save() yang berat!)
-async function syncUserQuotaAndPlanAtomic(user) {
-    if (String(user.email || '').toLowerCase() === config.adminEmail) return;
-    const updates = {};
-    const currentPlan = PLANS[user.plan] || PLANS.free;
-    if (user.quotaLimit == null) { user.quotaLimit = currentPlan.quota; updates.quotaLimit = currentPlan.quota; }
-    if (user.quotaUsed == null) { user.quotaUsed = 0; updates.quotaUsed = 0; }
-    if (user.dailyQuotaLimit == null) { user.dailyQuotaLimit = currentPlan.dailyQuota; updates.dailyQuotaLimit = currentPlan.dailyQuota; }
-    if (user.dailyQuotaUsed == null) { user.dailyQuotaUsed = 0; updates.dailyQuotaUsed = 0; }
-    const today = new Date().toISOString().slice(0, 10);
+async function syncUserQuotaAndPlan(user) {
+    let dirty = false;
+
     if (user.plan !== 'free' && user.planExpiredAt && new Date(user.planExpiredAt).getTime() <= Date.now()) {
         user.plan = 'free';
         user.dailyQuotaLimit = PLANS.free.dailyQuota;
-        user.quotaLimit = PLANS.free.quota;
-        user.quotaUsed = 0;
-        user.dailyQuotaUsed = 0;
         user.planExpiredAt = null;
-        user.planReminderSentAt = null;
-        Object.assign(updates, { plan: 'free', dailyQuotaLimit: PLANS.free.dailyQuota, quotaLimit: PLANS.free.quota, quotaUsed: 0, dailyQuotaUsed: 0, planExpiredAt: null, planReminderSentAt: null });
+        dirty = true;
     }
+
+    const today = new Date().toISOString().slice(0, 10);
     if (user.quotaResetDate !== today) {
         user.dailyQuotaUsed = 0;
         user.quotaResetDate = today;
-        updates.dailyQuotaUsed = 0;
-        updates.quotaResetDate = today;
+        dirty = true;
     }
-    if (Object.keys(updates).length) {
-        await User.updateOne({ _id: user._id }, { $set: updates });
-        invalidateUserCache(user._id, user.apiKey);
-    }
-}
 
-async function getCachedUserById(uid) {
-    const key = `user:id:${uid}`;
-    let user = memCache.get(key);
-    if (!user) {
-        user = await User.findById(uid).select('-passwordHash -gopayMerchant.otpToken').lean();
-        if (user) memCache.set(key, user, 15000);
+    if (dirty) {
+        await user.save();
     }
-    return user;
-}
-
-async function getCachedUserByApiKey(apiKey) {
-    const key = `user:key:${apiKey}`;
-    let user = memCache.get(key);
-    if (!user) {
-        user = await User.findOne({ apiKey }).select('-passwordHash -gopayMerchant.otpToken').lean();
-        if (user) memCache.set(key, user, 15000);
-    }
-    return user;
 }
 
 async function requireUser(req, res, next) {
@@ -350,35 +293,14 @@ async function requireUser(req, res, next) {
         if (!token) return res.status(401).json({ status: false, message: 'Sesi tidak valid. Silakan login.' });
 
         const decoded = jwt.verify(token, config.jwtSecret);
-        const user = await getCachedUserById(decoded.uid);
+        const user = await User.findById(decoded.uid);
         if (!user) return res.status(401).json({ status: false, message: 'Akun tidak ditemukan.' });
 
-        await syncUserQuotaAndPlanAtomic(user);
+        await syncUserQuotaAndPlan(user);
         req.user = user;
         next();
     } catch {
         res.status(401).json({ status: false, message: 'Sesi kedaluwarsa. Silakan login kembali.' });
-    }
-}
-
-async function requireApiKey(req, res, next) {
-    try {
-        const apiKey = String(req.headers['x-api-key'] || '').trim();
-        if (!apiKey) {
-            return sendApiError(res, 401, 'MISSING_API_KEY', 'Header x-api-key wajib disertakan.');
-        }
-
-        const user = await getCachedUserByApiKey(apiKey);
-        if (!user) {
-            return sendApiError(res, 401, 'INVALID_API_KEY', 'X-API-KEY tidak ditemukan atau tidak valid.');
-        }
-
-        await syncUserQuotaAndPlanAtomic(user);
-        req.apiUser = user;
-        req.apiStartTime = Date.now();
-        next();
-    } catch (err) {
-        sendApiError(res, 500, 'AUTH_ERROR', err.message);
     }
 }
 
@@ -392,156 +314,252 @@ function sendApiError(res, httpStatus, errorCode, message, extra = {}) {
     });
 }
 
-// Atomic increment kuota + non-blocking async log buffer
 async function chargeSingleApiQuotaAndLog(user, req, statusCode, startTime) {
-    const latencyMs = Math.max(1, Date.now() - (startTime || Date.now()));
-    const isAdmin = String(user.email || '').toLowerCase() === config.adminEmail;
-    const isBackgroundPoll = req.headers['x-background-poll'] === '1';
-    if (isAdmin || isBackgroundPoll) {
-        const limit = isAdmin ? Infinity : (user.plan === 'free' ? user.dailyQuotaLimit : user.quotaLimit);
-        const used = user.plan === 'free' ? user.dailyQuotaUsed : user.quotaUsed;
-        return { allowed: true, remaining: limit === Infinity ? 'unlimited' : Math.max(0, limit - used) };
-    }
-
-    const quotaField = user.plan === 'free' ? 'dailyQuotaUsed' : 'quotaUsed';
-    const limitField = user.plan === 'free' ? 'dailyQuotaLimit' : 'quotaLimit';
-    const updated = await User.findOneAndUpdate(
-        { _id: user._id, [quotaField]: { $lt: Number(user[limitField] || 0) } },
-        { $inc: { [quotaField]: 1 } },
-        { new: true, projection: { dailyQuotaUsed: 1, dailyQuotaLimit: 1, quotaUsed: 1, quotaLimit: 1 } }
-    ).lean();
-
-    if (!updated) {
-        enqueueApiLog({ userId: user._id, method: req.method, endpoint: req.originalUrl.split('?')[0], statusCode: 429, latencyMs });
-        return { allowed: false, remaining: 0 };
-    }
-    user[quotaField] = updated[quotaField];
-    invalidateUserCache(user._id, user.apiKey);
-    enqueueApiLog({ userId: user._id, method: req.method, endpoint: req.originalUrl.split('?')[0], statusCode, latencyMs });
-    return { allowed: true, remaining: Math.max(0, updated[limitField] - updated[quotaField]) };
+    const quotaUpdate = await User.findOneAndUpdate(
+        { _id: user._id, dailyQuotaUsed: { $lt: user.dailyQuotaLimit } },
+        { $inc: { dailyQuotaUsed: 1 } },
+        { new: true }
+    );
+    if (!quotaUpdate) return false;
+    user.dailyQuotaUsed = quotaUpdate.dailyQuotaUsed;
+    await ApiLog.create({
+        userId: user._id,
+        endpoint: req.originalUrl.split('?')[0],
+        method: req.method,
+        statusCode,
+        latencyMs: Math.max(1, Date.now() - startTime),
+        ip: req.ip || ''
+    }).catch(() => {});
+    return true;
 }
 
-async function triggerMerchantWebhook(user, transaction) {
-    if (!user?.webhookUrl || transaction.webhookDelivered) return;
-    try {
-        const safeUrl = await assertSafeWebhook(user.webhookUrl);
-        const payload = {
-            event: 'payment.paid',
-            provider: 'ArulzXD Pay',
-            invoice_id: transaction.invoiceId,
-            reference_id: transaction.referenceId || '',
-            amount: transaction.amount,
-            unique_code: transaction.uniqueCode || 0,
-            fee_amount: transaction.feeAmount || 0,
-            total_amount: transaction.totalAmount,
-            status: 'paid',
-            paid_at: transaction.paidAt || new Date().toISOString()
-        };
-        const rawBody = JSON.stringify(payload);
-        const signature = crypto
-            .createHmac('sha256', user.webhookSecret || '')
-            .update(rawBody)
-            .digest('hex');
+async function requireApiKey(req, res, next) {
+    const startTime = Date.now();
+    req.apiStartTime = startTime;
+    const apiKey = req.headers['x-api-key'];
+    if (!apiKey || !String(apiKey).trim()) {
+        return sendApiError(
+            res,
+            401,
+            'MISSING_API_KEY',
+            'Header X-API-Key wajib disertakan pada setiap permintaan API ArulzXD Pay.',
+            { hint: 'Sertakan header X-API-Key: axp_live_xxx dari Dashboard Anda.' }
+        );
+    }
 
-        await axios.post(safeUrl, rawBody, {
-            timeout: 6000,
+    const user = await User.findOne({ apiKey: String(apiKey).trim() });
+    if (!user) {
+        return sendApiError(
+            res,
+            401,
+            'INVALID_API_KEY',
+            'API Key ArulzXD Pay tidak valid atau sudah di-reset. Silakan periksa kembali API Key di Dashboard Anda.',
+            { hint: 'Pastikan format API Key diawali axp_live_ tanpa spasi tambahan.' }
+        );
+    }
+
+    await syncUserQuotaAndPlan(user);
+    req.merchantUser = user;
+
+    const cleanPath = req.originalUrl.split('?')[0];
+    const isInvoiceStatusRoute = req.method === 'GET' && (
+        cleanPath.startsWith('/api/v1/qris/invoice/') ||
+        cleanPath.startsWith('/api/v1/qris/status/')
+    );
+
+    const isCreateRoute = req.method === 'POST' && cleanPath === '/api/v1/qris/create';
+
+    // Kedua endpoint ini melakukan charge di handler setelah transaksi valid dibuat/
+    // ditemukan. Status memakai marker idempotensi per invoice.
+    if (isInvoiceStatusRoute) {
+        // Handler memutuskan berdasarkan marker invoice. Invoice yang sudah pernah
+        // ditagih tetap boleh dicek walaupun kuota harian akun telah habis.
+        return next();
+    }
+    if (isCreateRoute) {
+        if (user.dailyQuotaUsed >= user.dailyQuotaLimit) {
+            return sendApiError(res, 429, 'QUOTA_EXCEEDED',
+                `Kuota API harian ArulzXD Pay Anda (${user.dailyQuotaLimit} request/hari) telah habis.`,
+                { quota: { used: user.dailyQuotaUsed, limit: user.dailyQuotaLimit, plan: user.plan }, upgrade_url: '/plans' });
+        }
+        req.deferApiQuotaCharge = true;
+        return next();
+    }
+
+    if (user.dailyQuotaUsed >= user.dailyQuotaLimit) {
+        return sendApiError(
+            res,
+            429,
+            'QUOTA_EXCEEDED',
+            `Kuota API harian ArulzXD Pay Anda (${user.dailyQuotaLimit} request/hari) telah habis. Silakan upgrade ke paket PRO atau BIZ untuk menambah kuota.`,
+            {
+                quota: {
+                    used: user.dailyQuotaUsed,
+                    limit: user.dailyQuotaLimit,
+                    plan: user.plan,
+                    reset_info: 'Reset otomatis setiap pukul 00:00 UTC'
+                },
+                upgrade_url: '/plans'
+            }
+        );
+    }
+
+    const charged = await chargeSingleApiQuotaAndLog(user, req, 200, startTime);
+    if (!charged) {
+        return sendApiError(
+            res,
+            429,
+            'QUOTA_EXCEEDED',
+            `Kuota API harian ArulzXD Pay Anda (${user.dailyQuotaLimit} request/hari) telah habis.`,
+            {
+                quota: {
+                    used: user.dailyQuotaUsed,
+                    limit: user.dailyQuotaLimit,
+                    plan: user.plan
+                },
+                upgrade_url: '/plans'
+            }
+        );
+    }
+
+    next();
+}
+
+async function dispatchMerchantWebhook(user, trx) {
+    if (!user.webhookUrl || trx.webhookSent) return;
+    const payload = {
+        event: 'payment.paid',
+        invoice_id: trx.invoiceId,
+        reference_id: trx.referenceId,
+        amount: trx.amount,
+        unique_code: trx.uniqueCode,
+        fee_amount: trx.feeAmount || 0,
+        total_amount: trx.totalAmount,
+        status: 'paid',
+        gopay_trx_id: trx.gopayTrxId,
+        customer_name: trx.customerName,
+        paid_at: trx.paidAt
+    };
+
+    const rawBody = JSON.stringify(payload);
+    const signature = crypto
+        .createHmac('sha256', user.webhookSecret)
+        .update(rawBody)
+        .digest('hex');
+
+    try {
+        const safeWebhookUrl = await assertSafeWebhook(user.webhookUrl);
+        const resp = await fetch(safeWebhookUrl, {
+            method: 'POST',
+            redirect: 'manual',
+            signal: AbortSignal.timeout(5000),
             headers: {
                 'Content-Type': 'application/json',
                 'X-ArulzXD-Signature': signature,
-                'X-Webhook-Signature': signature
-            }
+                'X-ArulzXD-Event': 'payment.paid'
+            },
+            body: rawBody
         });
-
-        await Transaction.updateOne({ _id: transaction._id }, { $set: { webhookDelivered: true } });
+        trx.webhookSent = resp.ok;
+        trx.webhookLastStatus = resp.status;
+        await trx.save();
     } catch {
-        // Webhook gagal dikirim, tetap biarkan transaksi ter-update paid
+        trx.webhookLastStatus = 500;
+        await trx.save();
     }
 }
 
-function formatUserResponse(user) {
-    const planInfo = PLANS[user.plan] || PLANS.free;
-    const isPaidActive = (user.plan !== 'free') &&
-        (!user.planExpiredAt || new Date(user.planExpiredAt).getTime() > Date.now());
+async function verifySingleTransaction(user, trx) {
+    if (trx.status === 'pending' && new Date(trx.expiredAt).getTime() <= Date.now()) {
+        trx.status = 'expired';
+        await trx.save();
+        return trx;
+    }
 
-    return {
-        id: user._id,
-        name: user.name,
-        email: user.email,
-        avatar: user.avatar || '',
-        apiKey: user.apiKey,
-        webhookUrl: user.webhookUrl || '',
-        webhookSecret: user.webhookSecret || '',
-        integrationFeePercent: user.integrationFeePercent || 0,
-        plan: user.plan,
-        planInfo,
-        planExpiredAt: user.planExpiredAt,
-        dailyQuotaLimit: user.dailyQuotaLimit,
-        dailyQuotaUsed: user.dailyQuotaUsed,
-        quotaLimit: String(user.email || '').toLowerCase() === config.adminEmail ? 'unlimited' : (user.plan === 'free' ? user.dailyQuotaLimit : (user.quotaLimit || planInfo.quota)),
-        quotaUsed: user.quotaUsed || 0,
-        quotaRemaining: String(user.email || '').toLowerCase() === config.adminEmail ? 'unlimited' : (user.plan === 'free' ? Math.max(0, user.dailyQuotaLimit - user.dailyQuotaUsed) : Math.max(0, (user.quotaLimit || planInfo.quota) - (user.quotaUsed || 0))),
-        maxLinkedAccounts: planInfo.maxAccounts || 1,
-        linkedAccountCount: Array.isArray(user.linkedAccounts) ? user.linkedAccounts.length : 0,
-        premiumFeatures: { businessMultiAccount: user.plan === 'business' && isPaidActive },
-        createdAt: user.createdAt,
-        gopayMerchant: {
-            isConnected: Boolean(user.gopayMerchant?.isConnected),
-            phoneNumber: user.gopayMerchant?.phoneNumber || '',
-            merchantId: user.gopayMerchant?.merchantId || '',
-            merchantName: user.gopayMerchant?.merchantName || '',
-            merchantCity: user.gopayMerchant?.merchantCity || '',
-            hasStaticQris: Boolean(user.gopayMerchant?.staticQris)
+    if (trx.status === 'pending') {
+        const matchResult = await checkGopayIncomingPayment(user, trx.totalAmount, trx.createdAt);
+        if (matchResult.matched) {
+            trx.status = 'paid';
+            trx.gopayTrxId = matchResult.gopayTrxId;
+            trx.customerName = matchResult.customerName;
+            trx.paidAt = matchResult.paidAt;
+            await trx.save();
+
+            // Jika transaksi ini untuk pembelian paket plan otomatis, langsung aktifkan paketnya!
+            if (trx.referenceId && trx.referenceId.startsWith('PLAN-')) {
+                const orderId = trx.referenceId.replace(/^PLAN-/, '');
+                await executePlanActivation(orderId, 'QRIS Otomatis').catch(() => {});
+            }
+
+            await dispatchMerchantWebhook(user, trx);
         }
-    };
+    }
+    return trx;
 }
 
 /* =========================================================================
-   HTML PAGE ROUTES
-   ========================================================================= */
-const htmlPages = ['index', 'login', 'dashboard', 'console', 'profile', 'plans', 'qris', 'transactions', 'payout', 'docs'];
-htmlPages.forEach((page) => {
-    const routePath = page === 'index' ? '/' : `/${page}`;
-    app.get(routePath, (_req, res) => {
-        res.sendFile(path.join(publicDir, `${page}.html`));
-    });
-});
-
-/* =========================================================================
-   AUTHENTICATION ROUTES
+   1. AUTH ROUTES & SESSION CHECK
    ========================================================================= */
 app.get('/api/auth/me', async (req, res) => {
     try {
         const token = req.cookies?.axp_session || (req.headers.authorization || '').replace('Bearer ', '');
         if (!token) return res.json({ status: true, authenticated: false });
+
         const decoded = jwt.verify(token, config.jwtSecret);
-        const user = await getCachedUserById(decoded.uid);
+        const user = await User.findById(decoded.uid);
         if (!user) return res.json({ status: true, authenticated: false });
-        res.json({ status: true, authenticated: true, user: formatUserResponse(user) });
+
+        await syncUserQuotaAndPlan(user);
+        return res.json({
+            status: true,
+            authenticated: true,
+            user: {
+                id: user._id,
+                name: user.name,
+                email: user.email,
+                avatar: user.avatar,
+                role: user.role,
+                plan: user.plan,
+                planInfo: PLANS[user.plan],
+                planExpiredAt: user.planExpiredAt,
+                dailyQuotaLimit: user.dailyQuotaLimit,
+                dailyQuotaUsed: user.dailyQuotaUsed
+            }
+        });
     } catch {
-        res.json({ status: true, authenticated: false });
+        return res.json({ status: true, authenticated: false });
     }
+});
+
+app.get('/api/auth/config', (req, res) => {
+    res.json({
+        status: true,
+        googleEnabled: Boolean(GOOGLE_CLIENT_ID && GOOGLE_CLIENT_SECRET)
+    });
 });
 
 app.post('/api/auth/register', async (req, res) => {
     try {
-        const name = String(req.body.name || '').trim();
-        const email = String(req.body.email || '').trim().toLowerCase();
-        const password = String(req.body.password || '');
-
-        if (!name || !email || password.length < 6) {
+        const { name, email, password } = req.body;
+        if (!name || !email || !password || password.length < 6) {
             return res.status(400).json({ status: false, message: 'Nama, email, dan password minimal 6 karakter wajib diisi.' });
         }
-
-        const exists = await User.exists({ email });
+        const exists = await User.findOne({ email: email.toLowerCase().trim() });
         if (exists) {
-            return res.status(409).json({ status: false, message: 'Email sudah terdaftar. Silakan masuk.' });
+            return res.status(400).json({ status: false, message: 'Email sudah terdaftar. Silakan login.' });
         }
 
         const passwordHash = await bcrypt.hash(password, 10);
-        const user = await User.create({ name, email, passwordHash });
-        setAuthCookie(res, user._id);
+        const totalUsers = await User.countDocuments();
+        const user = await User.create({
+            name: name.trim(),
+            email: email.toLowerCase().trim(),
+            passwordHash,
+            role: totalUsers === 0 ? 'admin' : 'user'
+        });
 
-        res.json({ status: true, message: 'Registrasi berhasil.', user: formatUserResponse(user) });
+        setAuthCookie(res, user._id);
+        res.json({ status: true, message: 'Registrasi berhasil!' });
     } catch (err) {
         res.status(500).json({ status: false, message: err.message });
     }
@@ -549,546 +567,575 @@ app.post('/api/auth/register', async (req, res) => {
 
 app.post('/api/auth/login', async (req, res) => {
     try {
-        const email = String(req.body.email || '').trim().toLowerCase();
-        const password = String(req.body.password || '');
-
-        const user = await User.findOne({ email });
+        const { email, password } = req.body;
+        const user = await User.findOne({ email: String(email || '').toLowerCase().trim() });
         if (!user || !user.passwordHash) {
             return res.status(401).json({ status: false, message: 'Email atau password salah.' });
         }
 
-        const valid = await bcrypt.compare(password, user.passwordHash);
+        const valid = await bcrypt.compare(String(password || ''), user.passwordHash);
         if (!valid) {
             return res.status(401).json({ status: false, message: 'Email atau password salah.' });
         }
 
         setAuthCookie(res, user._id);
-        res.json({ status: true, message: 'Login berhasil.', user: formatUserResponse(user) });
+        res.json({ status: true, message: 'Login berhasil!' });
     } catch (err) {
         res.status(500).json({ status: false, message: err.message });
     }
 });
 
-app.post('/api/auth/logout', (_req, res) => {
-    res.clearCookie('axp_session');
-    res.json({ status: true, message: 'Logout berhasil.' });
-});
-
 app.get('/auth/google', (req, res) => {
     if (!GOOGLE_CLIENT_ID || !GOOGLE_CLIENT_SECRET) {
-        return res.redirect('/login?error=' + encodeURIComponent('Google OAuth belum dikonfigurasi di server.'));
+        return res.redirect('/login?error=' + encodeURIComponent('GOOGLE_CLIENT_ID atau GOOGLE_CLIENT_SECRET belum dikonfigurasi di server.'));
     }
-    const returnTo = sanitizeReturnTo(req.query.returnTo, '/dashboard');
-    const state = jwt.sign({ returnTo }, config.jwtSecret, { expiresIn: '10m' });
-    const redirectUri = getGoogleCallbackUrl(req);
+
+    const returnTo = sanitizeReturnTo(req.query.returnTo, '');
+    const isSecure = Boolean(config.isProd || process.env.VERCEL || process.env.NODE_ENV === 'production');
+
+    if (returnTo) {
+        res.cookie('oauth_return_to', returnTo, {
+            maxAge: 10 * 60 * 1000,
+            httpOnly: true,
+            secure: isSecure,
+            sameSite: 'lax'
+        });
+    }
+
+    const state = returnTo ? JSON.stringify({ returnTo }) : '';
+    const callbackUrl = getGoogleCallbackUrl(req);
     const params = new URLSearchParams({
         client_id: GOOGLE_CLIENT_ID,
-        redirect_uri: redirectUri,
+        redirect_uri: callbackUrl,
         response_type: 'code',
-        scope: 'openid email profile',
-        state,
-        prompt: 'select_account'
+        scope: 'profile email'
     });
-    res.redirect(`https://accounts.google.com/o/oauth2/v2/auth?${params.toString()}`);
+    if (state) params.set('state', state);
+
+    return res.redirect(`https://accounts.google.com/o/oauth2/v2/auth?${params.toString()}`);
 });
 
 app.get('/auth/google/callback', async (req, res) => {
+    const { code, state } = req.query;
+    let returnTo = sanitizeReturnTo(req.cookies?.oauth_return_to, '/dashboard');
+    res.clearCookie('oauth_return_to');
+
+    if (state) {
+        try {
+            const parsedState = JSON.parse(decodeURIComponent(state));
+            if (parsedState.returnTo) returnTo = sanitizeReturnTo(parsedState.returnTo, returnTo);
+        } catch {}
+    }
+
+    if (!code) {
+        return res.redirect('/login?error=' + encodeURIComponent('Autentikasi Google gagal: kode otorisasi tidak ditemukan.'));
+    }
+
     try {
-        const { code, state } = req.query;
-        if (!code) return res.redirect('/login?error=' + encodeURIComponent('Kode otorisasi Google tidak ditemukan.'));
-
-        let returnTo = '/dashboard';
-        if (state) {
-            try {
-                const decodedState = jwt.verify(String(state), config.jwtSecret);
-                returnTo = sanitizeReturnTo(decodedState.returnTo, '/dashboard');
-            } catch {}
-        }
-
-        const tokenRes = await axios.post('https://oauth2.googleapis.com/token', {
-            code: String(code),
+        const callbackUrl = getGoogleCallbackUrl(req);
+        const tokenParams = new URLSearchParams({
             client_id: GOOGLE_CLIENT_ID,
             client_secret: GOOGLE_CLIENT_SECRET,
-            redirect_uri: getGoogleCallbackUrl(req),
-            grant_type: 'authorization_code'
-        }, { timeout: 8000 });
-
-        const profileRes = await axios.get('https://www.googleapis.com/oauth2/v3/userinfo', {
-            headers: { Authorization: `Bearer ${tokenRes.data.access_token}` },
-            timeout: 8000
+            code: String(code),
+            grant_type: 'authorization_code',
+            redirect_uri: callbackUrl
         });
 
-        const email = String(profileRes.data.email || '').toLowerCase();
-        const name = String(profileRes.data.name || email.split('@')[0]);
-        const googleId = String(profileRes.data.sub || '');
-        const avatar = String(profileRes.data.picture || '');
+        const tokenResponse = await fetch('https://oauth2.googleapis.com/token', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+            body: tokenParams.toString()
+        });
+        const tokenData = await tokenResponse.json();
+
+        if (!tokenResponse.ok || !tokenData.access_token) {
+            throw new Error(tokenData.error_description || tokenData.error || 'Gagal mendapatkan access token Google.');
+        }
+
+        const userResponse = await fetch('https://www.googleapis.com/oauth2/v2/userinfo', {
+            headers: { Authorization: `Bearer ${tokenData.access_token}` }
+        });
+        const userData = await userResponse.json();
+
+        if (!userResponse.ok || !userData.email) {
+            throw new Error('Gagal mengambil profil akun Google.');
+        }
+
+        const email = userData.email.toLowerCase().trim();
+        const displayName = (userData.name || email.split('@')[0]).trim();
 
         let user = await User.findOne({ email });
         if (!user) {
-            user = await User.create({ name, email, googleId, avatar });
+            const totalUsers = await User.countDocuments();
+            user = await User.create({
+                name: displayName,
+                email,
+                googleId: String(userData.id),
+                avatar: userData.picture || '',
+                role: totalUsers === 0 ? 'admin' : 'user'
+            });
         } else {
-            await User.updateOne({ _id: user._id }, { $set: { googleId, avatar: avatar || user.avatar } });
-            invalidateUserCache(user._id, user.apiKey);
+            let dirty = false;
+            if (!user.googleId) {
+                user.googleId = String(userData.id);
+                dirty = true;
+            }
+            if (userData.picture && user.avatar !== userData.picture) {
+                user.avatar = userData.picture;
+                dirty = true;
+            }
+            if (dirty) await user.save();
         }
 
         setAuthCookie(res, user._id);
-        res.redirect(returnTo);
+        return res.redirect(returnTo);
     } catch (err) {
-        res.redirect('/login?error=' + encodeURIComponent('Gagal login dengan Google: ' + err.message));
+        console.error('Google Auth Callback Error:', err.message);
+        return res.redirect('/login?error=' + encodeURIComponent('Login Google gagal: ' + err.message));
+    }
+});
+
+app.post('/api/auth/logout', (req, res) => {
+    res.clearCookie('axp_session');
+    res.json({ status: true });
+});
+
+/* =========================================================================
+   2. PLAN CATALOG & PEMBELIAN OTOMATIS QRIS / MANUAL (WA / TELEGRAM)
+   ========================================================================= */
+app.get('/api/plans', (req, res) => {
+    res.json({
+        status: true,
+        contacts: {
+            whatsapp: config.adminWhatsapp,
+            telegram: config.adminTelegram
+        },
+        plans: PLANS
+    });
+});
+
+app.post('/api/plans/order', requireUser, async (req, res) => {
+    try {
+        const { plan, channel } = req.body;
+        if (!plan || !PLANS[plan] || plan === 'free') {
+            return res.status(400).json({ status: false, message: 'Pilih paket berbayar yang valid (Pro Merchant atau Business Scale).' });
+        }
+
+        const selectedPlan = PLANS[plan];
+        const chosenChannel = channel === 'telegram' ? 'telegram' : 'whatsapp';
+
+        let order = await PlanOrder.findOne({
+            userId: req.user._id,
+            plan,
+            status: 'pending'
+        }).sort({ createdAt: -1 });
+
+        if (!order) {
+            const orderId = 'PLN-' + Date.now() + '-' + crypto.randomBytes(2).toString('hex').toUpperCase();
+            order = await PlanOrder.create({
+                orderId,
+                userId: req.user._id,
+                userEmail: req.user.email,
+                userName: req.user.name,
+                plan,
+                planName: selectedPlan.name,
+                amount: selectedPlan.price,
+                channel: chosenChannel,
+                status: 'pending'
+            });
+        }
+
+        // Cek apakah ada Admin dengan GoPay Merchant aktif untuk auto-QRIS
+        let autoQris = null;
+        const adminMerchant = await User.findOne({
+            role: 'admin',
+            'gopayMerchant.isConnected': true,
+            'gopayMerchant.staticQris': { $ne: '' }
+        });
+
+        if (adminMerchant) {
+            let existingTrx = await Transaction.findOne({
+                userId: adminMerchant._id,
+                referenceId: `PLAN-${order.orderId}`,
+                status: 'pending',
+                expiredAt: { $gt: new Date() }
+            });
+
+            if (!existingTrx) {
+                const uniqueCode = Math.floor(Math.random() * 89) + 11;
+                const totalAmount = selectedPlan.price + uniqueCode;
+                const qrisString = convertStaticToDynamicQris(adminMerchant.gopayMerchant.staticQris, totalAmount);
+                existingTrx = await Transaction.create({
+                    invoiceId: 'INV-' + Date.now() + '-' + crypto.randomBytes(2).toString('hex').toUpperCase(),
+                    userId: adminMerchant._id,
+                    referenceId: `PLAN-${order.orderId}`,
+                    amount: selectedPlan.price,
+                    uniqueCode,
+                    totalAmount,
+                    qrisString,
+                    status: 'pending',
+                    expiredAt: new Date(Date.now() + 15 * 60 * 1000)
+                });
+            }
+
+            autoQris = {
+                invoiceId: existingTrx.invoiceId,
+                merchantName: adminMerchant.gopayMerchant.merchantName || 'ARULZXD PAY',
+                amount: existingTrx.amount,
+                uniqueCode: existingTrx.uniqueCode,
+                totalAmount: existingTrx.totalAmount,
+                qrisString: existingTrx.qrisString,
+                expiredAt: existingTrx.expiredAt
+            };
+        }
+
+        const baseUrl = getBaseUrl(req);
+
+
+        const messageText = [
+            `Halo Admin ArulzXD Pay, saya ingin membeli paket plan:`,
+            ``,
+            `• Order ID: ${order.orderId}`,
+            `• Nama Akun: ${req.user.name}`,
+            `• Email Akun: ${req.user.email}`,
+            `• Paket Dipilih: ${selectedPlan.name} (${selectedPlan.dailyQuota.toLocaleString('id-ID')} req/hari)`,
+            `• Total Harga: Rp ${selectedPlan.price.toLocaleString('id-ID')}`,
+            ``,
+            `Mohon konfirmasi agar paket otomatis aktif di akun saya.`
+        ].join('\\n');
+
+        const waUrl = `https://wa.me/${config.adminWhatsapp}?text=${encodeURIComponent(messageText)}`;
+        const tgUrl = `https://t.me/${config.adminTelegram}?text=${encodeURIComponent(messageText)}`;
+
+        res.json({
+            status: true,
+            message: 'Pesanan pembelian paket berhasil dibuat.',
+            order: {
+                orderId: order.orderId,
+                plan: order.plan,
+                planName: order.planName,
+                amount: order.amount,
+                status: order.status,
+                createdAt: order.createdAt
+            },
+            autoQris,
+            checkoutLinks: {
+                whatsapp: waUrl,
+                telegram: tgUrl,
+                messageText
+            },
+
+        });
+    } catch (err) {
+        res.status(500).json({ status: false, message: err.message });
+    }
+});
+
+app.get('/api/plans/orders', requireUser, async (req, res) => {
+    const orders = await PlanOrder.find({ userId: req.user._id }).sort({ createdAt: -1 }).limit(15);
+    res.json({ status: true, orders });
+});
+
+async function executePlanActivation(orderId, activatedBy = 'Admin') {
+    const order = await PlanOrder.findOne({ orderId: String(orderId || '').trim() });
+    if (!order) throw new Error('Order ID tidak ditemukan.');
+
+    const planSpec = PLANS[order.plan];
+    if (!planSpec) throw new Error('Paket pada order tidak valid.');
+
+    const user = await User.findById(order.userId);
+    if (!user) throw new Error('User pemilik order tidak ditemukan.');
+
+    if (order.status !== 'paid') {
+        order.status = 'paid';
+        order.activatedBy = activatedBy;
+        order.paidAt = new Date();
+        await order.save();
+    }
+
+    const currentExpiry = user.plan === order.plan && user.planExpiredAt && new Date(user.planExpiredAt).getTime() > Date.now()
+        ? new Date(user.planExpiredAt).getTime()
+        : Date.now();
+
+    user.plan = order.plan;
+    user.dailyQuotaLimit = planSpec.dailyQuota;
+    user.planExpiredAt = new Date(currentExpiry + (planSpec.durationDays || 30) * 24 * 60 * 60 * 1000);
+    await user.save();
+
+    return { order, user, planSpec };
+}
+
+app.get('/api/admin/plans/activate', (_req, res) => res.status(405).send('Gunakan POST dengan header X-Admin-Key.'));
+
+app.post('/api/admin/plans/activate', async (req, res) => {
+    try {
+        const adminKey = req.headers['x-admin-key'] || req.body.adminKey;
+        if (!adminKey || adminKey !== config.adminSecretKey) {
+            return res.status(403).json({ status: false, message: 'Admin Secret Key tidak valid.' });
+        }
+        const { orderId, activatedBy } = req.body;
+        const { order, user, planSpec } = await executePlanActivation(orderId, activatedBy || 'Admin API');
+        res.json({
+            status: true,
+            message: `Paket ${planSpec.name} otomatis diaktifkan untuk ${user.email}.`,
+            order,
+            userPlan: {
+                plan: user.plan,
+                dailyQuotaLimit: user.dailyQuotaLimit,
+                planExpiredAt: user.planExpiredAt
+            }
+        });
+    } catch (err) {
+        res.status(400).json({ status: false, message: err.message });
     }
 });
 
 /* =========================================================================
-   DASHBOARD, PLANS, TRANSACTIONS & PROFILE ROUTES (PARALLEL + LEAN + CACHED)
+   3. DASHBOARD, PROFILE, MERCHANT LINKING (OTP / PASSWORD / TOKEN)
    ========================================================================= */
-app.get('/api/plans', (_req, res) => {
-    res.json({ status: true, plans: PLANS });
+app.get('/api/dashboard/me', requireUser, async (req, res) => {
+    const u = req.user;
+
+    // Otomatis cek transaksi pending milik user saat dashboard dibuka/di-refresh
+    if (u.gopayMerchant?.isConnected) {
+        const pendingList = await Transaction.find({ userId: u._id, status: 'pending' }).limit(5);
+        for (const pTrx of pendingList) {
+            await verifySingleTransaction(u, pTrx).catch(() => {});
+        }
+    }
+
+    const recentTransactions = await Transaction.find({ userId: u._id }).sort({ createdAt: -1 }).limit(15);
+    const planOrders = await PlanOrder.find({ userId: u._id }).sort({ createdAt: -1 }).limit(10);
+
+    const totalPaidAgg = await Transaction.aggregate([
+        { $match: { userId: u._id, status: 'paid' } },
+        { $group: { _id: null, totalVolume: { $sum: '$totalAmount' }, count: { $sum: 1 } } }
+    ]);
+
+    const sevenDaysAgo = new Date(Date.now() - 6 * 24 * 60 * 60 * 1000);
+    sevenDaysAgo.setHours(0, 0, 0, 0);
+    const dailyLogs = await ApiLog.aggregate([
+        { $match: { userId: u._id, createdAt: { $gte: sevenDaysAgo } } },
+        {
+            $group: {
+                _id: { $dateToString: { format: '%Y-%m-%d', date: '$createdAt' } },
+                requests: { $sum: 1 },
+                avgLatency: { $avg: '$latencyMs' },
+                errors: { $sum: { $cond: [{ $gte: ['$statusCode', 400] }, 1, 0] } }
+            }
+        },
+        { $sort: { _id: 1 } }
+    ]);
+
+    const recentLogs = await ApiLog.find({ userId: u._id }).sort({ createdAt: -1 }).limit(20);
+
+    res.json({
+        status: true,
+        user: {
+            id: u._id,
+            name: u.name,
+            email: u.email,
+            avatar: u.avatar,
+            role: u.role,
+            plan: u.plan,
+            planInfo: PLANS[u.plan],
+            planExpiredAt: u.planExpiredAt,
+            premiumFeatures: { customQrisBackground: isPremiumActive(u) },
+            premiumQrisBackground: u.premiumQrisBackground || '',
+            premiumQrisTheme: u.premiumQrisTheme || 1,
+            integrationFeePercent: u.integrationFeePercent || 0,
+            dailyQuotaLimit: u.dailyQuotaLimit,
+            dailyQuotaUsed: u.dailyQuotaUsed,
+            apiKey: u.apiKey,
+            webhookUrl: u.webhookUrl,
+            webhookSecret: u.webhookSecret,
+            createdAt: u.createdAt,
+            gopayMerchant: {
+                isConnected: u.gopayMerchant.isConnected,
+                phoneNumber: u.gopayMerchant.phoneNumber,
+                merchantId: u.gopayMerchant.merchantId,
+                merchantName: u.gopayMerchant.merchantName,
+                hasStaticQris: Boolean(u.gopayMerchant.staticQris)
+            }
+        },
+        plans: PLANS,
+        planContacts: {
+            whatsapp: config.adminWhatsapp,
+            telegram: config.adminTelegram
+        },
+        planOrders,
+        summary: {
+            totalVolume: totalPaidAgg[0]?.totalVolume || 0,
+            totalPaidCount: totalPaidAgg[0]?.count || 0
+        },
+        recentTransactions,
+        dailyLogs,
+        recentLogs
+    });
 });
 
-app.get('/api/dashboard/me', requireUser, async (req, res) => {
+app.post('/api/dashboard/transactions/:invoiceId/check', requireUser, async (req, res) => {
     try {
-        const uid = req.user._id;
-        const cacheKey = `dash:${uid}`;
-        const cachedPayload = memCache.get(cacheKey);
-        if (cachedPayload) {
-            return res.json(cachedPayload);
-        }
+        const trx = await Transaction.findOne({ invoiceId: req.params.invoiceId, userId: req.user._id });
+        if (!trx) return res.status(404).json({ status: false, message: 'Transaksi tidak ditemukan.' });
 
-        const sevenDaysAgo = new Date(Date.now() - 6 * 24 * 60 * 60 * 1000);
-        sevenDaysAgo.setUTCHours(0, 0, 0, 0);
-
-        // Eksekusi semua query MongoDB secara PARALEL (Promise.all) + .lean()
-        const [
-            paidStats,
-            recentTransactions,
-            dailyLogs,
-            recentLogs,
-            planOrders
-        ] = await Promise.all([
-            Transaction.aggregate([
-                { $match: { userId: uid, status: 'paid' } },
-                {
-                    $group: {
-                        _id: null,
-                        totalVolume: { $sum: '$totalAmount' },
-                        totalPaidCount: { $sum: 1 }
-                    }
-                }
-            ]),
-            Transaction.find({ userId: uid })
-                .sort({ createdAt: -1 })
-                .limit(20)
-                .lean(),
-            ApiLog.aggregate([
-                { $match: { userId: uid, createdAt: { $gte: sevenDaysAgo } } },
-                {
-                    $group: {
-                        _id: { $dateToString: { format: '%Y-%m-%d', date: '$createdAt' } },
-                        requests: { $sum: 1 }
-                    }
-                },
-                { $sort: { _id: 1 } }
-            ]),
-            ApiLog.find({ userId: uid })
-                .sort({ createdAt: -1 })
-                .limit(20)
-                .lean(),
-            PlanOrder.find({ userId: uid })
-                .select('-qrisString')
-                .sort({ createdAt: -1 })
-                .limit(10)
-                .lean()
-        ]);
-
-        const summary = {
-            totalVolume: paidStats[0]?.totalVolume || 0,
-            totalPaidCount: paidStats[0]?.totalPaidCount || 0
-        };
-
-        const responsePayload = {
+        await verifySingleTransaction(req.user, trx);
+        res.json({
             status: true,
-            user: formatUserResponse(req.user),
-            summary,
-            recentTransactions,
-            dailyLogs,
-            recentLogs,
-            planOrders
-        };
-
-        // Cache 5 detik untuk mencegah lonjakan query saat dashboard/tab berpindah cepat
-        memCache.set(cacheKey, responsePayload, 5000);
-        res.json(responsePayload);
+            transaction: trx,
+            message: trx.status === 'paid' ? 'Pembayaran ditemukan & LUNAS!' : `Status saat ini: ${trx.status.toUpperCase()}`
+        });
     } catch (err) {
         res.status(500).json({ status: false, message: err.message });
     }
 });
 
 app.get('/api/transactions', requireUser, async (req, res) => {
+    const page = Math.max(1, Math.min(10000, Number(req.query.page) || 1));
+    const limit = Math.max(1, Math.min(50, Number(req.query.limit) || 20));
+    const [items, total] = await Promise.all([
+        Transaction.find({ userId: req.user._id }).sort({ createdAt: -1 }).skip((page - 1) * limit).limit(limit).select('-qrisString'),
+        Transaction.countDocuments({ userId: req.user._id })
+    ]);
+    res.json({ status: true, page, limit, total, transactions: items });
+});
+
+app.post('/api/profile/update', requireUser, async (req, res) => {
     try {
-        const page = Math.max(1, parseInt(req.query.page, 10) || 1);
-        const limit = Math.min(50, Math.max(1, parseInt(req.query.limit, 10) || 20));
-        const skip = (page - 1) * limit;
-
-        const [transactions, total] = await Promise.all([
-            Transaction.find({ userId: req.user._id })
-                .sort({ createdAt: -1 })
-                .skip(skip)
-                .limit(limit)
-                .lean(),
-            Transaction.countDocuments({ userId: req.user._id })
-        ]);
-
-        res.json({ status: true, transactions, total, page, limit });
+        const { name, newPassword } = req.body;
+        if (name && String(name).trim().length >= 2) {
+            req.user.name = String(name).trim();
+        }
+        if (newPassword) {
+            if (String(newPassword).length < 6) {
+                return res.status(400).json({ status: false, message: 'Password baru minimal 6 karakter.' });
+            }
+            req.user.passwordHash = await bcrypt.hash(String(newPassword), 10);
+        }
+        await req.user.save();
+        res.json({ status: true, message: 'Profil berhasil diperbarui.' });
     } catch (err) {
         res.status(500).json({ status: false, message: err.message });
     }
 });
 
-app.post('/api/dashboard/settings', requireUser, async (req, res) => {
-    try {
-        const updates = {};
-        if (typeof req.body.name === 'string' && req.body.name.trim().length >= 2) {
-            updates.name = req.body.name.trim();
-        }
-        if (typeof req.body.webhookUrl === 'string') {
-            const rawUrl = req.body.webhookUrl.trim();
-            updates.webhookUrl = rawUrl ? await assertSafeWebhook(rawUrl) : '';
-        }
-        if (req.body.regenerateApiKey) {
-            updates.apiKey = 'axp_live_' + crypto.randomBytes(20).toString('hex');
-        }
-
-        const updated = await User.findByIdAndUpdate(req.user._id, { $set: updates }, { new: true }).lean();
-        invalidateUserCache(req.user._id, req.user.apiKey);
-        if (updated?.apiKey) invalidateUserCache(req.user._id, updated.apiKey);
-
-        res.json({
-            status: true,
-            message: 'Pengaturan berhasil disimpan.',
-            apiKey: updated?.apiKey
-        });
-    } catch (err) {
-        res.status(400).json({ status: false, message: err.message });
-    }
-});
-
-app.post('/api/dashboard/plan', requireUser, async (req, res) => {
-    try {
-        const plan = String(req.body.plan || '');
-        if (plan !== 'free') {
-            return res.status(400).json({ status: false, message: 'Gunakan checkout paket untuk upgrade ke paket berbayar.' });
-        }
-        await User.updateOne(
-            { _id: req.user._id },
-            { $set: { plan: 'free', dailyQuotaLimit: PLANS.free.dailyQuota, dailyQuotaUsed: 0, quotaLimit: PLANS.free.quota, quotaUsed: 0, planExpiredAt: null, planReminderSentAt: null } }
-        );
-        invalidateUserCache(req.user._id, req.user.apiKey);
-        res.json({ status: true, message: 'Berhasil beralih ke paket Free.' });
-    } catch (err) {
-        res.status(500).json({ status: false, message: err.message });
-    }
-});
-
-async function sendAccountEmail(to, subject, html) {
-    const smtp = config.smtp;
-    if (!smtp.host || !smtp.user || !smtp.pass || !smtp.from) {
-        return { sent: false, reason: 'SMTP belum dikonfigurasi.' };
-    }
-    const transporter = nodemailer.createTransport({
-        host: smtp.host, port: smtp.port, secure: smtp.secure,
-        auth: { user: smtp.user, pass: smtp.pass }
-    });
-    await transporter.sendMail({ from: smtp.from, to, subject, html });
-    return { sent: true };
-}
-
-async function activatePlanOrder(order) {
-    const claimed = await PlanOrder.findOneAndUpdate(
-        { _id: order._id, status: 'pending' },
-        { $set: { status: 'paid', paidAt: new Date() } },
-        { new: true }
-    );
-    if (!claimed) return false;
-    const planObj = PLANS[claimed.plan];
-    const expiresAt = new Date(Date.now() + planObj.durationDays * 86400000);
-    const user = await User.findByIdAndUpdate(claimed.userId, {
-        $set: {
-            plan: claimed.plan,
-            dailyQuotaLimit: planObj.dailyQuota,
-            dailyQuotaUsed: 0,
-            quotaLimit: planObj.quota,
-            quotaUsed: 0,
-            planExpiredAt: expiresAt,
-            planReminderSentAt: null
-        }
-    }, { new: true }).lean();
-    if (user) {
-        invalidateUserCache(user._id, user.apiKey);
-        sendAccountEmail(user.email, `Paket ${planObj.name} aktif - ArulzXD Pay`,
-            `<div style="font-family:Arial,sans-serif;max-width:560px;margin:auto;padding:24px"><h2>Pembayaran berhasil</h2><p>Halo ${String(user.name).replace(/[<>]/g,'')}, paket <b>${planObj.name}</b> sudah aktif.</p><p>Kuota: ${planObj.quota.toLocaleString('id-ID')} request<br>Masa aktif: ${planObj.durationDays} hari<br>Berakhir: ${expiresAt.toLocaleString('id-ID')}</p><p>Invoice: ${claimed.orderId}</p><a href="${config.appUrl}/dashboard">Buka dashboard</a></div>`
-        ).catch(() => {});
-    }
-    return true;
-}
-
-async function handleCreatePlanOrder(req, res) {
-    try {
-        const planKey = String(req.body.plan || '').toLowerCase();
-        const planObj = PLANS[planKey];
-        if (!planObj || planKey === 'free') {
-            return res.status(400).json({ status: false, error_code: 'INVALID_PLAN', message: 'Paket berbayar tidak valid.' });
-        }
-        const adminUser = await User.findOne({ email: config.adminEmail }).select('+gopayMerchant.accessToken +gopayMerchant.refreshToken').lean();
-        if (!adminUser?.gopayMerchant?.isConnected || !adminUser?.gopayMerchant?.staticQris) {
-            return res.status(503).json({ status: false, error_code: 'PAYMENT_UNAVAILABLE', message: `Payment gateway belum siap. Hubungkan GoPay Merchant pada akun admin ${config.adminEmail}.` });
-        }
-        const orderId = `PLN-${Date.now()}-${crypto.randomBytes(3).toString('hex').toUpperCase()}`;
-        const uniqueCode = 0;
-        const feeAmount = Math.round(planObj.price * 0.007) + 200;
-        const totalAmount = planObj.price + feeAmount;
-        const expiredAt = new Date(Date.now() + 15 * 60 * 1000);
-        const qrisString = convertStaticToDynamicQris(adminUser.gopayMerchant.staticQris, totalAmount);
-        const qrDataUrl = await QRCode.toDataURL(qrisString, { width: 420, margin: 2, errorCorrectionLevel: 'M' });
-        const order = await PlanOrder.create({
-            orderId, userId: req.user._id, userEmail: req.user.email,
-            plan: planKey, planName: planObj.name, amount: planObj.price, feeAmount, uniqueCode, totalAmount,
-            channel: 'qris', status: 'pending', qrisString, expiredAt
-        });
-        res.status(201).json({
-            status: true, message: 'Invoice langganan berhasil dibuat. Scan QRIS dan periksa status pembayaran.',
-            order: { orderId, plan: planKey, planName: planObj.name, amount: planObj.price, feeAmount, uniqueCode, totalAmount, status: 'pending', expiredAt },
-            payment: { method: 'QRIS', qrisString, qrDataUrl }
-        });
-    } catch (err) {
-        res.status(500).json({ status: false, error_code: 'PLAN_ORDER_CREATE_FAILED', message: 'Gagal membuat invoice langganan.', detail: err.message });
-    }
-}
-app.post('/api/plans/order', requireUser, handleCreatePlanOrder);
-app.post('/api/dashboard/plan/order', requireUser, handleCreatePlanOrder);
-
-app.get('/api/plans/orders', requireUser, asyncHandler(async (req, res) => {
-    const orders = await PlanOrder.find({ userId: req.user._id }).sort({ createdAt: -1 }).limit(30)
-        .select('-qrisString').lean();
-    res.json({ status: true, orders });
-}));
-
-app.post('/api/plans/order/:orderId/check', requireUser, async (req, res) => {
-    try {
-        const order = await PlanOrder.findOne({ orderId: String(req.params.orderId), userId: req.user._id });
-        if (!order) return res.status(404).json({ status: false, error_code: 'ORDER_NOT_FOUND', message: 'Pesanan tidak ditemukan.' });
-        if (order.status === 'pending' && order.expiredAt && order.expiredAt <= new Date()) {
-            await PlanOrder.updateOne({ _id: order._id, status: 'pending' }, { $set: { status: 'expired' } });
-            order.status = 'expired';
-            return res.json({ status: true, message: 'Invoice kedaluwarsa.', order: { orderId: order.orderId, status: order.status } });
-        }
-        if (order.status === 'pending') {
-            const adminUser = await User.findOne({ email: config.adminEmail }).lean();
-            if (!adminUser?.gopayMerchant?.isConnected) {
-                return res.status(503).json({ status: false, error_code: 'PAYMENT_CHECK_UNAVAILABLE', message: 'Akun merchant admin belum terhubung.' });
-            }
-            const payment = await checkGopayIncomingPayment(adminUser, {
-                totalAmount: order.totalAmount || (order.amount + (order.uniqueCode || 0)), amount: order.totalAmount || order.amount, createdAt: order.createdAt
-            });
-            if (payment.paid) {
-                order.gopayRefId = payment.refId || '';
-                await order.save();
-                const activated = await activatePlanOrder(order);
-                order.status = activated ? 'paid' : (await PlanOrder.findById(order._id).lean()).status;
-                if (activated) return res.json({ status: true, message: 'Pembayaran berhasil dan paket telah aktif.', order: { orderId: order.orderId, status: 'paid', plan: order.plan } });
-            }
-        }
-        const fresh = await PlanOrder.findById(order._id).select('-qrisString').lean();
-        return res.json({ status: true, message: fresh.status === 'paid' ? 'Pembayaran telah lunas.' : 'Pembayaran belum terdeteksi.', order: fresh });
-    } catch (err) {
-        res.status(500).json({ status: false, error_code: 'PLAN_STATUS_CHECK_FAILED', message: 'Gagal memeriksa pembayaran.', detail: err.message });
-    }
-});
-
-app.post('/api/plans/order/:orderId/cancel', requireUser, asyncHandler(async (req, res) => {
-    const order = await PlanOrder.findOneAndUpdate(
-        { orderId: String(req.params.orderId), userId: req.user._id, status: 'pending' },
-        { $set: { status: 'cancelled' } }, { new: true }
-    );
-    if (!order) return res.status(409).json({ status: false, error_code: 'ORDER_NOT_CANCELLABLE', message: 'Pesanan tidak ditemukan atau sudah tidak berstatus pending.' });
-    res.json({ status: true, message: 'Pesanan berhasil dibatalkan.', order: { orderId: order.orderId, status: order.status } });
-}));
-
-app.get('/api/plans/order/:orderId/qris.png', requireUser, asyncHandler(async (req, res) => {
-    const order = await PlanOrder.findOne({ orderId: String(req.params.orderId), userId: req.user._id }).select('+qrisString').lean();
-    if (!order || !order.qrisString) return res.status(404).json({ status: false, message: 'QRIS pesanan tidak tersedia.' });
-    const png = await QRCode.toBuffer(order.qrisString, { type: 'png', width: 640, margin: 3, errorCorrectionLevel: 'M' });
-    res.setHeader('Content-Type', 'image/png');
-    res.setHeader('Content-Disposition', `attachment; filename="${order.orderId}.png"`);
-    res.send(png);
-}));
-
-app.post('/api/dashboard/transactions/:invoiceId/check', requireUser, async (req, res) => {
-    try {
-        const trx = await Transaction.findOne({
-            invoiceId: String(req.params.invoiceId),
-            userId: req.user._id
-        });
-        if (!trx) {
-            return res.status(404).json({ status: false, message: 'Transaksi tidak ditemukan.' });
-        }
-
-        if (trx.status === 'pending' && new Date(trx.expiredAt).getTime() <= Date.now()) {
-            trx.status = 'expired';
-            await trx.save();
-            invalidateUserCache(req.user._id, req.user.apiKey);
-            return res.json({ status: true, message: 'Invoice sudah kedaluwarsa.', transaction: trx });
-        }
-
-        if (trx.status === 'pending') {
-            const check = await checkGopayIncomingPayment(req.user, trx);
-            if (check.paid) {
-                trx.status = 'paid';
-                trx.paidAt = new Date();
-                trx.gopayRefId = check.refId || '';
-                await trx.save();
-                invalidateUserCache(req.user._id, req.user.apiKey);
-                triggerMerchantWebhook(req.user, trx);
-                return res.json({ status: true, message: 'Pembayaran LUNAS terdeteksi!', transaction: trx });
-            }
-        }
-
-        res.json({
-            status: true,
-            message: trx.status === 'paid' ? 'Transaksi sudah lunas.' : 'Belum ada mutasi masuk yang cocok.',
-            transaction: trx
-        });
-    } catch (err) {
-        res.status(500).json({ status: false, message: err.message });
-    }
-});
-
-// Background polling efisien: batasi maksimal 5 pending terbaru & cek batch
-app.get('/api/dashboard/invoices/poll-background', requireUser, async (req, res) => {
-    try {
-        const pendingList = await Transaction.find({
-            userId: req.user._id,
-            status: 'pending'
-        })
-            .sort({ createdAt: -1 })
-            .limit(5);
-
-        if (!pendingList.length) {
-            return res.json({ status: true, updates: [] });
-        }
-
-        const updates = [];
-        const now = Date.now();
-
-        for (const trx of pendingList) {
-            if (new Date(trx.expiredAt).getTime() <= now) {
-                trx.status = 'expired';
-                await trx.save();
-                updates.push({ invoiceId: trx.invoiceId, status: 'expired' });
-                continue;
-            }
-
-            const check = await checkGopayIncomingPayment(req.user, trx);
-            if (check.paid) {
-                trx.status = 'paid';
-                trx.paidAt = new Date();
-                trx.gopayRefId = check.refId || '';
-                await trx.save();
-                updates.push({ invoiceId: trx.invoiceId, status: 'paid' });
-                triggerMerchantWebhook(req.user, trx);
-            }
-        }
-
-        if (updates.length > 0) {
-            invalidateUserCache(req.user._id, req.user.apiKey);
-        }
-
-        res.json({ status: true, updates });
-    } catch (err) {
-        res.status(500).json({ status: false, message: err.message });
-    }
-});
-
-/* =========================================================================
-   PROFILE QRIS IMAGE UPLOAD, CANVAS & INTEGRATION SETTINGS
-   ========================================================================= */
-app.post('/api/profile/qris-image', requireUser, uploadLimiter, imageUpload.single('image'), async (req, res) => {
-    try {
-        if (!req.file) {
-            return res.status(400).json({ status: false, message: 'File gambar QRIS wajib diunggah.' });
-        }
-        const { data, info } = await sharp(req.file.buffer)
-            .ensureAlpha()
-            .raw()
-            .toBuffer({ resolveWithObject: true });
-
-        const decodedQr = jsQR(new Uint8ClampedArray(data), info.width, info.height);
-        if (!decodedQr?.data) {
-            return res.status(400).json({ status: false, message: 'Kode QR tidak terbaca dari gambar tersebut.' });
-        }
-
-        const qrisString = decodedQr.data.trim();
-        const infoQris = decodeQrisPayload(qrisString);
-        if (!infoQris.isValidCrc) {
-            return res.status(400).json({ status: false, message: 'Checksum CRC16 QRIS tidak valid.' });
-        }
-
-        await User.updateOne(
-            { _id: req.user._id },
-            {
-                $set: {
-                    'gopayMerchant.staticQris': qrisString,
-                    'gopayMerchant.merchantName': infoQris.merchantName || req.user.gopayMerchant?.merchantName || 'ARULZXD PAY',
-                    'gopayMerchant.merchantCity': infoQris.merchantCity || ''
-                }
-            }
-        );
-        invalidateUserCache(req.user._id, req.user.apiKey);
-
-        res.json({
-            status: true,
-            qrisString,
-            merchantName: infoQris.merchantName,
-            merchantCity: infoQris.merchantCity
-        });
-    } catch (err) {
-        res.status(400).json({ status: false, message: err.message });
-    }
-});
 
 app.post('/api/profile/integration', requireUser, async (req, res) => {
     try {
-        const feePercent = Math.min(20, Math.max(0, Number(req.body.feePercent || 0)));
-        const rawWebhook = String(req.body.webhookUrl || '').trim();
-        const webhookUrl = rawWebhook ? await assertSafeWebhook(rawWebhook) : '';
+        const fee = Number(req.body.feePercent ?? 0);
+        if (!Number.isFinite(fee) || fee < 0 || fee > 20) return res.status(400).json({ status: false, message: 'Fee integrasi harus 0 sampai 20 persen.' });
+        const webhook = String(req.body.webhookUrl || '').trim();
+        if (webhook) await assertSafeWebhook(webhook);
+        req.user.integrationFeePercent = fee;
+        req.user.webhookUrl = webhook;
+        await req.user.save();
+        res.json({ status: true, message: 'Pengaturan integrasi tersimpan.' });
+    } catch (err) { res.status(400).json({ status: false, message: err.message }); }
+});
 
-        await User.updateOne(
-            { _id: req.user._id },
-            { $set: { integrationFeePercent: feePercent, webhookUrl } }
-        );
-        invalidateUserCache(req.user._id, req.user.apiKey);
+const isPremiumActive = (user) => user.plan !== 'free' && (!user.planExpiredAt || new Date(user.planExpiredAt).getTime() > Date.now());
 
-        res.json({ status: true, message: 'Pengaturan integrasi & fee berhasil disimpan.' });
+// Upload foto QRIS Merchant -> decode QR -> simpan sebagai string QRIS tervalidasi.
+app.post('/api/profile/qris-image', requireUser, uploadLimiter, imageUpload.single('image'), async (req, res) => {
+    try {
+        if (!req.file) return res.status(400).json({ status: false, message: 'Pilih gambar QRIS terlebih dahulu.' });
+        const { data, info } = await sharp(req.file.buffer).rotate().resize({ width: 1800, height: 1800, fit: 'inside', withoutEnlargement: true }).toColourspace('srgb').ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+        const decoded = jsQR(new Uint8ClampedArray(data), info.width, info.height, { inversionAttempts: 'attemptBoth' });
+        if (!decoded?.data) return res.status(422).json({ status: false, message: 'QR tidak terbaca. Unggah foto QRIS yang jelas dan tidak terpotong.' });
+        const qr = decoded.data.trim();
+        if (!qr.startsWith('000201')) return res.status(422).json({ status: false, message: 'QR yang ditemukan bukan QRIS EMVCo.' });
+        const details = decodeQrisPayload(qr);
+        if (!details.isValidCrc) return res.status(422).json({ status: false, message: 'Checksum QRIS tidak valid. Pastikan gambar QR asli.' });
+        req.user.gopayMerchant.staticQris = qr;
+        if (details.merchantName && details.merchantName !== 'MERCHANT') req.user.gopayMerchant.merchantName = details.merchantName;
+        await req.user.save();
+        res.json({ status: true, message: 'QRIS berhasil dibaca dan disimpan.', qrisString: qr, merchantName: details.merchantName, merchantCity: details.merchantCity });
     } catch (err) {
-        res.status(400).json({ status: false, message: err.message });
+        res.status(400).json({ status: false, message: err.message || 'Gagal membaca gambar QRIS.' });
     }
 });
 
-/* =========================================================================
-   MERCHANT GOBIZ CONNECTION ROUTES
-   ========================================================================= */
+// Background QRIS premium: image disimpan terkompresi, bukan URL eksternal.
+app.post('/api/profile/qris-background', requireUser, uploadLimiter, imageUpload.single('image'), async (req, res) => {
+    try {
+        if (!isPremiumActive(req.user)) return res.status(403).json({ status: false, requiresPurchase: true, message: 'Custom background QRIS hanya tersedia untuk pelanggan Pro/Business aktif.' });
+        if (!req.file) return res.status(400).json({ status: false, message: 'Pilih gambar background.' });
+        const optimized = await sharp(req.file.buffer).rotate().resize({ width: 1400, height: 1400, fit: 'inside', withoutEnlargement: true }).webp({ quality: 78 }).toBuffer();
+        if (optimized.length > 700 * 1024) return res.status(413).json({ status: false, message: 'Ukuran hasil gambar terlalu besar.' });
+        req.user.premiumQrisBackground = `data:image/webp;base64,${optimized.toString('base64')}`;
+        await req.user.save();
+        res.json({ status: true, message: 'Custom background QRIS berhasil disimpan.' });
+    } catch (err) { res.status(400).json({ status: false, message: err.message }); }
+});
+const QRIS_CANVAS_THEMES = {
+    1: { name: 'Deposit Original', bg: '#FAF9F2', accent: '#FFDF4F', secondary: '#1AE5FF', tertiary: '#FF4D6D', ink: '#111111', pattern: 'grid' },
+    2: { name: 'Emerald Grid', bg: '#E8F5EF', accent: '#087653', secondary: '#B7E4D1', tertiary: '#063F32', ink: '#082B22', pattern: 'grid' },
+    3: { name: 'Cyber Neon', bg: '#101827', accent: '#1AE5FF', secondary: '#D896FF', tertiary: '#FF4D6D', ink: '#FFFFFF', pattern: 'dots' },
+    4: { name: 'Sunset Pop', bg: '#FFF0E8', accent: '#FF704D', secondary: '#FFCF5A', tertiary: '#FF4D8D', ink: '#24120F', pattern: 'diagonal' },
+    5: { name: 'Lavender', bg: '#F5E9FF', accent: '#B68AE8', secondary: '#E2C8FF', tertiary: '#7953B8', ink: '#251A35', pattern: 'dots' },
+    6: { name: 'Ocean Blue', bg: '#EAF8FF', accent: '#1477B8', secondary: '#65C7E8', tertiary: '#063970', ink: '#09263B', pattern: 'waves' },
+    7: { name: 'Mono Editorial', bg: '#F4F4F1', accent: '#111111', secondary: '#D7D7D2', tertiary: '#777777', ink: '#111111', pattern: 'grid' },
+    8: { name: 'Tropical', bg: '#F0FFE5', accent: '#8BD34A', secondary: '#54D6B0', tertiary: '#167B64', ink: '#102D22', pattern: 'dots' },
+    9: { name: 'Royal Gold', bg: '#F8F1DE', accent: '#C49A3A', secondary: '#E8D08A', tertiary: '#101D3B', ink: '#101D3B', pattern: 'diagonal' },
+    10: { name: 'Paper Craft', bg: '#F4EAD5', accent: '#FFDF4F', secondary: '#D896FF', tertiary: '#FF4D6D', ink: '#171717', pattern: 'grid' }
+};
+
+function qrisThemeSvg(themeId, merchantName) {
+    const t = QRIS_CANVAS_THEMES[themeId] || QRIS_CANVAS_THEMES[1];
+    const escapedName = String(merchantName || 'ARULZXD PAY').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])).slice(0, 48);
+    const pattern = t.pattern === 'dots'
+        ? `<pattern id="p" width="34" height="34" patternUnits="userSpaceOnUse"><circle cx="5" cy="5" r="3" fill="${t.ink}" opacity=".13"/></pattern>`
+        : t.pattern === 'diagonal'
+            ? `<pattern id="p" width="36" height="36" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><path d="M0 0V36" stroke="${t.ink}" stroke-width="5" opacity=".09"/></pattern>`
+            : `<pattern id="p" width="42" height="42" patternUnits="userSpaceOnUse"><path d="M42 0H0V42" fill="none" stroke="${t.ink}" stroke-width="2" opacity=".08"/></pattern>`;
+    const decorations = themeId === 1
+        ? `<path d="M0 0H470L0 470Z" fill="${t.secondary}" stroke="${t.ink}" stroke-width="10"/><path d="M0 0H240L0 240Z" fill="${t.accent}" stroke="${t.ink}" stroke-width="10"/><path d="M1200 1700H730L1200 1230Z" fill="${t.tertiary}" stroke="${t.ink}" stroke-width="10"/><path d="M1200 1700H960L1200 1460Z" fill="#2CE875" stroke="${t.ink}" stroke-width="10"/>`
+        : themeId === 2 ? `<circle cx="1080" cy="180" r="300" fill="${t.secondary}"/><path d="M0 1300L420 1700H0Z" fill="${t.accent}"/>`
+        : themeId === 3 ? `<circle cx="1020" cy="260" r="230" fill="none" stroke="${t.accent}" stroke-width="28"/><path d="M0 1320L420 1700H0Z" fill="${t.secondary}"/>`
+        : themeId === 4 ? `<circle cx="1050" cy="170" r="300" fill="${t.secondary}"/><path d="M0 1450L400 1700H0Z" fill="${t.tertiary}"/>`
+        : themeId === 5 ? `<circle cx="1050" cy="190" r="280" fill="${t.secondary}"/><path d="M0 1360L360 1700H0Z" fill="${t.accent}"/>`
+        : themeId === 6 ? `<path d="M0 300Q300 120 600 300T1200 300V0H0Z" fill="${t.secondary}"/><path d="M0 1500Q300 1320 600 1500T1200 1500V1700H0Z" fill="${t.tertiary}"/>`
+        : themeId === 7 ? `<rect x="0" y="0" width="1200" height="210" fill="${t.accent}"/><rect x="0" y="1490" width="1200" height="210" fill="${t.accent}"/>`
+        : themeId === 8 ? `<circle cx="1040" cy="190" r="270" fill="${t.secondary}"/><circle cx="100" cy="1550" r="280" fill="${t.accent}"/>`
+        : themeId === 9 ? `<path d="M0 0H1200V260H0Z" fill="${t.tertiary}"/><path d="M0 1440H1200V1700H0Z" fill="${t.accent}"/>`
+        : `<path d="M0 0H480L0 480Z" fill="${t.accent}"/><path d="M1200 1700H720L1200 1220Z" fill="${t.secondary}"/><rect x="820" y="0" width="380" height="180" fill="${t.tertiary}"/>`;
+    return Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1700" viewBox="0 0 1200 1700"><defs>${pattern}</defs><rect width="1200" height="1700" fill="${t.bg}"/><rect width="1200" height="1700" fill="url(#p)"/>${decorations}<rect x="58" y="58" width="1084" height="1584" fill="${t.bg}" stroke="${t.ink}" stroke-width="12"/><rect x="58" y="58" width="1084" height="230" fill="${t.accent}" stroke="${t.ink}" stroke-width="12"/><text x="600" y="145" text-anchor="middle" font-family="Arial,sans-serif" font-size="58" font-weight="900" fill="${t.ink}">QRIS PEMBAYARAN</text><text x="600" y="215" text-anchor="middle" font-family="Arial,sans-serif" font-size="26" font-weight="800" fill="${t.ink}">SCAN &amp; PAY · ${t.name.toUpperCase()}</text><rect x="125" y="330" width="950" height="120" fill="#FFFFFF" stroke="${t.ink}" stroke-width="8"/><text x="165" y="382" font-family="Arial,sans-serif" font-size="22" font-weight="800" fill="#555">MERCHANT</text><text x="165" y="420" font-family="Arial,sans-serif" font-size="34" font-weight="900" fill="#111">${escapedName}</text><rect x="300" y="510" width="600" height="600" fill="#FFFFFF" stroke="${t.ink}" stroke-width="12"/><text x="600" y="1180" text-anchor="middle" font-family="Arial,sans-serif" font-size="34" font-weight="900" fill="${t.ink}">SCAN QR CODE UNTUK MEMBAYAR</text><path d="M130 1250H1070" stroke="${t.ink}" stroke-width="6" stroke-dasharray="18 14"/><text x="600" y="1340" text-anchor="middle" font-family="Arial,sans-serif" font-size="25" font-weight="800" fill="${t.ink}">MENDUKUNG E-WALLET &amp; MOBILE BANKING</text><text x="600" y="1510" text-anchor="middle" font-family="Arial,sans-serif" font-size="25" font-weight="900" fill="${t.ink}">ARULZXD PAY · PEMBAYARAN DIGITAL</text><text x="600" y="1570" text-anchor="middle" font-family="Arial,sans-serif" font-size="18" font-weight="700" fill="${t.ink}">Simpan bukti pembayaran setelah transaksi berhasil</text></svg>`);
+}
+
+app.post('/api/profile/qris-canvas', requireUser, async (req, res) => {
+    try {
+        if (!isPremiumActive(req.user)) return res.status(403).json({ status: false, requiresPurchase: true, message: 'Canvas QRIS hanya tersedia untuk Pro/Business aktif.' });
+        const qris = req.user.gopayMerchant?.staticQris;
+        if (!qris) return res.status(400).json({ status: false, message: 'QRIS Merchant belum tersedia. Upload gambar QRIS terlebih dahulu.' });
+        if (!decodeQrisPayload(qris).isValidCrc) return res.status(400).json({ status: false, message: 'Checksum QRIS Merchant tidak valid.' });
+        const themeId = Math.max(1, Math.min(10, Number.parseInt(req.body?.themeId, 10) || 1));
+        const theme = QRIS_CANVAS_THEMES[themeId];
+        req.user.premiumQrisTheme = themeId;
+        await req.user.save();
+        const qrBuffer = await QRCode.toBuffer(qris, { type: 'png', errorCorrectionLevel: 'H', margin: 2, width: 560, color: { dark: '#111111', light: '#FFFFFFFF' } });
+        const backgroundBuffer = await sharp(qrisThemeSvg(themeId, req.user.gopayMerchant?.merchantName)).png().toBuffer();
+        const result = await sharp(backgroundBuffer).composite([{ input: qrBuffer, left: 320, top: 510 }]).png().toBuffer();
+        res.json({ status: true, themeId, themeName: theme.name, image: `data:image/png;base64,${result.toString('base64')}` });
+    } catch (err) { res.status(400).json({ status: false, message: err.message || 'Gagal membuat canvas QRIS.' }); }
+});
+app.delete('/api/profile/qris-background', requireUser, async (req, res) => {
+    req.user.premiumQrisBackground = '';
+    await req.user.save();
+    res.json({ status: true, message: 'Background QRIS dihapus.' });
+});
+
+// Mode 1: Request & Verify OTP Nomor HP GoBiz
 app.post('/api/merchant/request-otp', requireUser, async (req, res) => {
     try {
-        const { phoneNumber, otpToken } = await gobizRequestOtp(req.body.phoneNumber);
-        await User.updateOne(
-            { _id: req.user._id },
-            {
-                $set: {
-                    'gopayMerchant.phoneNumber': phoneNumber,
-                    'gopayMerchant.otpToken': otpToken
-                }
-            }
-        );
-        res.json({ status: true, message: `Kode OTP dikirim ke +${phoneNumber}.` });
+        const { phoneNumber } = req.body;
+        if (!phoneNumber) return res.status(400).json({ status: false, message: 'Nomor HP GoBiz wajib diisi.' });
+
+        const result = await gobizRequestOtp(phoneNumber);
+        req.user.gopayMerchant.phoneNumber = result.phoneNumber;
+        req.user.gopayMerchant.otpToken = result.otpToken;
+        await req.user.save();
+
+        res.json({ status: true, message: 'Kode OTP berhasil dikirim ke SMS/WhatsApp GoBiz Anda.' });
     } catch (err) {
         res.status(400).json({ status: false, message: err.message });
     }
@@ -1096,365 +1143,445 @@ app.post('/api/merchant/request-otp', requireUser, async (req, res) => {
 
 app.post('/api/merchant/verify-otp', requireUser, async (req, res) => {
     try {
-        const staticQris = String(req.body.staticQris || '').trim().replace(/\s+/g, '');
-        const decoded = decodeQrisPayload(staticQris);
-        if (!decoded.isValidCrc) throw new Error('Checksum CRC16 QRIS statis tidak valid.');
+        const { otpCode, staticQris } = req.body;
+        const gm = req.user.gopayMerchant;
+        if (!gm.phoneNumber) {
+            return res.status(400).json({ status: false, message: 'Silakan isi nomor HP dan minta kode OTP terlebih dahulu.' });
+        }
+        if (!otpCode || String(otpCode).trim().length < 4) {
+            return res.status(400).json({ status: false, message: 'Masukkan kode OTP GoBiz yang valid.' });
+        }
+        if (!staticQris || !String(staticQris).trim().startsWith('000201')) {
+            return res.status(400).json({ status: false, message: 'String QRIS Statis GoPay Merchant tidak valid.' });
+        }
 
-        const freshUser = await User.findById(req.user._id).select('gopayMerchant.otpToken gopayMerchant.phoneNumber').lean();
-        const result = await gobizVerifyOtp(freshUser?.gopayMerchant?.otpToken, req.body.otpCode);
+        const verified = await gobizVerifyOtp(gm.phoneNumber, gm.otpToken, otpCode);
+        const decodedQr = decodeQrisPayload(staticQris);
+        if (!decodedQr.isValidCrc) throw new Error('Checksum CRC QRIS tidak valid.');
 
-        await User.updateOne(
-            { _id: req.user._id },
-            {
-                $set: {
-                    'gopayMerchant.isConnected': true,
-                    'gopayMerchant.accessToken': result.accessToken,
-                    'gopayMerchant.refreshToken': result.refreshToken || '',
-                    'gopayMerchant.tokenUpdatedAt': new Date(),
-                    'gopayMerchant.merchantId': result.merchantId || '',
-                    'gopayMerchant.merchantName': result.merchantName || decoded.merchantName || 'ARULZXD PAY',
-                    'gopayMerchant.merchantCity': decoded.merchantCity || '',
-                    'gopayMerchant.phoneNumber': result.phoneNumber || freshUser?.gopayMerchant?.phoneNumber || '',
-                    'gopayMerchant.staticQris': staticQris,
-                    'gopayMerchant.otpToken': ''
-                }
-            }
-        );
-        invalidateUserCache(req.user._id, req.user.apiKey);
+        req.user.gopayMerchant = {
+            isConnected: true,
+            phoneNumber: gm.phoneNumber,
+            merchantId: verified.merchantId,
+            merchantName: decodedQr.merchantName !== 'MERCHANT' ? decodedQr.merchantName : verified.merchantName,
+            accessToken: verified.accessToken,
+            refreshToken: verified.refreshToken,
+            tokenExpiresAt: new Date(Date.now() + (verified.expiresIn - 120) * 1000),
+            staticQris: String(staticQris).trim(),
+            otpToken: ''
+        };
+        await req.user.save();
 
-        res.json({ status: true, message: 'GoPay Merchant berhasil terhubung via OTP!' });
+        res.json({
+            status: true,
+            message: `Berhasil terhubung ke merchant ${req.user.gopayMerchant.merchantName}!`
+        });
     } catch (err) {
         res.status(400).json({ status: false, message: err.message });
     }
 });
 
+// Mode 2: Login Langsung Email & Password GoBiz (Tanpa OTP)
 app.post('/api/merchant/login-password', requireUser, async (req, res) => {
     try {
-        const staticQris = String(req.body.staticQris || '').trim().replace(/\s+/g, '');
-        const decoded = decodeQrisPayload(staticQris);
-        if (!decoded.isValidCrc) throw new Error('Checksum CRC16 QRIS statis tidak valid.');
+        const { email, password, staticQris } = req.body;
+        if (!email || !password) {
+            return res.status(400).json({ status: false, message: 'Email dan password akun GoBiz wajib diisi.' });
+        }
+        if (!staticQris || !String(staticQris).trim().startsWith('000201')) {
+            return res.status(400).json({ status: false, message: 'String QRIS Statis GoPay Merchant wajib diisi atau di-scan.' });
+        }
 
-        const result = await gobizLoginWithPassword(req.body.email, req.body.password);
+        const verified = await gobizLoginWithPassword(email, password);
+        const decodedQr = decodeQrisPayload(staticQris);
+        if (!decodedQr.isValidCrc) throw new Error('Checksum CRC QRIS tidak valid.');
 
-        await User.updateOne(
-            { _id: req.user._id },
-            {
-                $set: {
-                    'gopayMerchant.isConnected': true,
-                    'gopayMerchant.email': String(req.body.email || '').trim(),
-                    'gopayMerchant.accessToken': result.accessToken,
-                    'gopayMerchant.refreshToken': result.refreshToken || '',
-                    'gopayMerchant.tokenUpdatedAt': new Date(),
-                    'gopayMerchant.merchantId': result.merchantId || '',
-                    'gopayMerchant.merchantName': result.merchantName || decoded.merchantName || 'ARULZXD PAY',
-                    'gopayMerchant.merchantCity': decoded.merchantCity || '',
-                    'gopayMerchant.phoneNumber': result.phoneNumber || '',
-                    'gopayMerchant.staticQris': staticQris
-                }
-            }
-        );
-        invalidateUserCache(req.user._id, req.user.apiKey);
+        req.user.gopayMerchant = {
+            isConnected: true,
+            phoneNumber: String(email).trim(),
+            merchantId: verified.merchantId,
+            merchantName: decodedQr.merchantName !== 'MERCHANT' ? decodedQr.merchantName : verified.merchantName,
+            accessToken: verified.accessToken,
+            refreshToken: verified.refreshToken,
+            tokenExpiresAt: new Date(Date.now() + (verified.expiresIn - 120) * 1000),
+            staticQris: String(staticQris).trim(),
+            otpToken: ''
+        };
+        await req.user.save();
 
-        res.json({ status: true, message: 'GoPay Merchant berhasil terhubung!' });
+        res.json({
+            status: true,
+            message: `Berhasil terhubung ke merchant ${req.user.gopayMerchant.merchantName}!`
+        });
     } catch (err) {
         res.status(400).json({ status: false, message: err.message });
     }
 });
 
+// Mode 3: Koneksi Langsung via Access/Refresh Token GoBiz
 app.post('/api/merchant/connect-token', requireUser, async (req, res) => {
     try {
-        const staticQris = String(req.body.staticQris || '').trim().replace(/\s+/g, '');
-        const decoded = decodeQrisPayload(staticQris);
-        if (!decoded.isValidCrc) throw new Error('Checksum CRC16 QRIS statis tidak valid.');
+        const { accessToken, refreshToken, staticQris } = req.body;
+        if (!staticQris || !String(staticQris).trim().startsWith('000201')) {
+            return res.status(400).json({ status: false, message: 'String QRIS Statis GoPay Merchant wajib diisi atau di-scan.' });
+        }
 
-        const result = await gobizConnectWithToken(req.body.accessToken, req.body.refreshToken);
+        const verified = await gobizConnectWithToken(accessToken, refreshToken);
+        const decodedQr = decodeQrisPayload(staticQris);
+        if (!decodedQr.isValidCrc) throw new Error('Checksum CRC QRIS tidak valid.');
 
-        await User.updateOne(
-            { _id: req.user._id },
-            {
-                $set: {
-                    'gopayMerchant.isConnected': true,
-                    'gopayMerchant.accessToken': result.accessToken,
-                    'gopayMerchant.refreshToken': result.refreshToken || '',
-                    'gopayMerchant.tokenUpdatedAt': new Date(),
-                    'gopayMerchant.merchantId': result.merchantId || '',
-                    'gopayMerchant.merchantName': result.merchantName || decoded.merchantName || 'ARULZXD PAY',
-                    'gopayMerchant.merchantCity': decoded.merchantCity || '',
-                    'gopayMerchant.phoneNumber': result.phoneNumber || '',
-                    'gopayMerchant.staticQris': staticQris
-                }
-            }
-        );
-        invalidateUserCache(req.user._id, req.user.apiKey);
+        req.user.gopayMerchant = {
+            isConnected: true,
+            phoneNumber: 'Token Session',
+            merchantId: verified.merchantId,
+            merchantName: decodedQr.merchantName !== 'MERCHANT' ? decodedQr.merchantName : verified.merchantName,
+            accessToken: verified.accessToken,
+            refreshToken: verified.refreshToken,
+            tokenExpiresAt: new Date(Date.now() + (verified.expiresIn - 120) * 1000),
+            staticQris: String(staticQris).trim(),
+            otpToken: ''
+        };
+        await req.user.save();
 
-        res.json({ status: true, message: 'GoPay Merchant berhasil terhubung menggunakan Token!' });
+        res.json({
+            status: true,
+            message: `Token valid! Terhubung ke merchant ${req.user.gopayMerchant.merchantName}.`
+        });
     } catch (err) {
         res.status(400).json({ status: false, message: err.message });
     }
 });
 
 app.post('/api/merchant/disconnect', requireUser, async (req, res) => {
-    try {
-        await User.updateOne(
-            { _id: req.user._id },
-            {
-                $set: {
-                    'gopayMerchant.isConnected': false,
-                    'gopayMerchant.accessToken': '',
-                    'gopayMerchant.refreshToken': '',
-                    'gopayMerchant.otpToken': ''
-                }
-            }
-        );
-        invalidateUserCache(req.user._id, req.user.apiKey);
-        res.json({ status: true, message: 'Koneksi GoPay Merchant diputuskan.' });
-    } catch (err) {
-        res.status(500).json({ status: false, message: err.message });
+    req.user.gopayMerchant = {
+        isConnected: false,
+        phoneNumber: '',
+        merchantId: '',
+        merchantName: '',
+        accessToken: '',
+        refreshToken: '',
+        tokenExpiresAt: null,
+        staticQris: '',
+        otpToken: ''
+    };
+    await req.user.save();
+    res.json({ status: true, message: 'Koneksi GoPay Merchant diputuskan.' });
+});
+
+app.post('/api/dashboard/settings', requireUser, async (req, res) => {
+    const { webhookUrl, regenerateApiKey } = req.body;
+    if (typeof webhookUrl === 'string') {
+        req.user.webhookUrl = webhookUrl.trim();
     }
+    if (regenerateApiKey) {
+        req.user.apiKey = 'axp_live_' + crypto.randomBytes(24).toString('hex');
+    }
+    await req.user.save();
+    res.json({
+        status: true,
+        apiKey: req.user.apiKey,
+        webhookUrl: req.user.webhookUrl,
+        message: 'Pengaturan berhasil disimpan.'
+    });
+});
+
+app.post('/api/dashboard/plan', requireUser, async (req, res) => {
+    const { plan } = req.body;
+    if (!PLANS[plan]) {
+        return res.status(400).json({ status: false, message: 'Paket tidak ditemukan.' });
+    }
+
+    if (plan === 'free') {
+        req.user.plan = 'free';
+        req.user.dailyQuotaLimit = PLANS.free.dailyQuota;
+        req.user.planExpiredAt = null;
+        await req.user.save();
+        return res.json({ status: true, message: 'Paket berhasil diubah kembali ke Starter Free.' });
+    }
+
+    const activePaidOrder = await PlanOrder.findOne({
+        userId: req.user._id,
+        plan,
+        status: 'paid'
+    }).sort({ paidAt: -1 });
+
+    if (!activePaidOrder) {
+        return res.status(402).json({
+            status: false,
+            requiresPurchase: true,
+            message: `Paket ${PLANS[plan].name} harus dibeli terlebih dahulu sebelum digunakan.`
+        });
+    }
+
+    req.user.plan = plan;
+    req.user.dailyQuotaLimit = PLANS[plan].dailyQuota;
+    await req.user.save();
+    res.json({ status: true, message: `Paket ${PLANS[plan].name} aktif digunakan!` });
 });
 
 /* =========================================================================
-   PUBLIC GATEWAY API v1 (QRIS CREATE, INVOICE STATUS, DECODE)
+   4. PUBLIC PAYMENT GATEWAY API (/api/v1/qris/*) & BACKGROUND CRON
    ========================================================================= */
 app.post('/api/v1/qris/create', requireApiKey, async (req, res) => {
     try {
-        const user = req.apiUser;
-        if (!user.gopayMerchant?.isConnected || !user.gopayMerchant?.staticQris) {
-            return sendApiError(res, 400, 'MERCHANT_NOT_CONNECTED', 'Akun GoPay Merchant belum terhubung di Dashboard.');
+        const user = req.merchantUser;
+        if (!user.gopayMerchant.isConnected || !user.gopayMerchant.staticQris) {
+            return sendApiError(
+                res,
+                400,
+                'MERCHANT_NOT_CONNECTED',
+                'Akun GoPay Merchant (GoBiz) belum terhubung di Dashboard ArulzXD Pay.',
+                { hint: 'Hubungkan akun GoBiz dan QRIS Statis di menu Dashboard terlebih dahulu.' }
+            );
         }
 
-        const amount = Math.floor(Number(req.body.amount || 0));
-        if (!amount || amount < 100 || amount > 100000000) {
-            return sendApiError(res, 400, 'INVALID_AMOUNT', 'Nominal amount harus antara Rp 100 hingga Rp 100.000.000.');
-        }
-
-        const quota = await chargeSingleApiQuotaAndLog(user, req, 200, req.apiStartTime);
-        if (!quota.allowed) {
-            return sendApiError(res, 429, 'QUOTA_EXCEEDED', 'Kuota API paket Anda telah habis. Silakan upgrade paket atau perpanjang langganan.');
-        }
-
+        const amount = Math.round(Number(req.body.amount || 0));
         const referenceId = String(req.body.reference_id || '').trim().slice(0, 100);
-        const useUniqueCode = Boolean(req.body.unique_code);
-        const expiryMinutes = Math.min(1440, Math.max(1, Number(req.body.expiry_minutes || 15)));
+        const useUniqueCode = req.body.unique_code !== false && req.body.unique_code !== 'false';
+        const requestedExpiry = req.body.expiry_minutes == null ? 15 : Number(req.body.expiry_minutes);
+        if (!Number.isFinite(requestedExpiry) || requestedExpiry !== 15) return sendApiError(res, 400, 'INVALID_EXPIRY', 'Masa berlaku invoice ditetapkan 15 menit.');
+        const expiryMinutes = 15;
 
-        const uniqueCode = useUniqueCode ? crypto.randomInt(1, 99) : 0;
-        const feePct = Number(user.integrationFeePercent || 0);
-        const feeAmount = feePct > 0 ? Math.round((amount * feePct) / 100) : 0;
-        const totalAmount = amount + uniqueCode + feeAmount;
+        if (!Number.isSafeInteger(amount) || amount < 100 || amount > 100000000) {
+            return sendApiError(res, 400, 'INVALID_AMOUNT', 'Nominal transaksi harus berupa bilangan bulat antara Rp100 dan Rp100.000.000.');
+        }
 
-        const dynamicQris = convertStaticToDynamicQris(user.gopayMerchant.staticQris, totalAmount);
-        const invoiceId = `INV-${Date.now()}-${crypto.randomBytes(2).toString('hex').toUpperCase()}`;
+        let uniqueCode = 0;
+        if (useUniqueCode) {
+            const activePending = await Transaction.find({
+                userId: user._id,
+                status: 'pending',
+                amount,
+                expiredAt: { $gt: new Date() }
+            }).select('uniqueCode');
+            const usedCodes = new Set(activePending.map((t) => t.uniqueCode));
+            for (let c = 1; c <= 99; c++) {
+                if (!usedCodes.has(c)) {
+                    uniqueCode = c;
+                    break;
+                }
+            }
+        }
+
+        const feeAmount = Math.ceil(amount * (Number(user.integrationFeePercent || 0) / 100));
+        const totalAmount = amount + feeAmount + uniqueCode;
+        const qrisString = convertStaticToDynamicQris(user.gopayMerchant.staticQris, totalAmount);
+        const decodedInfo = decodeQrisPayload(qrisString);
+        const resolvedMerchantName = user.gopayMerchant.merchantName || decodedInfo.merchantName || 'ARULZXD PAY';
+        const invoiceId = 'INV-' + Date.now() + '-' + crypto.randomBytes(2).toString('hex').toUpperCase();
         const expiredAt = new Date(Date.now() + expiryMinutes * 60 * 1000);
-        const merchantName = user.gopayMerchant.merchantName || user.name || 'ARULZXD PAY';
 
         const trx = await Transaction.create({
             invoiceId,
             userId: user._id,
             referenceId,
-            merchantName,
             amount,
             uniqueCode,
             feeAmount,
             totalAmount,
-            qrisString: dynamicQris,
+            qrisString,
             status: 'pending',
             expiredAt
         });
 
-        invalidateUserCache(user._id, user.apiKey);
+        // Charge hanya setelah invoice berhasil dibuat: request invalid/gagal tidak
+        // menghabiskan kuota dan tidak membuat baris log request.
+        const createCharged = await chargeSingleApiQuotaAndLog(user, req, 200, req.apiStartTime || Date.now());
+        if (!createCharged) {
+            await Transaction.deleteOne({ _id: trx._id }).catch(() => {});
+            return sendApiError(res, 429, 'QUOTA_EXCEEDED',
+                `Kuota API harian ArulzXD Pay Anda (${user.dailyQuotaLimit} request/hari) telah habis.`,
+                { quota: { used: user.dailyQuotaUsed, limit: user.dailyQuotaLimit, plan: user.plan }, upgrade_url: '/plans' });
+        }
 
-        const dataObj = {
+        const responseData = {
             invoice_id: trx.invoiceId,
+            invoiceId: trx.invoiceId,
             reference_id: trx.referenceId,
-            merchant_name: trx.merchantName,
+            merchant_name: resolvedMerchantName,
             amount: trx.amount,
             unique_code: trx.uniqueCode,
-            fee_amount: trx.feeAmount,
+            fee_amount: trx.feeAmount || 0,
+            fee_percent: user.integrationFeePercent || 0,
             total_amount: trx.totalAmount,
             status: trx.status,
-            expired_at: trx.expiredAt.toISOString(),
-            qris_string: trx.qrisString
+            qris_string: trx.qrisString,
+            qris: trx.qrisString,
+            qr_string: trx.qrisString,
+            expired_at: trx.expiredAt
         };
 
         res.json({
             status: true,
-            provider: 'ArulzXD Pay',
-            quota_remaining: quota.remaining,
-            ...dataObj,
-            data: dataObj
+            ...responseData,
+            data: responseData
         });
     } catch (err) {
-        sendApiError(res, 400, 'CREATE_INVOICE_FAILED', err.message);
+        sendApiError(res, 500, 'INVOICE_CREATE_FAILED', 'Gagal membuat invoice QRIS. Silakan coba kembali.');
     }
 });
 
-app.get('/api/v1/qris/invoice/:invoiceId', requireApiKey, async (req, res) => {
+async function handleInvoiceStatus(req, res) {
     try {
-        const user = req.apiUser;
-        const invoiceId = String(req.params.invoiceId || '').trim();
+        const user = req.merchantUser;
+        const trx = await Transaction.findOne({
+            invoiceId: req.params.invoiceId,
+            userId: user._id
+        });
 
-        const quota = await chargeSingleApiQuotaAndLog(user, req, 200, req.apiStartTime);
-        if (!quota.allowed) {
-            return sendApiError(res, 429, 'QUOTA_EXCEEDED', 'Kuota API paket Anda telah habis. Silakan upgrade paket atau perpanjang langganan.');
-        }
-
-        const trx = await Transaction.findOne({ invoiceId, userId: user._id });
         if (!trx) {
-            return sendApiError(res, 404, 'INVOICE_NOT_FOUND', `Invoice ${invoiceId} tidak ditemukan.`);
+            return sendApiError(res, 404, 'INVOICE_NOT_FOUND',
+                `Invoice ID "${req.params.invoiceId}" tidak ditemukan atau bukan milik akun API Key ini.`);
         }
 
-        if (trx.status === 'pending' && new Date(trx.expiredAt).getTime() <= Date.now()) {
-            trx.status = 'expired';
-            await trx.save();
-            invalidateUserCache(user._id, user.apiKey);
-        } else if (trx.status === 'pending') {
-            const check = await checkGopayIncomingPayment(user, trx);
-            if (check.paid) {
-                trx.status = 'paid';
-                trx.paidAt = new Date();
-                trx.gopayRefId = check.refId || '';
-                await trx.save();
-                invalidateUserCache(user._id, user.apiKey);
-                triggerMerchantWebhook(user, trx);
+        // Satu invoice hanya dapat menagih satu kuota dan menghasilkan satu log,
+        // meskipun client melakukan polling berulang. Marker disimpan di schema MongoDB.
+        let quotaChargedNow = false;
+        const firstHit = await Transaction.findOneAndUpdate(
+            { _id: trx._id, invoiceApiQuotaCharged: { $ne: true } },
+            { $set: { invoiceApiQuotaCharged: true } },
+            { new: true }
+        );
+
+        if (firstHit) {
+            const charged = await chargeSingleApiQuotaAndLog(user, req, 200, req.apiStartTime || Date.now());
+            if (!charged) {
+                await Transaction.updateOne(
+                    { _id: trx._id, invoiceApiQuotaCharged: true },
+                    { $set: { invoiceApiQuotaCharged: false } }
+                ).catch(() => {});
+                return sendApiError(res, 429, 'QUOTA_EXCEEDED',
+                    `Kuota API harian ArulzXD Pay Anda (${user.dailyQuotaLimit} request/hari) telah habis.`,
+                    { quota: { used: user.dailyQuotaUsed, limit: user.dailyQuotaLimit, plan: user.plan }, upgrade_url: '/plans' });
             }
+            quotaChargedNow = true;
         }
 
-        const dataObj = {
+        // Verifikasi mutasi tetap berjalan di server; pengulangan status tidak menagih kuota.
+        await verifySingleTransaction(user, trx);
+        const responseData = {
             invoice_id: trx.invoiceId,
+            invoiceId: trx.invoiceId,
             reference_id: trx.referenceId,
-            merchant_name: trx.merchantName,
+            merchant_name: user.gopayMerchant?.merchantName || 'ARULZXD PAY',
             amount: trx.amount,
             unique_code: trx.uniqueCode,
-            fee_amount: trx.feeAmount,
+            fee_amount: trx.feeAmount || 0,
             total_amount: trx.totalAmount,
             status: trx.status,
-            paid_at: trx.paidAt ? trx.paidAt.toISOString() : null,
-            expired_at: trx.expiredAt.toISOString(),
-            qris_string: trx.qrisString
+            gopay_trx_id: trx.gopayTrxId || null,
+            customer_name: trx.customerName || null,
+            paid_at: trx.paidAt,
+            expired_at: trx.expiredAt,
+            qris_string: trx.qrisString,
+            qris: trx.qrisString,
+            qr_string: trx.qrisString,
+            quota_charged: quotaChargedNow,
+            quota_policy: '1 request per invoice'
         };
-
-        res.json({
-            status: true,
-            provider: 'ArulzXD Pay',
-            quota_remaining: quota.remaining,
-            ...dataObj,
-            data: dataObj
-        });
+        return res.json({ status: true, ...responseData, data: responseData });
     } catch (err) {
-        sendApiError(res, 500, 'CHECK_INVOICE_FAILED', err.message);
+        return sendApiError(res, 500, 'INTERNAL_SERVER_ERROR', 'Terjadi kesalahan saat memeriksa status invoice.');
     }
-});
+}
 
-app.post('/api/v1/qris/decode', requireApiKey, async (req, res) => {
+app.get('/api/v1/qris/invoice/:invoiceId', requireApiKey, handleInvoiceStatus);
+app.get('/api/v1/qris/status/:invoiceId', requireApiKey, handleInvoiceStatus);
+
+// Endpoint background polling otomatis per user login (0 kuota API, 0 spam ApiLog)
+app.get('/api/dashboard/invoices/poll-background', requireUser, async (req, res) => {
     try {
-        const user = req.apiUser;
-        const quota = await chargeSingleApiQuotaAndLog(user, req, 200, req.apiStartTime);
-        if (!quota.allowed) {
-            return sendApiError(res, 429, 'QUOTA_EXCEEDED', 'Kuota API paket Anda telah habis. Silakan upgrade paket atau perpanjang langganan.');
-        }
+        const pendingTrxs = await Transaction.find({
+            userId: req.user._id,
+            status: 'pending'
+        }).sort({ createdAt: -1 }).limit(10);
 
-        const decoded = decodeQrisPayload(req.body.qris_string);
-        res.json({
-            status: true,
-            provider: 'ArulzXD Pay',
-            quota_remaining: quota.remaining,
-            data: decoded
-        });
-    } catch (err) {
-        sendApiError(res, 400, 'DECODE_FAILED', err.message);
-    }
-});
-
-// Cron endpoint untuk email pengingat 3 hari sebelum paket berakhir.
-app.get('/api/cron/plan-reminders', async (req, res) => {
-    const secret = String(req.headers.authorization || '').replace(/^Bearer\\s+/i, '');
-    if (!config.cronSecret || secret !== config.cronSecret) return res.status(401).json({ status: false, message: 'Unauthorized.' });
-    try {
-        const now = new Date();
-        const upper = new Date(now.getTime() + 3 * 86400000);
-        const users = await User.find({
-            plan: { $ne: 'free' }, planExpiredAt: { $gt: now, $lte: upper },
-            $or: [{ planReminderSentAt: null }, { planReminderSentAt: { $exists: false } }]
-        }).select('name email plan planExpiredAt').limit(500).lean();
-        let sent = 0;
-        for (const user of users) {
-            const plan = PLANS[user.plan];
-            try {
-                const mailResult = await sendAccountEmail(user.email, 'Pengingat masa aktif ArulzXD Pay akan berakhir',
-                    `<div style="font-family:Arial,sans-serif;max-width:560px;margin:auto;padding:24px"><h2>Pengingat langganan</h2><p>Halo ${String(user.name).replace(/[<>]/g,'')}, paket <b>${plan?.name || user.plan}</b> akan berakhir pada <b>${new Date(user.planExpiredAt).toLocaleString('id-ID')}</b>.</p><p>Perpanjang paket agar layanan berbayar tetap aktif.</p><a href="${config.appUrl}/plans">Kelola langganan</a></div>`);
-                if (mailResult.sent) {
-                    await User.updateOne({ _id: user._id, planReminderSentAt: null }, { $set: { planReminderSentAt: new Date() } });
-                    sent++;
-                }
-            } catch {}
-        }
-        res.json({ status: true, scanned: users.length, sent });
-    } catch (err) { res.status(500).json({ status: false, message: err.message }); }
-});
-
-// Business workspace: pemilik paket Business dapat menautkan maksimal lima akun terdaftar.
-app.get('/api/business/accounts', requireUser, asyncHandler(async (req, res) => {
-    if (req.user.plan !== 'business' || (req.user.planExpiredAt && req.user.planExpiredAt <= new Date())) {
-        return res.status(403).json({ status: false, message: 'Fitur multi-akun hanya tersedia pada paket Business aktif.' });
-    }
-    const owner = await User.findById(req.user._id).populate('linkedAccounts', 'name email plan').lean();
-    res.json({ status: true, accounts: owner?.linkedAccounts || [], limit: 5 });
-}));
-app.post('/api/business/accounts', requireUser, asyncHandler(async (req, res) => {
-    if (req.user.plan !== 'business' || (req.user.planExpiredAt && req.user.planExpiredAt <= new Date())) {
-        return res.status(403).json({ status: false, message: 'Fitur multi-akun hanya tersedia pada paket Business aktif.' });
-    }
-    const email = String(req.body.email || '').trim().toLowerCase();
-    if (!email || email === req.user.email) return res.status(400).json({ status: false, message: 'Email akun tujuan tidak valid.' });
-    const target = await User.findOne({ email }).select('_id email linkedOwnerId').lean();
-    if (!target) return res.status(404).json({ status: false, message: 'Akun dengan email tersebut belum terdaftar.' });
-    if (target.linkedOwnerId && String(target.linkedOwnerId) !== String(req.user._id)) return res.status(409).json({ status: false, message: 'Akun sudah tertaut ke workspace lain.' });
-    const owner = await User.findById(req.user._id).select('linkedAccounts').lean();
-    const ids = (owner?.linkedAccounts || []).map(String);
-    if (ids.includes(String(target._id))) return res.json({ status: true, message: 'Akun sudah tertaut ke workspace ini.' });
-    const reserved = await User.findOneAndUpdate(
-        { _id: req.user._id, $expr: { $lt: [{ $size: { $ifNull: ['$linkedAccounts', []] } }, 5] } },
-        { $addToSet: { linkedAccounts: target._id } }, { new: true }
-    ).select('_id').lean();
-    if (!reserved) return res.status(409).json({ status: false, message: 'Batas maksimal lima akun telah tercapai.' });
-    const linked = await User.updateOne(
-        { _id: target._id, $or: [{ linkedOwnerId: null }, { linkedOwnerId: req.user._id }] },
-        { $set: { linkedOwnerId: req.user._id } }
-    );
-    if (!linked.modifiedCount && String(target.linkedOwnerId || '') !== String(req.user._id)) {
-        await User.updateOne({ _id: req.user._id }, { $pull: { linkedAccounts: target._id } });
-        return res.status(409).json({ status: false, message: 'Akun sudah tertaut ke workspace lain.' });
-    }
-    res.json({ status: true, message: 'Akun berhasil ditautkan.' });
-}));
-app.delete('/api/business/accounts/:userId', requireUser, asyncHandler(async (req, res) => {
-    if (req.user.plan !== 'business') return res.status(403).json({ status: false, message: 'Fitur Business diperlukan.' });
-    const targetId = String(req.params.userId);
-    await Promise.all([
-        User.updateOne({ _id: req.user._id }, { $pull: { linkedAccounts: targetId } }),
-        User.updateOne({ _id: targetId, linkedOwnerId: req.user._id }, { $set: { linkedOwnerId: null } })
-    ]);
-    res.json({ status: true, message: 'Akun berhasil dilepas dari workspace.' });
-}));
-
-app.use((err, req, res, next) => {
-    if (res.headersSent) return next(err);
-    console.error('[ArulzXD Pay] Request error:', err?.message || err);
-    res.status(500).json({ status: false, error_code: 'INTERNAL_ERROR', message: 'Terjadi kesalahan internal. Silakan coba kembali.' });
-});
-
-// Start server saat dijalankan di VPS (Node / PM2)
-if (process.argv[1] && path.resolve(process.argv[1]) === __filename) {
-    connectDB()
-        .then(() => {
-            app.listen(config.port, () => {
-                console.log(`[ArulzXD Pay] Server aktif di http://localhost:${config.port}`);
+        const updates = [];
+        for (const trx of pendingTrxs) {
+            await verifySingleTransaction(req.user, trx);
+            updates.push({
+                invoiceId: trx.invoiceId,
+                status: trx.status,
+                paidAt: trx.paidAt || null
             });
-        })
-        .catch((err) => {
-            console.error('[ArulzXD Pay] Gagal koneksi MongoDB:', err.message);
-            process.exit(1);
-        });
+        }
+        res.json({ status: true, checked: updates.length, updates });
+    } catch (err) {
+        res.status(500).json({ status: false, message: err.message });
+    }
+});
+
+app.post('/api/v1/qris/decode', requireApiKey, (req, res) => {
+    try {
+        const { qris_string } = req.body;
+        if (!qris_string) {
+            return sendApiError(res, 400, 'INVALID_QRIS_PAYLOAD', 'Parameter qris_string wajib diisi.');
+        }
+        const decoded = decodeQrisPayload(qris_string);
+        res.json({ status: true, data: decoded });
+    } catch (err) {
+        return sendApiError(res, 400, 'INVALID_QRIS_PAYLOAD', err.message);
+    }
+});
+
+// Cron / Auto-Worker Endpoint untuk cek semua mutasi pending secara massal & otomatis
+async function runBackgroundPaymentScanner() {
+    await connectDB();
+    const pendingTrxs = await Transaction.find({ status: 'pending' }).sort({ createdAt: -1 }).limit(30);
+    let checked = 0;
+    let paid = 0;
+
+    for (const trx of pendingTrxs) {
+        const user = await User.findById(trx.userId);
+        if (!user) continue;
+        checked++;
+        await verifySingleTransaction(user, trx);
+        if (trx.status === 'paid') paid++;
+    }
+    return { checked, paid };
+}
+
+app.get('/api/cron/check-payments', async (req, res) => {
+    if (!process.env.CRON_SECRET || req.get('authorization') !== `Bearer ${process.env.CRON_SECRET}`) return res.status(403).json({ status: false, message: 'Forbidden' });
+    try {
+        const result = await runBackgroundPaymentScanner();
+        res.json({ status: true, ...result });
+    } catch (err) {
+        res.status(500).json({ status: false, message: err.message });
+    }
+});
+
+app.use((err, req, res, _next) => {
+    const status = Number(err.statusCode || err.status) || 500;
+    const safeStatus = status >= 400 && status < 600 ? status : 500;
+    if (req.originalUrl.startsWith('/api/')) {
+        return res.status(safeStatus).json({ status: false, message: safeStatus >= 500 ? 'Terjadi kesalahan server.' : (err.message || 'Request tidak valid.') });
+    }
+    return res.status(safeStatus).send('Terjadi kesalahan saat memproses permintaan.');
+});
+
+app.get('/', (req, res) => res.sendFile(path.join(publicDir, 'index.html')));
+app.get('/login', (req, res) => res.sendFile(path.join(publicDir, 'login.html')));
+app.get('/profile', (req, res) => res.sendFile(path.join(publicDir, 'profile.html')));
+app.get('/transactions', (req, res) => res.sendFile(path.join(publicDir, 'transactions.html')));
+app.get('/qris', (req, res) => res.sendFile(path.join(publicDir, 'qris.html')));
+app.get('/payout', (req, res) => res.sendFile(path.join(publicDir, 'payout.html')));
+app.get('/plans', (req, res) => res.sendFile(path.join(publicDir, 'plans.html')));
+app.get('/dashboard', (req, res) => res.sendFile(path.join(publicDir, 'dashboard.html')));
+app.get('/console', (req, res) => res.sendFile(path.join(publicDir, 'console.html')));
+app.get('/docs', (req, res) => res.sendFile(path.join(publicDir, 'docs.html')));
+
+if (config.isProd && (!config.jwtSecret || config.jwtSecret.length < 32 || !config.adminSecretKey || config.adminSecretKey.length < 24)) throw new Error('JWT_SECRET (min 32 karakter) dan ADMIN_SECRET_KEY (min 24 karakter) wajib disetel di production.');
+
+if (!process.env.VERCEL) {
+    // Jalankan auto-checker setiap 15 detik otomatis di server VPS/Node
+    setInterval(() => {
+        runBackgroundPaymentScanner().catch(() => {});
+    }, 15000);
+
+    app.listen(config.port, () => {
+        console.log(`ArulzXD Pay Gateway berjalan di http://localhost:${config.port}`);
+    });
 }
 
 export default app;
