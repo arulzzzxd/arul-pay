@@ -416,26 +416,19 @@ body{padding-bottom:108px!important}.liquid-nav-wrapper{position:fixed;z-index:9
 
             const gm = user.gopayMerchant;
             document.getElementById('profileMerchantTag').innerText = gm.isConnected ? 'CONNECTED' : 'DISCONNECTED';
-            try {
-                const qrisRes = await fetch('/api/profile/qris', { cache: 'no-store' });
-                const qrisData = await qrisRes.json();
-                if (qrisData.status && qrisData.qrisString) document.getElementById('merchantQrisResult').value = qrisData.qrisString;
-            } catch (error) { console.warn('Tidak dapat memuat QRIS tersimpan:', error); }
             document.getElementById('profileMerchantInfo').innerText = gm.isConnected
                 ? `${gm.merchantName} (+${gm.phoneNumber})`
                 : 'Belum terhubung — hubungkan di Dashboard';
 
             const ordersEl = document.getElementById('profilePlanOrders');
             ordersEl.innerHTML = (planOrders || []).length ? planOrders.map(o => {
-                const state = String(o.status || 'pending').toLowerCase();
-                const badge = state === 'paid' ? 'bg-neoGreen' : (state === 'cancelled' || state === 'expired') ? 'bg-neoPink text-white' : 'bg-neoYellow';
-                const stateLabel = ({ paid: 'LUNAS', pending: 'MENUNGGU', cancelled: 'DIBATALKAN', expired: 'KEDALUWARSA' })[state] || state.toUpperCase();
+                const badge = o.status === 'paid' ? 'bg-neoGreen' : o.status === 'cancelled' ? 'bg-neoPink text-white' : 'bg-neoYellow';
                 return `
                     <div class="bg-neoBg border-2 border-black p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                         <div>
                             <div class="flex items-center gap-2">
                                 <span class="font-mono font-extrabold text-xs">${o.orderId}</span>
-                                <span class="border border-black px-1.5 py-0.5 text-[10px] font-cyber font-extrabold uppercase ${badge}">${stateLabel}</span>
+                                <span class="border border-black px-1.5 py-0.5 text-[10px] font-cyber font-extrabold uppercase ${badge}">${o.status === 'paid' ? 'AKTIF' : 'MENUNGGU PEMBAYARAN'}</span>
                             </div>
                             <p class="font-cyber font-extrabold text-sm mt-1">${o.planName} — ${formatRp(o.amount)}</p>
                         </div>
@@ -443,49 +436,6 @@ body{padding-bottom:108px!important}.liquid-nav-wrapper{position:fixed;z-index:9
                     </div>
                 `;
             }).join('') : '<p class="text-xs font-bold text-slate-500">Belum ada riwayat pembelian paket.</p>';
-        }
-
-        async function uploadMerchantQrisImage() {
-            const input = document.getElementById('merchantQrisImage');
-            const output = document.getElementById('merchantQrisResult');
-            const message = document.getElementById('merchantQrisMessage');
-            const button = document.querySelector('button[onclick="uploadMerchantQrisImage()"]');
-            const file = input?.files?.[0];
-            if (!file) {
-                message.textContent = 'Pilih gambar QRIS PNG, JPG, atau WEBP terlebih dahulu.';
-                message.className = 'text-xs font-bold text-red-700';
-                return;
-            }
-            if (!['image/png', 'image/jpeg', 'image/webp'].includes(file.type)) {
-                message.textContent = 'Format gambar harus PNG, JPG, atau WEBP.';
-                message.className = 'text-xs font-bold text-red-700';
-                return;
-            }
-            if (file.size > 4 * 1024 * 1024) {
-                message.textContent = 'Ukuran gambar maksimal 4 MB.';
-                message.className = 'text-xs font-bold text-red-700';
-                return;
-            }
-            const oldText = button?.textContent;
-            if (button) { button.disabled = true; button.textContent = 'MEMBACA QRIS...'; }
-            message.textContent = 'Sedang membaca gambar dan memeriksa CRC16…';
-            message.className = 'text-xs font-bold text-slate-600';
-            try {
-                const form = new FormData();
-                form.append('image', file);
-                const response = await fetch('/api/profile/qris-image', { method: 'POST', body: form, cache: 'no-store' });
-                const data = await response.json();
-                if (!response.ok || !data.status) throw new Error(data.message || 'Gagal membaca QRIS.');
-                output.value = data.qrisString || '';
-                message.textContent = `${data.message} Merchant: ${data.merchantName || '-'}${data.merchantCity ? ` · ${data.merchantCity}` : ''} · CRC ${data.providedCrc}`;
-                message.className = 'text-xs font-bold text-emerald-700';
-                input.value = '';
-            } catch (error) {
-                message.textContent = error.message;
-                message.className = 'text-xs font-bold text-red-700';
-            } finally {
-                if (button) { button.disabled = false; button.textContent = oldText || 'Baca & Simpan QRIS'; }
-            }
         }
 
         async function editProfileName() {
