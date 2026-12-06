@@ -1,5 +1,5 @@
-<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"><title>QRIS Merchant · ArulzXD Pay</title><style>
-:root{font-family:Inter,system-ui,sans-serif;color:#171717;background:#f5f1e5}*{box-sizing:border-box}body{margin:0;padding:20px 16px 100px}main{max-width:900px;margin:auto}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0 auto 20px;max-width:900px}.brand{font-weight:1000;font-size:20px}.panel{background:white;border:3px solid #171717;box-shadow:5px 5px 0 #171717;border-radius:12px;margin:14px 0;overflow:hidden}.head{padding:14px 18px;background:#ffdf4f;border-bottom:3px solid #171717;font-weight:1000;text-transform:uppercase}.content{padding:18px}.btn{display:inline-block;padding:11px 14px;background:#c5f0dc;border:3px solid #171717;box-shadow:3px 3px 0 #171717;color:#171717;font-weight:900;text-decoration:none;cursor:pointer;border-radius:6px}.muted{color:#68645b;font-size:13px}.item{padding:13px 0;border-bottom:1px solid #ddd;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}.item:last-child{border:0}input,select{width:100%;padding:12px;border:3px solid #171717;border-radius:6px;margin:5px 0 12px;font-weight:700}.nav{position:fixed;bottom:12px;left:12px;right:12px;margin:auto;max-width:650px;display:flex;justify-content:space-around;gap:5px;padding:12px;background:#fff;border:3px solid #171717;box-shadow:4px 4px 0 #171717;border-radius:14px}.nav a{color:#171717;font-size:12px;font-weight:900;text-decoration:none;text-align:center}
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"><title>QRIS Merchant · ArulzXD Pay</title><script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script><style>
+:root{font-family:Inter,system-ui,sans-serif;color:#171717;background:#f5f1e5}*{box-sizing:border-box}body{margin:0;padding:0 0 100px}main{max-width:1180px;margin:0 auto}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0 auto 20px;max-width:900px}.brand{font-weight:1000;font-size:20px}.panel{background:white;border:3px solid #171717;box-shadow:5px 5px 0 #171717;border-radius:12px;margin:14px 0;overflow:hidden}.head{padding:14px 18px;background:#ffdf4f;border-bottom:3px solid #171717;font-weight:1000;text-transform:uppercase}.content{padding:18px}.btn{display:inline-block;padding:11px 14px;background:#c5f0dc;border:3px solid #171717;box-shadow:3px 3px 0 #171717;color:#171717;font-weight:900;text-decoration:none;cursor:pointer;border-radius:6px}.muted{color:#68645b;font-size:13px}.item{padding:13px 0;border-bottom:1px solid #ddd;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}.item:last-child{border:0}input,select{width:100%;padding:12px;border:3px solid #171717;border-radius:6px;margin:5px 0 12px;font-weight:700}
 </style><style id="arulzxd-neo-refresh">
 .neo-select-shell{position:relative;display:block;width:100%;min-width:0}
 .neo-select-shell.is-open{z-index:60}
@@ -40,34 +40,76 @@ body{padding-bottom:108px!important}.liquid-nav-wrapper{position:fixed;z-index:9
 </style>
 
 <link rel="stylesheet" href="/pay-ui.css">
-</head><body><header class="top"><div class="brand">ArulzXD <span style="background:#171717;color:#ffdf4f;padding:2px 6px">Pay</span></div></header><main><section class="panel"><div class="head">QRIS Merchant</div><div class="content"><div id="status">Memuat status merchant…</div>
+</head><body><header class="appbar"><a class="brand" href="/dashboard"><span class="brand-mark">A</span> ArulzXD Pay</a></header><main class="page"><section class="panel"><div class="head">QRIS Merchant</div><div class="content"><div id="status">Memuat status merchant…</div>
 <form id="invoiceForm" style="display:none;margin-top:18px">
 <label for="amount"><strong>Nominal invoice (Rp)</strong></label><input id="amount" type="number" min="100" max="100000000" step="1" value="10000" required>
 <label for="reference"><strong>Reference ID (opsional)</strong></label><input id="reference" maxlength="100" placeholder="ORDER-001">
 <button class="btn" type="submit">Buat Invoice QRIS · 15 Menit</button>
 </form>
 <div id="invoiceResult" style="display:none;margin-top:18px;border-top:3px dashed #171717;padding-top:16px">
-<strong id="invoiceTotal"></strong><p class="muted" id="invoiceExpiry"></p><label><strong>QRIS String</strong></label><textarea id="qrisString" rows="5" readonly style="width:100%;padding:10px;border:3px solid #171717;font-size:11px;word-break:break-all"></textarea>
+<strong id="invoiceTotal"></strong><p class="muted" id="invoiceExpiry"></p>
+<div id="qrisImage" style="width:260px;height:260px;padding:10px;margin:14px auto;background:#fff;border:3px solid #171717;display:flex;align-items:center;justify-content:center"></div>
+<p id="invoiceStatus" class="muted" role="status">Menunggu pembayaran…</p>
+<button class="btn" type="button" id="cancelInvoice" style="background:#ffd5d5">Batalkan invoice</button>
+<label style="display:block;margin-top:12px"><strong>QRIS String</strong></label><textarea id="qrisString" rows="5" readonly style="width:100%;padding:10px;border:3px solid #171717;font-size:11px;word-break:break-all"></textarea>
 <button class="btn" type="button" id="copyQris">Salin QRIS</button></div>
-<p class="muted" style="margin-top:18px">Untuk menghubungkan merchant atau upload gambar QRIS, buka halaman Profile.</p><a class="btn" href="/profile">Pengaturan QRIS di Profile</a></div></section></main><nav class="nav"><a href="/dashboard">Dashboard</a><a href="/transactions">Transaksi</a><a href="/qris">QRIS</a><a href="/payout">Payout</a><a href="/profile">Profile</a></nav><script>
+<p class="muted" style="margin-top:18px">Untuk menghubungkan merchant atau upload gambar QRIS, buka halaman Profile.</p><a class="btn" href="/profile">Pengaturan QRIS di Profile</a></div></section></main><script>
 let apiKey='';
 fetch('/api/dashboard/me').then(r=>{if(r.status===401)location.href='/login';return r.json()}).then(d=>{
  const g=d.user.gopayMerchant;apiKey=d.user.apiKey||'';
  document.getElementById('status').textContent=g.isConnected?'Terhubung · '+g.merchantName+' · '+g.phoneNumber:'Belum ada akun GoPay Merchant terhubung.';
  if(g.isConnected)document.getElementById('invoiceForm').style.display='block';
 }).catch(()=>document.getElementById('status').textContent='Gagal memuat status.');
+let activeInvoiceId = '';
+let invoicePollTimer = null;
+let isPollingInvoice = false;
+function stopInvoicePolling(){ if(invoicePollTimer){clearInterval(invoicePollTimer);invoicePollTimer=null;} isPollingInvoice=false; }
+async function refreshInvoiceStatus(){
+ if(!activeInvoiceId||isPollingInvoice)return;
+ isPollingInvoice=true;
+ try{
+  const r=await fetch('/api/dashboard/transactions/'+encodeURIComponent(activeInvoiceId)+'/check',{method:'POST'});
+  const d=await r.json();
+  if(!r.ok||!d.status)throw new Error(d.message||'Gagal memeriksa status invoice.');
+  const trx=d.transaction||{};
+  const status=String(trx.status||'pending').toLowerCase();
+  const labels={paid:'Pembayaran diterima · LUNAS',cancelled:'Invoice dibatalkan',expired:'Invoice kedaluwarsa',pending:'Menunggu pembayaran…'};
+  const provider=trx.paymentProvider||trx.payment_provider||'';
+  document.getElementById('invoiceStatus').textContent=(labels[status]||('Status: '+status))+(provider?' · Sumber: '+provider:'');
+  if(status!=='pending'){stopInvoicePolling();document.getElementById('cancelInvoice').style.display='none';}
+ }catch(err){document.getElementById('invoiceStatus').textContent='Status belum dapat diperiksa: '+err.message;}finally{isPollingInvoice=false;}
+}
 document.getElementById('invoiceForm').addEventListener('submit',async e=>{
- e.preventDefault();const btn=e.submitter;btn.disabled=true;
+ e.preventDefault();const btn=e.submitter;btn.disabled=true;stopInvoicePolling();
  try{
   const r=await fetch('/api/v1/qris/create',{method:'POST',headers:{'Content-Type':'application/json','X-API-Key':apiKey},body:JSON.stringify({amount:Number(document.getElementById('amount').value),reference_id:document.getElementById('reference').value,unique_code:true})});
   const d=await r.json();if(!r.ok||!d.status)throw new Error(d.message||'Invoice gagal dibuat.');
+  activeInvoiceId=d.invoice_id||d.data?.invoice_id;
   document.getElementById('invoiceResult').style.display='block';
   document.getElementById('invoiceTotal').textContent='Total bayar: Rp '+Number(d.total_amount).toLocaleString('id-ID');
   document.getElementById('invoiceExpiry').textContent='Berlaku sampai: '+new Date(d.expired_at).toLocaleString('id-ID');
   document.getElementById('qrisString').value=d.qris_string;
+  const target=document.getElementById('qrisImage');target.innerHTML='';
+  if(window.QRCode&&d.qris_string)new QRCode(target,{text:d.qris_string,width:240,height:240,colorDark:'#000000',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M});
+  document.getElementById('cancelInvoice').style.display='inline-block';
+  await refreshInvoiceStatus();
+  invoicePollTimer=setInterval(refreshInvoiceStatus,6000);
  }catch(err){alert(err.message)}finally{btn.disabled=false}
 });
-document.getElementById('copyQris').onclick=()=>navigator.clipboard.writeText(document.getElementById('qrisString').value);
+document.getElementById('copyQris').onclick=async()=>{
+ const btn=document.getElementById('copyQris');
+ await navigator.clipboard.writeText(document.getElementById('qrisString').value);
+ const prev=btn.textContent;btn.textContent='Tersalin!';setTimeout(()=>btn.textContent=prev,1400);
+};
+document.getElementById('cancelInvoice').addEventListener('click',async()=>{
+ if(!activeInvoiceId||!confirm('Batalkan invoice QRIS ini?'))return;
+ try{
+  const r=await fetch('/api/dashboard/transactions/'+encodeURIComponent(activeInvoiceId)+'/cancel',{method:'POST'});
+  const d=await r.json();if(!r.ok||!d.status)throw new Error(d.message||'Gagal membatalkan invoice.');
+  document.getElementById('invoiceStatus').textContent='Invoice dibatalkan';stopInvoicePolling();
+  document.getElementById('cancelInvoice').style.display='none';
+ }catch(err){alert(err.message)}
+});
 </script><script id="arulzxd-custom-select">
 (() => {
   const activeInstances = new Set();

@@ -12,17 +12,17 @@ button,.btn,.neo-btn-rect{border-radius:13px!important}.btn-primary,.button-prim
 input,select,textarea{border:1px solid var(--gp-line)!important;border-radius:13px!important;max-width:100%}pre,code{max-width:100%;white-space:pre;overflow-x:auto;border-radius:14px}
 table{max-width:100%;border-collapse:collapse}main section{min-width:0}img,svg,video,canvas{max-width:100%}
 /* Hide duplicated legacy tab/navigation bars; retain the single bottom liquid navigation */
-body>nav.nav,body>nav:not(.liquid-nav-wrapper){display:none!important}
-.liquid-nav-wrapper{position:fixed!important;z-index:100!important;left:0!important;right:0!important;bottom:0!important;width:100%!important;max-width:100%!important;height:76px!important;margin:0!important;padding:0 0 env(safe-area-inset-bottom,0px)!important;background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;transform:none!important;display:block!important;user-select:none}
-.liquid-nav-bg{position:absolute!important;inset:0!important;display:block!important;filter:drop-shadow(0 -4px 12px rgba(20,70,48,.08));pointer-events:none}
-.liquid-nav-svg{width:100%!important;height:100%!important;display:block!important;overflow:visible}
-.liquid-floating-orb{position:absolute!important;top:-23px!important;width:48px!important;height:48px!important;margin-left:-24px!important;border-radius:17px!important;background:var(--gp-green)!important;border:4px solid var(--gp-bg)!important;color:#fff!important;display:flex!important;align-items:center!important;justify-content:center!important;box-shadow:0 7px 18px rgba(0,168,107,.25)!important;z-index:3!important;transition:left .28s cubic-bezier(.2,.8,.2,1)!important}
-.liquid-floating-orb svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2.3}
-.liquid-nav-items{position:absolute!important;inset:0!important;display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;align-items:end!important;padding:0 8px 5px!important;gap:0!important}
-.liquid-nav-item{height:57px!important;min-width:0!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:4px!important;color:#819088!important;text-decoration:none!important;font-size:10px!important;font-weight:750!important;border-radius:14px!important;background:transparent!important;transition:color .2s!important}
-.liquid-nav-item svg{width:21px!important;height:21px!important;stroke:currentColor!important;fill:none!important;stroke-width:2!important}.liquid-nav-item.active{color:var(--gp-green)!important;background:transparent!important}.liquid-nav-item.active svg{opacity:0!important}.liquid-nav-item[data-center="true"]{opacity:1!important;pointer-events:auto!important;color:var(--gp-green)!important}.liquid-nav-item[data-center="true"] svg{opacity:0!important}.liquid-nav-item span{font-size:10px!important}.liquid-nav-item.active span{font-weight:850!important}
+
+
+
+
+
+
+
+
+
 .gp-footer{max-width:1180px!important;margin:32px auto 24px!important;padding:0 18px!important}.gp-footer-inner{background:#fff!important;border:1px solid var(--gp-line)!important;border-radius:22px!important;box-shadow:var(--gp-shadow)!important;overflow:hidden!important}.gp-footer-top{padding:25px!important;display:grid!important;grid-template-columns:minmax(0,1.6fr) minmax(130px,.8fr) minmax(150px,.8fr)!important;gap:28px!important}.gp-footer-brand{display:flex;align-items:center;font-size:18px;font-weight:900;color:var(--gp-ink)}.gp-footer-mark{display:inline-grid;place-items:center;width:38px;height:38px;border-radius:12px;background:var(--gp-green);color:#fff;margin-right:9px}.gp-footer-about p{max-width:420px;color:var(--gp-muted);font-size:13px;line-height:1.8;margin:12px 0}.gp-socials{display:flex;gap:9px}.gp-socials a{width:36px;height:36px;display:grid;place-items:center;border-radius:11px;background:var(--gp-mint);color:var(--gp-dark);font-weight:900;text-decoration:none}.gp-footer-column{display:flex;flex-direction:column;gap:11px}.gp-footer-column strong{font-size:11px;letter-spacing:.08em;color:var(--gp-muted);margin:4px 0}.gp-footer-column a{font-size:12px;font-weight:700;color:var(--gp-dark);text-decoration:none}.gp-footer-bottom{background:#f0f8f4!important;border-top:1px solid var(--gp-line)!important;padding:15px 25px!important;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;color:var(--gp-muted)!important;font-size:11px!important}
-@media(max-width:640px){.gp-footer{padding:0 12px!important;margin:22px auto 18px!important}.gp-footer-top{grid-template-columns:1fr 1fr!important;padding:19px!important;gap:20px!important}.gp-footer-about{grid-column:1/-1}.gp-footer-bottom{padding:13px 18px!important;flex-direction:column}.liquid-nav-wrapper{height:74px!important}main.page{padding:18px 12px 10px!important}.hero{padding:18px!important}}
+@media(max-width:640px){.gp-footer{padding:0 12px!important;margin:22px auto 18px!important}.gp-footer-top{grid-template-columns:1fr 1fr!important;padding:19px!important;gap:20px!important}.gp-footer-about{grid-column:1/-1}.gp-footer-bottom{padding:13px 18px!important;flex-direction:column}main.page{padding:18px 12px 10px!important}.hero{padding:18px!important}}
 
 
 /* ===== Responsive GoPay Merchant dashboard refinement ===== */
@@ -131,9 +131,117 @@ body.docs-page .page, .page:has(.layout-doc) {
 }
 
 /* Center QRIS action remains centered; current page is indicated by its own label/icon. */
-.liquid-floating-orb{left:50%!important}.liquid-nav-item.active svg{opacity:1!important}.liquid-nav-item[data-center="true"] svg{opacity:0!important}
+
 
 .gp-socials a{display:inline-flex!important;align-items:center!important;justify-content:center!important}
 .gp-socials svg{width:19px!important;height:19px!important;display:block!important;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .gp-socials svg path:first-child{vector-effect:non-scaling-stroke}
 .gp-socials svg .fill{fill:currentColor;stroke:none}
+
+/* =====================================================================
+   LIQUID BOTTOM NAVIGATION  (sumber tunggal — jangan duplikasi di tempat lain)
+   Struktur: nav.liquid-nav-wrapper > .liquid-nav-bg + .liquid-floating-orb + .liquid-nav-items
+   ===================================================================== */
+body>nav.nav,body>nav:not(.liquid-nav-wrapper){display:none!important}
+
+body .liquid-nav-wrapper{
+  --nav-h:62px;--nav-green:#00a86b;--nav-green-dark:#087653;--nav-idle:#8a9892;
+  position:fixed!important;z-index:100!important;left:0!important;right:0!important;bottom:0!important;top:auto!important;
+  width:100%!important;max-width:100%!important;min-width:0!important;
+  height:calc(var(--nav-h) + env(safe-area-inset-bottom,0px))!important;
+  margin:0!important;padding:0!important;box-sizing:border-box!important;
+  display:block!important;background:transparent!important;border:0!important;border-radius:0!important;
+  box-shadow:none!important;transform:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+  user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;
+}
+
+/* --- Latar bar (SVG berlekuk + blur kaca) --- */
+body .liquid-nav-wrapper .liquid-nav-bg{position:absolute!important;inset:0!important;display:block!important;filter:none!important;pointer-events:none!important;overflow:visible!important}
+body .liquid-nav-wrapper .liquid-nav-blur{position:absolute;inset:0;background:rgba(255,255,255,.72);backdrop-filter:blur(18px) saturate(1.5);-webkit-backdrop-filter:blur(18px) saturate(1.5)}
+body .liquid-nav-wrapper .liquid-nav-svg{position:relative;width:100%!important;height:100%!important;display:block!important;overflow:visible!important;filter:drop-shadow(0 -3px 10px rgba(20,70,48,.07))}
+body .liquid-nav-wrapper .liquid-nav-svg path{fill:rgba(255,255,255,.9)!important;stroke:#e3ece7!important;stroke-width:1.2px!important}
+
+/* --- Orb tengah QRIS (tetap menonjol ke atas + melayang) --- */
+body .liquid-nav-wrapper .liquid-floating-orb{
+  position:absolute!important;z-index:5!important;top:-24px!important;left:50%;
+  width:56px!important;height:56px!important;margin:0 0 0 -28px!important;box-sizing:border-box!important;
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  border-radius:20px!important;border:4px solid #fff!important;color:#fff!important;
+  background:linear-gradient(145deg,#12c486 0%,var(--nav-green) 100%)!important;
+  box-shadow:0 8px 20px rgba(0,168,107,.26),0 1px 0 rgba(255,255,255,.35) inset!important;
+  pointer-events:none!important;will-change:left,transform,translate;
+  transition:left .48s cubic-bezier(.34,1.38,.64,1),box-shadow .35s ease!important;
+  animation:liquidOrbFloat 3.6s ease-in-out infinite;
+}
+body .liquid-nav-wrapper .liquid-floating-orb.is-active{
+  box-shadow:0 0 0 7px rgba(0,168,107,.14),0 0 26px 6px rgba(0,168,107,.30),0 10px 24px rgba(0,168,107,.34)!important;
+}
+body .liquid-nav-wrapper .liquid-floating-orb span{display:flex;align-items:center;justify-content:center;width:100%;height:100%}
+body .liquid-nav-wrapper .liquid-floating-orb svg{width:26px!important;height:26px!important;display:block;fill:none!important;stroke:#fff!important;stroke-width:1.9!important;stroke-linecap:round!important;stroke-linejoin:round!important;opacity:1!important;transform:none!important}
+@keyframes liquidOrbFloat{0%,100%{translate:0 0}50%{translate:0 -3px}}
+
+/* --- Kisi item --- */
+body .liquid-nav-wrapper .liquid-nav-items{
+  position:absolute!important;z-index:4!important;left:0!important;right:0!important;top:0!important;bottom:env(safe-area-inset-bottom,0px)!important;
+  display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;align-items:stretch!important;gap:0!important;
+  padding:0 6px!important;margin:0!important;height:auto!important;box-sizing:border-box!important;
+}
+body .liquid-nav-wrapper .liquid-nav-item{
+  position:relative!important;min-width:0!important;height:100%!important;margin:0!important;padding:8px 0 0!important;box-sizing:border-box!important;
+  width:auto!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:flex-start!important;gap:3px!important;
+  border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;
+  color:var(--nav-idle)!important;text-decoration:none!important;text-align:center;-webkit-tap-highlight-color:transparent;
+  transition:color .22s ease!important;
+}
+body .liquid-nav-wrapper .liquid-nav-item:focus-visible{outline:2px solid var(--nav-green);outline-offset:-2px;border-radius:14px!important}
+
+/* ikon dalam "chip" */
+body .liquid-nav-wrapper .liquid-nav-item .nav-icon{
+  flex:0 0 auto;width:44px;height:28px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;
+  border-radius:14px;background:transparent;border:1px solid transparent;
+  transition:background-color .25s ease,border-color .25s ease,box-shadow .25s ease,transform .3s cubic-bezier(.34,1.38,.64,1);
+}
+body .liquid-nav-wrapper .liquid-nav-item .nav-icon svg{
+  width:20px!important;height:20px!important;display:block;flex:0 0 auto;
+  fill:none!important;stroke:currentColor!important;stroke-width:1.9!important;stroke-linecap:round!important;stroke-linejoin:round!important;
+  opacity:1!important;transform:none!important;transition:none!important;
+}
+body .liquid-nav-wrapper .liquid-nav-item .nav-label{
+  display:block;max-width:100%;padding:0 2px;box-sizing:border-box;
+  font-family:Inter,system-ui,-apple-system,sans-serif;font-size:10px!important;line-height:13px;font-weight:600!important;letter-spacing:0!important;
+  text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  color:inherit!important;opacity:1!important;margin:0!important;transform:none!important;
+  transition:color .22s ease!important;
+}
+
+/* hover ringan (hanya perangkat dengan kursor) */
+@media(hover:hover){
+  body .liquid-nav-wrapper .liquid-nav-item:not(.active):not([data-center="true"]):hover{color:#5f6f68!important}
+  body .liquid-nav-wrapper .liquid-nav-item:not(.active):not([data-center="true"]):hover .nav-icon{background:rgba(0,168,107,.07)}
+}
+body .liquid-nav-wrapper .liquid-nav-item:not([data-center="true"]):active .nav-icon{transform:scale(.94)}
+
+/* --- Indikator AKTIF: chip hijau utama, ikon putih, label hijau tua tebal --- */
+body .liquid-nav-wrapper .liquid-nav-item.active{color:var(--nav-green-dark)!important}
+body .liquid-nav-wrapper .liquid-nav-item.active .nav-icon{
+  background:var(--nav-green);border-color:rgba(8,118,83,.28);color:#fff;
+  box-shadow:0 4px 10px rgba(0,168,107,.26),0 0 0 3px rgba(0,168,107,.10);
+}
+body .liquid-nav-wrapper .liquid-nav-item.active .nav-icon svg{stroke:#fff!important}
+body .liquid-nav-wrapper .liquid-nav-item.active .nav-label{font-weight:800!important;color:var(--nav-green-dark)!important}
+
+/* --- Item tengah QRIS: ikon dibawa orb, chip disembunyikan tapi ruangnya dipertahankan --- */
+body .liquid-nav-wrapper .liquid-nav-item[data-center="true"]{opacity:1!important;pointer-events:auto!important;color:var(--nav-green-dark)!important}
+body .liquid-nav-wrapper .liquid-nav-item[data-center="true"] .nav-icon{visibility:hidden;background:transparent!important;border-color:transparent!important;box-shadow:none!important}
+body .liquid-nav-wrapper .liquid-nav-item[data-center="true"] .nav-label{font-weight:700!important;color:var(--nav-green-dark)!important}
+body .liquid-nav-wrapper .liquid-nav-item[data-center="true"].active .nav-label{font-weight:800!important}
+/* area sentuh orb (orb sendiri pointer-events:none) */
+body .liquid-nav-wrapper .liquid-nav-item[data-center="true"]::after{content:"";position:absolute;left:50%;top:-26px;width:64px;height:58px;transform:translateX(-50%);border-radius:22px}
+
+@media(max-width:360px){
+  body .liquid-nav-wrapper .liquid-nav-item .nav-icon{width:40px}
+  body .liquid-nav-wrapper .liquid-nav-item .nav-label{font-size:9.5px!important}
+}
+@media(prefers-reduced-motion:reduce){
+  body .liquid-nav-wrapper .liquid-floating-orb{animation:none!important}
+}

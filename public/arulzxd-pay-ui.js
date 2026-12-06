@@ -2,70 +2,114 @@
   const nav = document.getElementById('liquidBottomNav');
   if (!nav) return;
   const items = [...nav.querySelectorAll('.liquid-nav-item')];
+  const bg = nav.querySelector('.liquid-nav-bg');
   const svg = document.getElementById('liquidNavSvg');
   const path = document.getElementById('liquidNavPath');
   const orb = document.getElementById('liquidFloatingOrb');
   const orbIcon = document.getElementById('liquidOrbIcon');
+
+  /* Ikon 24x24, stroke 1.9, ujung bulat — ukuran & gaya diatur dari CSS agar seragam */
   const icon = {
-    home: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>',
-    bag: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M6 7l1 14h10l1-14M9 7V4a3 3 0 0 1 6 0v3"/></svg>',
-    qr: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM19 14v3M14 19h3M19 19h2"/></svg>',
-    docs: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h7"/></svg>',
-    user: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/></svg>',
-    tx: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v16H5zM8 8h8M8 12h8M8 16h5"/></svg>',
-    payout: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h4"/></svg>'
+    home: '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3.5 10.6 12 3.5l8.5 7.1"/><path d="M5.5 9.4V19a1.5 1.5 0 0 0 1.5 1.5h10a1.5 1.5 0 0 0 1.5-1.5V9.4"/><path d="M9.8 20.5v-5.2a1 1 0 0 1 1-1h2.4a1 1 0 0 1 1 1v5.2"/></svg>',
+    bag: '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5.2 8h13.6l-.9 11.2a1.6 1.6 0 0 1-1.6 1.5H7.7a1.6 1.6 0 0 1-1.6-1.5z"/><path d="M8.8 8V6.6a3.2 3.2 0 0 1 6.4 0V8"/></svg>',
+    qr: '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3.5" y="3.5" width="6.5" height="6.5" rx="1.4"/><rect x="14" y="3.5" width="6.5" height="6.5" rx="1.4"/><rect x="3.5" y="14" width="6.5" height="6.5" rx="1.4"/><path d="M14 14h2.6v2.6H14zM20.5 14v2.6M14 20.5h2.6M18.4 18.4h2.1v2.1"/></svg>',
+    docs: '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 3.5H7.5A1.5 1.5 0 0 0 6 5v14a1.5 1.5 0 0 0 1.5 1.5h9A1.5 1.5 0 0 0 18 19V7.5z"/><path d="M14 3.5V7a.5.5 0 0 0 .5.5H18"/><path d="M9.2 12.5h5.6M9.2 16h5.6"/></svg>',
+    user: '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="8.2" r="3.7"/><path d="M4.8 20.2v-.9a5.6 5.6 0 0 1 5.6-5.6h3.2a5.6 5.6 0 0 1 5.6 5.6v.9"/></svg>'
   };
-  const route = location.pathname.replace(/\/+$/, '') || '/';
-  const sets = {
-    '/': [['Beranda','/dashboard','home'],['Paket','/plans','bag'],['QRIS','/qris','qr'],['Docs','/docs','docs'],['Profil','/profile','user']],
-    '/dashboard': [['Beranda','/dashboard','home'],['Paket','/plans','bag'],['QRIS','/qris','qr'],['Transaksi','/transactions','tx'],['Profil','/profile','user']],
-    '/plans': [['Beranda','/dashboard','home'],['Paket','/plans','bag'],['QRIS','/qris','qr'],['Docs','/docs','docs'],['Profil','/profile','user']],
-    '/docs': [['Beranda','/dashboard','home'],['Paket','/plans','bag'],['QRIS','/qris','qr'],['Dokumentasi','/docs','docs'],['Profil','/profile','user']],
-    '/profile': [['Beranda','/dashboard','home'],['Paket','/plans','bag'],['QRIS','/qris','qr'],['Docs','/docs','docs'],['Profil','/profile','user']],
-    '/qris': [['Beranda','/dashboard','home'],['Transaksi','/transactions','tx'],['QRIS','/qris','qr'],['Payout','/payout','payout'],['Profil','/profile','user']],
-    '/transactions': [['Beranda','/dashboard','home'],['Transaksi','/transactions','tx'],['QRIS','/qris','qr'],['Payout','/payout','payout'],['Profil','/profile','user']],
-    '/payout': [['Beranda','/dashboard','home'],['Transaksi','/transactions','tx'],['QRIS','/qris','qr'],['Payout','/payout','payout'],['Profil','/profile','user']],
-    '/login': [['Beranda','/dashboard','home'],['Paket','/plans','bag'],['QRIS','/qris','qr'],['Docs','/docs','docs'],['Masuk','/login','user']]
+
+  /* Struktur & urutan TETAP (0..4) di semua halaman */
+  const config = [
+    ['Beranda', '/dashboard', 'home'],
+    ['Paket',   '/plans',     'bag'],
+    ['QRIS',    '/qris',      'qr'],
+    ['Docs',    '/docs',      'docs'],
+    ['Profil',  '/profile',   'user']
+  ];
+  const CENTER = 2;
+
+  /* Halaman turunan ikut menandai tombol induknya */
+  const alias = {
+    '/': '/dashboard', '/index': '/dashboard',
+    '/transactions': '/qris', '/payout': '/qris', '/console': '/dashboard',
+    '/login': '/profile'
   };
-  const config = sets[route] || sets['/dashboard'];
+  let route = (location.pathname.replace(/\.html$/, '').replace(/\/+$/, '')) || '/';
+  const current = alias[route] || route;
+
   items.forEach((item, i) => {
-    const [label, href, key] = config[i];
+    const c = config[i];
+    if (!c) return;
+    const [label, href, key] = c;
     item.href = href;
     item.dataset.path = href;
     item.dataset.index = String(i);
-    item.innerHTML = `${icon[key]}<span class="nav-label">${label}</span>`;
-    item.classList.remove('active');
+    item.innerHTML = `<span class="nav-icon">${icon[key]}</span><span class="nav-label">${label}</span>`;
     item.setAttribute('aria-label', label);
-    if (href === route || (route === '/' && href === '/dashboard')) item.classList.add('active');
-    if (key === 'qr') item.dataset.center = 'true'; else delete item.dataset.center;
+    if (i === CENTER) item.dataset.center = 'true'; else delete item.dataset.center;
   });
-  let active = Math.max(0, items.findIndex(x => x.classList.contains('active')));
-  const width = () => Math.max(320, Math.round(nav.getBoundingClientRect().width));
-  const height = () => Math.max(74, Math.round(nav.getBoundingClientRect().height));
-  function notch(cx, w, h) {
-    const half = 42, depth = 25, left = Math.max(2, cx-half), right = Math.min(w-2,cx+half);
-    return `M 0,1.5 L ${left},1.5 C ${left+19},1.5 ${cx-16},${depth} ${cx},${depth} C ${cx+16},${depth} ${right-19},1.5 ${right},1.5 L ${w},1.5 L ${w},${h} L 0,${h} Z`;
-  }
-  function activate(index, animate=false) {
-    active = index;
-    const w=width(), h=height(), x=((index+.5)/items.length)*w;
-    if (svg && path) {
-      svg.setAttribute('viewBox',`0 0 ${w} ${h}`);
-      svg.setAttribute('preserveAspectRatio','none');
-      path.setAttribute('d',notch(x,w,h));
-      path.setAttribute('fill','#fff');
+
+  /* Lapisan blur kaca yang mengikuti bentuk lekuk (clip-path) */
+  let blur = null;
+  if (bg) {
+    blur = bg.querySelector('.liquid-nav-blur');
+    if (!blur) {
+      blur = document.createElement('div');
+      blur.className = 'liquid-nav-blur';
+      bg.insertBefore(blur, bg.firstChild);
     }
-    if (orb) orb.style.left='50%';
-    items.forEach((item,i)=>item.classList.toggle('active',i===index));
-    const iconNode=items[2]?.querySelector('svg');
-    if(iconNode && orbIcon) orbIcon.innerHTML=iconNode.outerHTML;
-    if(animate && orb) orb.animate([{transform:'translateY(0) scale(.94)'},{transform:'translateY(-5px) scale(1.04)'},{transform:'translateY(0) scale(1)'}],{duration:360,easing:'cubic-bezier(.2,.8,.2,1)'});
   }
-  items.forEach((item,i)=>item.addEventListener('click',e=>{
-    const href=item.getAttribute('href');
-    if(!href || href===route) return;
-    e.preventDefault(); activate(i,true); window.setTimeout(()=>location.href=href,160);
+
+  let active = items.findIndex(x => x.getAttribute('href') === current);
+  const width = () => Math.max(280, Math.round(nav.getBoundingClientRect().width));
+  const height = () => Math.max(56, Math.round(nav.getBoundingClientRect().height));
+
+  /* Lekuk selalu di tengah (tempat orb QRIS), sudut atas membulat natural */
+  function notch(w, h) {
+    const cx = w / 2, y0 = 1.5, r = 20, half = 50, depth = 34;
+    const left = cx - half, right = cx + half;
+    return `M 0,${h} L 0,${y0 + r} Q 0,${y0} ${r},${y0} L ${left},${y0} ` +
+      `C ${left + 20},${y0} ${cx - 21},${depth} ${cx},${depth} ` +
+      `C ${cx + 21},${depth} ${right - 20},${y0} ${right},${y0} ` +
+      `L ${w - r},${y0} Q ${w},${y0} ${w},${y0 + r} L ${w},${h} Z`;
+  }
+
+  function draw() {
+    const w = width(), h = height(), d = notch(w, h);
+    if (svg && path) {
+      svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+      svg.setAttribute('preserveAspectRatio', 'none');
+      path.setAttribute('d', d);
+    }
+    if (blur) { const cp = `path("${d}")`; blur.style.clipPath = cp; blur.style.webkitClipPath = cp; }
+    if (orb) orb.style.left = '50%';
+  }
+
+  function activate(index, animate = false) {
+    active = index;
+    draw();
+    items.forEach((item, i) => {
+      const on = i === index;
+      item.classList.toggle('active', on);
+      if (on) item.setAttribute('aria-current', 'page'); else item.removeAttribute('aria-current');
+    });
+    if (orb) orb.classList.toggle('is-active', index === CENTER);
+    const iconNode = items[CENTER] && items[CENTER].querySelector('svg');
+    if (iconNode && orbIcon) orbIcon.innerHTML = iconNode.outerHTML;
+    if (animate && orb && orb.animate) orb.animate(
+      [{ transform: 'translateY(0) scale(.94)' }, { transform: 'translateY(-5px) scale(1.04)' }, { transform: 'translateY(0) scale(1)' }],
+      { duration: 360, easing: 'cubic-bezier(.2,.8,.2,1)' }
+    );
+  }
+
+  items.forEach((item, i) => item.addEventListener('click', e => {
+    const href = item.getAttribute('href');
+    if (!href || href === route) return;
+    e.preventDefault(); activate(i, true); window.setTimeout(() => { location.href = href; }, 160);
   }));
-  activate(active,false);
-  window.addEventListener('resize',()=>activate(active,false),{passive:true});
+
+  activate(active, false);
+  const redraw = () => draw();
+  window.addEventListener('resize', redraw, { passive: true });
+  window.addEventListener('orientationchange', redraw, { passive: true });
+  if (window.ResizeObserver) new ResizeObserver(redraw).observe(nav);
 })();

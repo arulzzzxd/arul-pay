@@ -372,8 +372,7 @@ body{padding-bottom:108px!important}.liquid-nav-wrapper{position:fixed;z-index:9
             containerEl.innerHTML = '';
             if (!qrisText) return;
 
-            const cleanPayload = String(qrisText).trim().replace(/\s+/g, '');
-            // Render kanvas internal 600x600 CorrectLevel.M agar tajam tanpa blur & 100% terbaca scanner
+            const cleanPayload = String(qrisText).replace(/[\r\n\t\u200B-\u200D\u2060\uFEFF]+/g, '').trim();
             new QRCode(containerEl, {
                 text: cleanPayload,
                 width: 600,
@@ -383,7 +382,6 @@ body{padding-bottom:108px!important}.liquid-nav-wrapper{position:fixed;z-index:9
                 correctLevel: QRCode.CorrectLevel.M
             });
 
-            // Wajib menggunakan <canvas> untuk menampilkan QRIS
             const img = containerEl.querySelector('img');
             if (img) img.remove();
             let canvas = containerEl.querySelector('canvas');
@@ -413,9 +411,6 @@ body{padding-bottom:108px!important}.liquid-nav-wrapper{position:fixed;z-index:9
             });
         }
 
-        /* =========================================================
-           DOWNLOAD POSTER QRIS 1440x2020 (BEBAS FEE / RP 0)
-           ========================================================= */
         function generateNeoQrisPosterPng({ qrSourceEl, orderId, totalAmount, baseAmount, feeAmount, badgeLabel, brandTitle, footerUrl }) {
             if (!qrSourceEl) return;
 
@@ -809,7 +804,7 @@ body{padding-bottom:108px!important}.liquid-nav-wrapper{position:fixed;z-index:9
             ctx.fillText(`Nominal Pokok: ${formatRupiah(baseAmount)}`, cardX + 80, payBoxY + 102);
 
             ctx.textAlign = 'right';
-            ctx.fillText(`Biaya Admin / Fee: ${formatRupiah(feeAmount)}`, cardX + cardW - 80, payBoxY + 102);
+            ctx.fillText(`Biaya / Kode Unik: ${formatRupiah(feeAmount)}`, cardX + cardW - 80, payBoxY + 102);
 
             ctx.strokeStyle = '#000000';
             ctx.lineWidth = 4;
@@ -895,15 +890,17 @@ body{padding-bottom:108px!important}.liquid-nav-wrapper{position:fixed;z-index:9
             const orderId = activeConsoleQrData.invoice_id || activeConsoleQrData.invoiceId || 'QRIS-PAY';
             const totalAmount = Number(activeConsoleQrData.total_amount || activeConsoleQrData.amount || 0);
             const baseAmount = Number(activeConsoleQrData.amount || totalAmount);
-            const feeOrUnique = Number(activeConsoleQrData.unique_code ?? Math.max(0, totalAmount - baseAmount));
+            const uniqueAmt = Number(activeConsoleQrData.unique_code || 0);
+            const feeAmt = Number(activeConsoleQrData.fee_amount ?? Math.max(0, totalAmount - baseAmount - uniqueAmt));
+            const extraAmt = uniqueAmt + feeAmt;
 
             generateNeoQrisPosterPng({
                 qrSourceEl: source,
                 orderId,
                 totalAmount,
                 baseAmount,
-                feeAmount: feeOrUnique,
-                badgeLabel: 'GOPAY QRIS • 0 FEE',
+                feeAmount: extraAmt,
+                badgeLabel: extraAmt > 0 ? `QRIS • +RP ${extraAmt}` : 'GOPAY QRIS • 0 FEE',
                 brandTitle: 'QRIS PEMBAYARAN - ARULZXD PAY'
             });
         }
@@ -940,13 +937,15 @@ body{padding-bottom:108px!important}.liquid-nav-wrapper{position:fixed;z-index:9
                         stopLiveWatcher();
                         badgeEl.textContent = 'LUNAS / PAID!';
                         badgeEl.className = 'inline-block bg-neoGreen border border-black px-2 py-0.5 font-mono text-[10px] font-extrabold';
-                        tagEl.innerText = 'PAID • AUTO DETECTED';
+                        tagEl.innerText = 'PAID • AUTO DETECTED' + (json?.data?.payment_provider ? ' • ' + json.data.payment_provider : ' • QRIS');
                         tagEl.className = 'font-mono text-[10px] font-extrabold px-2 py-0.5 bg-neoGreen text-black';
                         outEl.textContent = JSON.stringify(json, null, 2);
-                    } else if (json?.data?.status === 'expired') {
+                    } else if (json?.data?.status === 'expired' || json?.data?.status === 'cancelled') {
                         stopLiveWatcher();
-                        badgeEl.textContent = 'EXPIRED';
+                        const terminalStatus = String(json.data.status).toUpperCase();
+                        badgeEl.textContent = terminalStatus;
                         badgeEl.className = 'inline-block bg-neoPink text-white border border-black px-2 py-0.5 font-mono text-[10px] font-extrabold';
+                        tagEl.innerText = terminalStatus;
                     }
                 } catch {} finally {
                     isWatcherChecking = false;
@@ -1023,17 +1022,17 @@ body{padding-bottom:108px!important}.liquid-nav-wrapper{position:fixed;z-index:9
                 const mName = payloadData.merchant_name || cachedMerchantName || 'ARULZXD PAY';
                 const totalAmt = Number(payloadData.total_amount || payloadData.amount || 0);
                 const baseAmt = Number(payloadData.amount || totalAmt);
-                const uniqueAmt = Number(payloadData.unique_code ?? Math.max(0, totalAmt - baseAmt));
+                const uniqueAmt = Number(payloadData.unique_code || 0);
+                const feeAmt = Number(payloadData.fee_amount ?? Math.max(0, totalAmt - baseAmt - uniqueAmt));
+                const extraAmt = uniqueAmt + feeAmt;
 
                 document.getElementById('consoleModalOrderId').innerText = invId;
                 document.getElementById('consoleMerchantName').innerText = mName;
-                document.getElementById('consoleCardBadge').innerText = uniqueAmt > 0 ? `+KODE UNIK RP ${uniqueAmt}` : 'BEBAS FEE • RP 0';
-                document.getElementById('consoleSubAmountInfo').innerText = uniqueAmt > 0
-                    ? `Nominal: ${formatRupiah(baseAmt)} • Kode Unik: ${formatRupiah(uniqueAmt)}`
-                    : `Nominal: ${formatRupiah(baseAmt)} • Fee: Rp 0`;
+                document.getElementById('consoleCardBadge').innerText = extraAmt > 0 ? `+BIAYA/UNIK RP ${extraAmt}` : 'BEBAS FEE • RP 0';
+                document.getElementById('consoleSubAmountInfo').innerText =
+                    `Nominal: ${formatRupiah(baseAmt)} • Fee: ${formatRupiah(feeAmt)}${uniqueAmt > 0 ? ' • Unik: ' + formatRupiah(uniqueAmt) : ''}`;
                 document.getElementById('consoleAmountDisplay').innerText = formatRupiah(totalAmt);
 
-                // QRIS dirender lokal dari string; tidak memanggil endpoint extract.
                 renderCrispQris(qrContainer, payloadData.qris_string, 240);
 
                 if (payloadData.status === 'pending' && invId !== '-') {
@@ -1068,9 +1067,6 @@ body{padding-bottom:108px!important}.liquid-nav-wrapper{position:fixed;z-index:9
     </script>
 
 
-    
-
-
 <script id="arulzxd-custom-select">
 (() => {
   const activeInstances = new Set();
@@ -1082,7 +1078,14 @@ body{padding-bottom:108px!important}.liquid-nav-wrapper{position:fixed;z-index:9
   }
 
   function enhance(select) {
-    if (!select || select.dataset.neoEnhanced === '1' || select.multiple || select.size > 1) return;
+    if (
+      !select ||
+      select.dataset.neoEnhanced === '1' ||
+      select.multiple ||
+      select.size > 1 ||
+      select.classList.contains('swal2-select') ||
+      select.closest('.swal2-container')
+    ) return;
     select.dataset.neoEnhanced = '1';
 
     const shell = document.createElement('div');
