@@ -228,13 +228,6 @@ button:focus-visible,a:focus-visible{outline:3px solid #087653;outline-offset:3p
 @media(hover:hover){.neo-rect:hover,.neo-box:hover,.panel:hover,.card:hover,.stat-card:hover{transform:translateY(-2px)}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}body{animation:none}*,*::before,*::after{transition:none!important;animation:none!important}}
 </style>
-<link rel="stylesheet" href="/gopay-theme.css">
-<style id="arulzxd-liquid-navigation">
-body{padding-bottom:108px!important}.liquid-nav-wrapper{position:fixed;z-index:90;left:50%;bottom:max(10px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(620px,calc(100% - 22px));height:72px;background:rgba(255,255,255,.97);border:1px solid #dce9e2;border-radius:25px;box-shadow:0 12px 34px rgba(13,65,43,.16);backdrop-filter:blur(18px);display:flex;align-items:center;padding:7px 10px}.liquid-nav-items{width:100%;display:grid;grid-template-columns:repeat(5,1fr);align-items:center;gap:4px}.liquid-nav-item{min-width:0;height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:#77877f!important;text-decoration:none!important;font-size:10px;font-weight:750;border-radius:16px;transition:.2s}.liquid-nav-item svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:2}.liquid-nav-item.active{color:#07875b!important;background:#eaf8f1}.liquid-nav-item[data-center="true"]{position:relative;margin-top:-27px;height:66px;width:66px;justify-self:center;border-radius:22px;background:#00a86b;color:white!important;border:5px solid #f5f8f6;box-shadow:0 7px 18px rgba(0,168,107,.25)}.liquid-nav-item[data-center="true"] svg{width:25px;height:25px}.liquid-nav-item[data-center="true"] .nav-label{font-size:9px;color:white}.liquid-nav-bg,.liquid-floating-orb{display:none!important}.gp-footer{max-width:1180px;margin:32px auto 118px;padding:0 20px}.gp-footer-inner{background:#fff;border:1px solid #e4ece8;border-radius:20px;box-shadow:0 8px 28px rgba(21,65,46,.06);overflow:hidden}.gp-footer-top{padding:22px 24px;display:flex;justify-content:space-between;gap:22px;flex-wrap:wrap}.gp-footer-brand{font-weight:900;font-size:17px;color:#172b24}.gp-footer p{color:#6b7b74;font-size:12px;line-height:1.7;max-width:440px}.gp-footer-links{display:flex;gap:10px 18px;flex-wrap:wrap;align-items:center}.gp-footer-links a{font-size:12px;font-weight:750;color:#087653;text-decoration:none}.gp-footer-bottom{background:#f0f8f4;border-top:1px solid #e4ece8;padding:13px 24px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;color:#718078;font-size:11px}
-@media(max-width:620px){.gp-footer{padding:0 12px;margin:24px auto 112px}.gp-footer-top{padding:18px}.gp-footer-bottom{padding:12px 18px}.liquid-nav-wrapper{height:68px}}
-</style>
-
-<link rel="stylesheet" href="/pay-ui.css">
 </head>
 <body class="font-sans antialiased text-black min-h-screen pb-32 selection:bg-neoYellow selection:text-black">
 
@@ -327,117 +320,284 @@ body{padding-bottom:108px!important}.liquid-nav-wrapper{position:fixed;z-index:9
             </div>
         </section>
 
-        <!-- PRICE PLAN: data diambil langsung dari PLANS pada backend -->
+        <!-- PRICE PLAN -->
         <section id="pricing" class="space-y-6">
             <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
                 <div>
                     <div class="flex flex-wrap items-center gap-2">
                         <span class="bg-black text-neoYellow font-cyber font-extrabold text-xs px-2.5 py-1 uppercase">PRICE PLAN</span>
-                        <span class="bg-neoGreen text-black border-2 border-black font-mono font-extrabold text-[10px] px-2 py-0.5 uppercase">CHECKOUT QRIS</span>
+                        <span class="bg-neoPink text-white border-2 border-black font-mono font-extrabold text-[10px] px-2 py-0.5 uppercase">TAHAP PENGEMBANGAN • ORDER MANUAL WA / TELEGRAM</span>
                     </div>
                     <h2 class="font-cyber font-extrabold text-3xl uppercase mt-2">Pilih Paket Kuota API</h2>
                 </div>
-                <p class="text-xs font-bold text-slate-700">Harga, kuota, fitur, dan masa aktif mengikuti konfigurasi server.</p>
+                <p class="text-xs font-bold text-slate-700">Beli paket terlebih dahulu untuk aktivasi kuota otomatis pada akun Anda.</p>
             </div>
-            <div id="homePlans" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                <div class="neo-rect bg-white p-6 font-bold">Memuat paket…</div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="neo-rect bg-white p-6 flex flex-col justify-between space-y-6">
+                    <div class="space-y-4">
+                        <span class="bg-neoBg border-2 border-black px-2.5 py-0.5 font-cyber font-extrabold text-xs uppercase">STARTER FREE</span>
+                        <div class="font-cyber font-extrabold text-3xl">Rp 0 <span class="text-xs font-sans text-slate-600">/ selamanya</span></div>
+                        <ul class="space-y-2 text-xs font-bold border-t-2 border-dashed border-black pt-4">
+                            <li>• Limit 100 Request API / Hari</li>
+                            <li>• 1 Koneksi Akun GoPay Merchant</li>
+                            <li>• QRIS Dinamis + Auto Cek Mutasi</li>
+                            <li>• Webhook HMAC-SHA256 &amp; API Console</li>
+                        </ul>
+                    </div>
+                    <a href="/login" id="btnPlanFree" class="neo-btn-rect w-full bg-neoBg py-3 font-cyber font-extrabold text-xs uppercase">Gunakan Starter Free</a>
+                </div>
+
+                <div class="neo-rect bg-neoYellow p-6 flex flex-col justify-between space-y-6">
+                    <div class="space-y-4">
+                        <div class="flex items-center justify-between">
+                            <span class="bg-black text-neoYellow px-2.5 py-0.5 font-cyber font-extrabold text-xs uppercase">PRO MERCHANT</span>
+                            <span class="bg-neoPink text-white border-2 border-black px-2 py-0.5 font-cyber font-extrabold text-[10px]">POPULER</span>
+                        </div>
+                        <div class="font-cyber font-extrabold text-3xl">Rp 20.000 <span class="text-xs font-sans text-black/80">/ 30 hari</span></div>
+                        <ul class="space-y-2 text-xs font-bold border-t-2 border-dashed border-black pt-4">
+                            <li>• Limit 5.000 Request API / Hari</li>
+                            <li>• Auto Refresh Token GoBiz 24 Jam</li>
+                            <li>• Prioritas Webhook Retry Otomatis</li>
+                            <li>• Statistik &amp; Retensi Log 30 Hari</li>
+                        </ul>
+                    </div>
+                    <button type="button" onclick="handleHomePlanClick('pro')" class="neo-btn-rect w-full bg-neoGreen py-3 font-cyber font-extrabold text-xs uppercase">Beli Pro Merchant</button>
+                </div>
+
+                <div class="neo-rect bg-neoCyan p-6 flex flex-col justify-between space-y-6">
+                    <div class="space-y-4">
+                        <span class="bg-white border-2 border-black px-2.5 py-0.5 font-cyber font-extrabold text-xs uppercase">BUSINESS SCALE</span>
+                        <div class="font-cyber font-extrabold text-3xl">Rp 35.000 <span class="text-xs font-sans text-black/80">/ 30 hari</span></div>
+                        <ul class="space-y-2 text-xs font-bold border-t-2 border-dashed border-black pt-4">
+                            <li>• Limit 50.000 Request API / Hari</li>
+                            <li>• High-Concurrency Invoice Generator</li>
+                            <li>• Dedicated Rate-Limit Throughput</li>
+                            <li>• Dukungan Teknis Integrasi Langsung</li>
+                        </ul>
+                    </div>
+                    <button type="button" onclick="handleHomePlanClick('business')" class="neo-btn-rect w-full bg-white py-3 font-cyber font-extrabold text-xs uppercase">Beli Business Scale</button>
+                </div>
             </div>
-            <p id="homePlansMessage" class="text-xs font-bold text-slate-700" role="status" aria-live="polite"></p>
         </section>
 
         <!-- FOOTER -->
         <footer class="neo-rect bg-white overflow-hidden">
             <div class="bg-black text-white px-5 py-3.5 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs font-mono font-bold">
-                
+                <span class="text-neoYellow">© 2026 ArulzXD Pay. Hak cipta dilindungi.</span>
+                <span class="text-white/80">GoPay Merchant Payment Gateway • Vercel &amp; VPS Ready</span>
             </div>
         </footer>
     </main>
 
     <script>
         function handleHomePlanClick(planKey) {
-            const destination = planKey === 'free' ? '/dashboard' : '/plans';
             if (!window.__currentAuthUser) {
-                window.location.href = `/login?returnTo=${encodeURIComponent(destination)}`;
+                window.location.href = `/login?returnTo=${encodeURIComponent('/dashboard?buy=' + planKey)}`;
                 return;
             }
-            window.location.href = destination;
-        }
-
-        const homeRp = value => 'Rp ' + Number(value || 0).toLocaleString('id-ID');
-        const homeEsc = value => String(value ?? '').replace(/[&<>"']/g, ch => ({
-            '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'
-        }[ch]));
-
-        async function loadHomePlans() {
-            const grid = document.getElementById('homePlans');
-            const message = document.getElementById('homePlansMessage');
-            if (!grid) return;
-            try {
-                const response = await fetch('/api/plans', { credentials: 'same-origin' });
-                const data = await response.json();
-                if (!response.ok || !data.status || !data.plans) {
-                    throw new Error(data.message || 'Konfigurasi paket tidak dapat dimuat.');
-                }
-                const order = ['free', 'starter', 'medium', 'pro', 'business'];
-                grid.replaceChildren();
-                order.forEach(key => {
-                    const plan = data.plans[key];
-                    if (!plan) return;
-                    const card = document.createElement('article');
-                    card.className = 'neo-rect p-6 flex flex-col justify-between gap-5 ' +
-                        (key === 'pro' ? 'bg-neoYellow' : key === 'business' ? 'bg-neoCyan' : 'bg-white');
-                    const features = Array.isArray(plan.features) ? plan.features : [];
-                    const duration = Number(plan.durationDays) > 0
-                        ? `/ ${Number(plan.durationDays)} hari` : '/ selamanya';
-                    card.innerHTML = `
-                        <div class="space-y-4">
-                            <span class="inline-flex bg-black text-white px-2.5 py-1 font-cyber font-extrabold text-xs uppercase">${homeEsc(plan.name)}</span>
-                            <div class="font-cyber font-extrabold text-3xl">${homeRp(plan.price)}
-                                <span class="text-xs font-sans font-bold"> ${duration}</span>
-                            </div>
-                            <p class="text-xs font-bold leading-relaxed">${homeEsc(plan.description || '')}</p>
-                            <div class="font-cyber font-extrabold text-lg">${Number(plan.quota || 0).toLocaleString('id-ID')}
-                                <span class="text-xs font-sans">request kuota</span>
-                            </div>
-                            <ul class="space-y-2 text-xs font-bold border-t-2 border-dashed border-black pt-4">
-                                ${features.map(feature => `<li>• ${homeEsc(feature)}</li>`).join('')}
-                            </ul>
-                        </div>
-                        <button type="button" data-home-plan="${homeEsc(key)}"
-                            class="neo-btn-rect w-full ${key === 'business' ? 'bg-white' : 'bg-neoGreen'} py-3 font-cyber font-extrabold text-xs uppercase">
-                            ${key === 'free' ? 'Gunakan Free' : `Beli ${homeEsc(plan.name)}`}
-                        </button>`;
-                    grid.appendChild(card);
-                });
-                grid.querySelectorAll('[data-home-plan]').forEach(button => {
-                    button.addEventListener('click', () => handleHomePlanClick(button.dataset.homePlan));
-                });
-                if (message) message.textContent =
-                    'Pembelian paket berbayar dilanjutkan melalui halaman Paket untuk membuat invoice QRIS.';
-            } catch (error) {
-                grid.innerHTML = '<div class="neo-rect bg-white p-6 font-bold">Paket gagal dimuat. Silakan muat ulang halaman.</div>';
-                if (message) message.textContent = error.message;
-            }
+            window.location.href = `/dashboard?buy=${encodeURIComponent(planKey)}`;
         }
 
         document.addEventListener('DOMContentLoaded', async () => {
-            loadHomePlans();
-            try {
-                const data = await syncAccountToProfileNav();
-                if (data?.user) {
-                    const heroCta = document.getElementById('heroPrimaryCta');
-                    const heroLabel = document.getElementById('heroPrimaryCtaLabel');
-                    if (heroCta) heroCta.setAttribute('href', '/dashboard');
-                    if (heroLabel) heroLabel.innerText = 'Buka Dashboard';
+            const data = await syncAccountToProfileNav();
+            if (data?.user) {
+                const heroCta = document.getElementById('heroPrimaryCta');
+                const heroLabel = document.getElementById('heroPrimaryCtaLabel');
+                const btnFree = document.getElementById('btnPlanFree');
+                if (heroCta) heroCta.setAttribute('href', '/dashboard');
+                if (heroLabel) heroLabel.innerText = 'Buka Dashboard';
+                if (btnFree) {
+                    btnFree.setAttribute('href', '/dashboard');
+                    btnFree.innerText = 'Kelola di Dashboard';
                 }
-            } catch (error) {
-                console.warn('Gagal menyinkronkan status akun:', error);
             }
         });
     </script>
 
     <!-- BOTTOM NAVIGATION 5-MENU DENGAN LEKUKAN LIQUID NOTCH -->
-    
+    <nav class="liquid-nav-wrapper" id="liquidBottomNav" aria-label="Navigasi Utama">
+        <div class="liquid-nav-bg">
+            <svg class="liquid-nav-svg" id="liquidNavSvg" xmlns="http://www.w3.org/2000/svg">
+                <path id="liquidNavPath" d="" fill="#FFFFFF" stroke="#000000" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" />
+            </svg>
+        </div>
+
+        <div class="liquid-floating-orb" id="liquidFloatingOrb" style="left: 10.000%;">
+            <span id="liquidOrbIcon" class="w-5 h-5 flex items-center justify-center"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square"><path d="M3 10.5L12 3l9 7.5V21h-6v-6H9v6H3V10.5z"/></svg></span>
+        </div>
+
+        <div class="liquid-nav-items">
+            <a href="/" data-index="0" onclick="handleLiquidNavClick(event, this)" class="liquid-nav-item active">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square"><path d="M3 10.5L12 3l9 7.5V21h-6v-6H9v6H3V10.5z"/></svg>
+                <span class="nav-label">Home</span>
+            </a>
+            <a href="/dashboard" data-index="1" onclick="handleLiquidNavClick(event, this)" class="liquid-nav-item">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+                <span class="nav-label">Dashboard</span>
+            </a>
+            <a href="/console" data-index="2" onclick="handleLiquidNavClick(event, this)" class="liquid-nav-item">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
+                <span class="nav-label">Console</span>
+            </a>
+            <a href="/docs" data-index="3" onclick="handleLiquidNavClick(event, this)" class="liquid-nav-item">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square"><path d="M14 2H6v20h12V8l-4-6z"/><polyline points="14 2 14 8 18 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>
+                <span class="nav-label">Docs</span>
+            </a>
+            <a href="/login" id="navAccountItem" data-index="4" onclick="handleLiquidNavClick(event, this)" class="liquid-nav-item">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a6 6 0 0 1 12 0v2"/></svg>
+                <span id="navAccountLabel" class="nav-label">Akun</span>
+            </a>
+        </div>
+    </nav>
+
+    <script>
+        const TOTAL_NAV_ITEMS = 5;
+        let liquidNavAnimationFrame = null;
+        let currentNotchPixelX = 0;
+        let activeNavIndex = 0;
+        window.__currentAuthUser = null;
+
+        function buildPixelNotchPath(cx, totalW, totalH) {
+            const notchHalfW = 40;
+            const notchDepth = 26;
+            const c1 = 18;
+            const c2 = 16;
+            const leftEdge = Math.max(2, cx - notchHalfW);
+            const rightEdge = Math.min(totalW - 2, cx + notchHalfW);
+            return [
+                `M 0,1.5`,
+                `L ${leftEdge},1.5`,
+                `C ${leftEdge + c1},1.5 ${cx - c2},${notchDepth} ${cx},${notchDepth}`,
+                `C ${cx + c2},${notchDepth} ${rightEdge - c1},1.5 ${rightEdge},1.5`,
+                `L ${totalW},1.5`,
+                `L ${totalW},${totalH}`,
+                `L 0,${totalH}`,
+                `Z`
+            ].join(' ');
+        }
+
+        function syncSvgViewBox() {
+            const nav = document.getElementById('liquidBottomNav');
+            const svg = document.getElementById('liquidNavSvg');
+            if (!nav || !svg) return { w: 360, h: 66 };
+            const rect = nav.getBoundingClientRect();
+            const w = Math.max(300, Math.round(rect.width));
+            const h = Math.max(66, Math.round(rect.height));
+            svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+            svg.setAttribute('preserveAspectRatio', 'none');
+            return { w, h };
+        }
+
+        function animateLiquidNotchTo(targetPxX) {
+            if (liquidNavAnimationFrame) cancelAnimationFrame(liquidNavAnimationFrame);
+            const pathEl = document.getElementById('liquidNavPath');
+            if (!pathEl) return;
+            const { w, h } = syncSvgViewBox();
+            const startPxX = currentNotchPixelX || targetPxX;
+            const distance = targetPxX - startPxX;
+            const duration = 450;
+            const startTime = performance.now();
+
+            function easeOutBack(t) {
+                const c1 = 1.4;
+                const c3 = c1 + 1;
+                return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2);
+            }
+
+            function step(now) {
+                const elapsed = Math.min((now - startTime) / duration, 1);
+                const eased = easeOutBack(elapsed);
+                currentNotchPixelX = startPxX + distance * eased;
+                pathEl.setAttribute('d', buildPixelNotchPath(currentNotchPixelX, w, h));
+                if (elapsed < 1) {
+                    liquidNavAnimationFrame = requestAnimationFrame(step);
+                } else {
+                    currentNotchPixelX = targetPxX;
+                    pathEl.setAttribute('d', buildPixelNotchPath(targetPxX, w, h));
+                }
+            }
+            liquidNavAnimationFrame = requestAnimationFrame(step);
+        }
+
+        function setLiquidNavActive(index, animate = true) {
+            activeNavIndex = index;
+            const items = document.querySelectorAll('.liquid-nav-item');
+            const orb = document.getElementById('liquidFloatingOrb');
+            const orbIcon = document.getElementById('liquidOrbIcon');
+            const pathEl = document.getElementById('liquidNavPath');
+            if (!items.length || !orb || !orbIcon || !pathEl) return;
+
+            items.forEach((item, idx) => item.classList.toggle('active', idx === index));
+            const activeItem = items[index];
+            if (!activeItem) return;
+
+            const { w, h } = syncSvgViewBox();
+            const percentLeft = ((index + 0.5) / TOTAL_NAV_ITEMS) * 100;
+            const targetPxX = ((index + 0.5) / TOTAL_NAV_ITEMS) * w;
+
+            orb.style.left = `${percentLeft}%`;
+            const svgEl = activeItem.querySelector('svg');
+            if (svgEl) orbIcon.innerHTML = svgEl.outerHTML;
+
+            if (animate) {
+                orb.classList.remove('orb-bounce');
+                void orb.offsetWidth;
+                orb.classList.add('orb-bounce');
+                animateLiquidNotchTo(targetPxX);
+            } else {
+                currentNotchPixelX = targetPxX;
+                pathEl.setAttribute('d', buildPixelNotchPath(targetPxX, w, h));
+            }
+        }
+
+        function handleLiquidNavClick(e, el) {
+            const targetHref = el.getAttribute('href');
+            const index = Number(el.dataset.index);
+            const currentPath = window.location.pathname;
+            setLiquidNavActive(index, true);
+            if (targetHref && targetHref !== currentPath) {
+                e.preventDefault();
+                setTimeout(() => { window.location.href = targetHref; }, 300);
+            } else {
+                e.preventDefault();
+            }
+        }
+
+        async function syncAccountToProfileNav() {
+            try {
+                const res = await fetch('/api/dashboard/me');
+                if (!res.ok) return null;
+                const data = await res.json();
+                if (data?.status && data?.user) {
+                    window.__currentAuthUser = data.user;
+                    const navAcc = document.getElementById('navAccountItem');
+                    const navLbl = document.getElementById('navAccountLabel');
+                    if (navAcc) {
+                        navAcc.setAttribute('href', '/profile');
+                        const profileSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square"><rect x="3" y="4" width="18" height="16"/><circle cx="9" cy="10" r="2.5"/><path d="M5.5 17c.7-2 2.1-3 3.5-3s2.8 1 3.5 3"/><line x1="14.5" y1="9" x2="18.5" y2="9"/><line x1="14.5" y1="13" x2="18.5" y2="13"/></svg>`;
+                        const oldSvg = navAcc.querySelector('svg');
+                        if (oldSvg) oldSvg.outerHTML = profileSvg;
+                        if (activeNavIndex === 4) {
+                            const orbIcon = document.getElementById('liquidOrbIcon');
+                            if (orbIcon) orbIcon.innerHTML = profileSvg;
+                        }
+                    }
+                    if (navLbl) {
+                        navLbl.innerText = 'Profile';
+                    }
+                    return data;
+                }
+            } catch {}
+            return null;
+        }
+
+        window.addEventListener('resize', () => setLiquidNavActive(activeNavIndex, false));
+        document.addEventListener('DOMContentLoaded', () => {
+            setLiquidNavActive(activeNavIndex, false);
+            syncAccountToProfileNav();
+        });
+    </script>
 
 <script id="arulzxd-custom-select">
 (() => {
@@ -677,33 +837,5 @@ body{padding-bottom:108px!important}.liquid-nav-wrapper{position:fixed;z-index:9
 })();
 </script>
 
-
-<footer class="gp-footer"><div class="gp-footer-inner">
- <div class="gp-footer-top"><div class="gp-footer-about"><div class="gp-footer-brand"><span class="gp-footer-mark">A</span> ArulzXD Pay</div><p>Layanan pembayaran QRIS dan pengelolaan transaksi untuk kebutuhan integrasi bisnis. Kelola koneksi merchant, invoice, dan API dalam satu dashboard.</p><div class="gp-socials" aria-label="Media sosial ArulzXD Pay">
-<a href="https://www.tiktok.com/@arulzxd8" aria-label="TikTok" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.7 3c.3 2.1 1.5 3.5 3.3 3.9v3.1a8.2 8.2 0 0 1-3.3-1.1v6.3a6.2 6.2 0 1 1-6.2-6.2c.4 0 .8 0 1.2.1v3.2a3.1 3.1 0 1 0 1.9 2.9V3z"/></svg></a>
-<a href="https://www.instagram.com/arulzz.xd" aria-label="Instagram" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" class="fill"/></svg></a>
-<a href="https://t.me/arulzxd" aria-label="Telegram" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m21 4-3.2 16-6.1-4.4-3.1 3 .5-5.9L19 6.1 7.2 12.8 3 11.3z"/></svg></a>
-<a href="https://www.youtube.com/@arulzxd" aria-label="YouTube" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12s0-4-1-5-9-1-9-1-8 0-9 1-1 5-1 5 0 4 1 5 9 1 9 1 8 0 9-1 1-5 1-5z"/><path d="m10 9 5 3-5 3z"/></svg></a>
-<a href="https://wa.me/6285122629940" aria-label="WhatsApp" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 11.7a8.5 8.5 0 0 1-12.6 7.4L3 20l.9-4.7a8.5 8.5 0 1 1 16.6-3.6z"/><path d="M8.5 8.2c.3-.6.6-.6 1-.6h.4c.2 0 .4.1.5.4l.8 1.8c.1.2.1.4-.1.6l-.6.7c-.2.2-.2.4 0 .7.6 1 1.5 1.8 2.6 2.3.2.1.4.1.6-.1l.8-.9c.2-.2.4-.2.6-.1l1.7.8c.3.1.4.3.4.5 0 .4-.2 1.1-.6 1.4-.4.4-1 .6-1.6.6-1 0-2.5-.5-4.1-1.9-1.8-1.5-2.8-3.4-2.8-4.6 0-.7.3-1.2.6-1.6z"/></svg></a>
-</div></div>
- <div class="gp-footer-column"><strong>NAVIGASI</strong><a href="/dashboard">Dashboard</a><a href="/plans">Paket</a><a href="/qris">QRIS</a><a href="/docs">Dokumentasi API</a><a href="/profile">Profil</a></div>
- <div class="gp-footer-column"><strong>INFORMASI</strong><a href="/privacy">Kebijakan Privasi</a><a href="/terms">Syarat &amp; Ketentuan</a><a href="/transactions">Riwayat Transaksi</a><a href="/payout">Payout</a></div></div>
- <div class="gp-footer-bottom"><span>© <span id="gpYear"></span> ArulzXD Pay. Hak cipta dilindungi.</span><span>Pembayaran diproses melalui koneksi merchant yang terhubung.</span></div></div></footer>
-<script>(()=>{const y=document.getElementById('gpYear');if(y)y.textContent=new Date().getFullYear()})()</script>
-
-
-
-<nav class="liquid-nav-wrapper" id="liquidBottomNav" aria-label="Navigasi utama">
- <div class="liquid-nav-bg"><svg class="liquid-nav-svg" id="liquidNavSvg" xmlns="http://www.w3.org/2000/svg"><path id="liquidNavPath" d="" fill="#fff" stroke="#e2eee7" stroke-width="1.5"/></svg></div>
- <div class="liquid-floating-orb" id="liquidFloatingOrb"><span id="liquidOrbIcon"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg></span></div>
- <div class="liquid-nav-items">
-  <a href="/dashboard" data-index="0" data-path="/dashboard" class="liquid-nav-item"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg><span class="nav-label">Beranda</span></a>
-  <a href="/plans" data-index="1" data-path="/plans" class="liquid-nav-item"><svg viewBox="0 0 24 24"><path d="M4 7h16M6 7l1 14h10l1-14M9 7V4a3 3 0 0 1 6 0v3"/></svg><span class="nav-label">Paket</span></a>
-  <a href="/qris" data-index="2" data-path="/qris" data-center="true" class="liquid-nav-item"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM19 14v3M14 19h3M19 19h2"/></svg><span class="nav-label">QRIS</span></a>
-  <a href="/docs" data-index="3" data-path="/docs" class="liquid-nav-item"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h7"/></svg><span class="nav-label">Docs</span></a>
-  <a href="/profile" id="navAccountItem" data-index="4" data-path="/profile" class="liquid-nav-item"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/></svg><span id="navAccountLabel" class="nav-label">Profil</span></a>
- </div>
-</nav>
-<script src="/arulzxd-pay-ui.js" defer></script>
 </body>
 </html>

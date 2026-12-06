@@ -216,7 +216,14 @@ input,textarea{border-radius:7px!important}
 @media(max-width:640px){.neo-rect,.neo-box{box-shadow:3px 3px 0 var(--neo-ink)!important}}
 </style>
 
-
+<style id="qris-theme-selector">
+.qris-theme-card{display:flex;flex-direction:column;gap:6px;text-align:left;padding:8px;background:#fff;border:3px solid #171717;box-shadow:3px 3px 0 #171717;min-width:0}
+.qris-theme-card.selected{background:#fff4b8;outline:3px solid #087653;outline-offset:1px;transform:translate(-1px,-1px)}
+.qris-theme-preview{height:82px;display:block;border:2px solid #171717;position:relative;overflow:hidden;background-color:#f5f1e5}
+.qris-theme-preview:before{content:"QRIS";position:absolute;left:10px;right:10px;top:12px;height:55px;display:grid;place-items:center;background:#fff;border:2px solid #171717;box-shadow:3px 3px 0 #171717;font:900 15px 'Space Grotesk',sans-serif;color:#171717}
+.theme-1{background:linear-gradient(135deg,#1ae5ff 0 24%,#fff8d6 24% 72%,#ff4d6d 72%)}.theme-2{background:repeating-linear-gradient(0deg,#075b43 0 8px,#087653 8px 16px)}.theme-3{background:radial-gradient(circle at 80% 15%,#1ae5ff 0 10%,transparent 11%),#101827}.theme-4{background:linear-gradient(135deg,#ff704d,#ffcf5a 55%,#ff4d8d)}.theme-5{background:linear-gradient(135deg,#d8b4fe,#f5e9ff 55%,#9b7bdb)}.theme-6{background:linear-gradient(135deg,#063970,#28a8d8 55%,#b6edff)}.theme-7{background:repeating-linear-gradient(135deg,#fff 0 10px,#ddd 10px 12px)}.theme-8{background:linear-gradient(135deg,#b8f28b,#54d6b0 55%,#eaffc5)}.theme-9{background:linear-gradient(135deg,#101d3b,#b88b36 55%,#f5d98c)}.theme-10{background:linear-gradient(135deg,#f4ead5 0 45%,#ffdf4f 45% 65%,#d896ff 65%)}
+.qris-theme-name{font-size:11px;font-weight:900;line-height:1.2}.qris-theme-desc{font-size:9px;font-weight:700;color:#625d51;line-height:1.25}
+</style>
 <style id="arulzxd-smooth-ui">
 html{scroll-behavior:smooth}
 body{animation:axpPageIn .22s ease-out}
@@ -229,13 +236,6 @@ button:focus-visible,a:focus-visible{outline:3px solid #087653;outline-offset:3p
 @media(hover:hover){.neo-rect:hover,.neo-box:hover,.panel:hover,.card:hover,.stat-card:hover{transform:translateY(-2px)}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}body{animation:none}*,*::before,*::after{transition:none!important;animation:none!important}}
 </style>
-<link rel="stylesheet" href="/gopay-theme.css">
-<style id="arulzxd-liquid-navigation">
-body{padding-bottom:108px!important}.liquid-nav-wrapper{position:fixed;z-index:90;left:50%;bottom:max(10px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(620px,calc(100% - 22px));height:72px;background:rgba(255,255,255,.97);border:1px solid #dce9e2;border-radius:25px;box-shadow:0 12px 34px rgba(13,65,43,.16);backdrop-filter:blur(18px);display:flex;align-items:center;padding:7px 10px}.liquid-nav-items{width:100%;display:grid;grid-template-columns:repeat(5,1fr);align-items:center;gap:4px}.liquid-nav-item{min-width:0;height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:#77877f!important;text-decoration:none!important;font-size:10px;font-weight:750;border-radius:16px;transition:.2s}.liquid-nav-item svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:2}.liquid-nav-item.active{color:#07875b!important;background:#eaf8f1}.liquid-nav-item[data-center="true"]{position:relative;margin-top:-27px;height:66px;width:66px;justify-self:center;border-radius:22px;background:#00a86b;color:white!important;border:5px solid #f5f8f6;box-shadow:0 7px 18px rgba(0,168,107,.25)}.liquid-nav-item[data-center="true"] svg{width:25px;height:25px}.liquid-nav-item[data-center="true"] .nav-label{font-size:9px;color:white}.liquid-nav-bg,.liquid-floating-orb{display:none!important}.gp-footer{max-width:1180px;margin:32px auto 118px;padding:0 20px}.gp-footer-inner{background:#fff;border:1px solid #e4ece8;border-radius:20px;box-shadow:0 8px 28px rgba(21,65,46,.06);overflow:hidden}.gp-footer-top{padding:22px 24px;display:flex;justify-content:space-between;gap:22px;flex-wrap:wrap}.gp-footer-brand{font-weight:900;font-size:17px;color:#172b24}.gp-footer p{color:#6b7b74;font-size:12px;line-height:1.7;max-width:440px}.gp-footer-links{display:flex;gap:10px 18px;flex-wrap:wrap;align-items:center}.gp-footer-links a{font-size:12px;font-weight:750;color:#087653;text-decoration:none}.gp-footer-bottom{background:#f0f8f4;border-top:1px solid #e4ece8;padding:13px 24px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;color:#718078;font-size:11px}
-@media(max-width:620px){.gp-footer{padding:0 12px;margin:24px auto 112px}.gp-footer-top{padding:18px}.gp-footer-bottom{padding:12px 18px}.liquid-nav-wrapper{height:68px}}
-</style>
-
-<link rel="stylesheet" href="/pay-ui.css">
 </head>
 <body class="font-sans antialiased text-black min-h-screen pb-32 selection:bg-neoYellow selection:text-black">
 
@@ -296,7 +296,7 @@ body{padding-bottom:108px!important}.liquid-nav-wrapper{position:fixed;z-index:9
                             <span id="detailPlanName" class="font-cyber font-extrabold text-base uppercase">Starter Free</span>
                         </div>
                         <div class="flex items-center justify-between text-xs font-bold">
-                            <span>Sisa Kuota</span>
+                            <span>Limit Kuota Harian</span>
                             <span id="detailQuotaLimit" class="font-mono font-extrabold">0 / 100 req</span>
                         </div>
                         <div class="flex items-center justify-between text-xs font-bold">
@@ -364,7 +364,28 @@ body{padding-bottom:108px!important}.liquid-nav-wrapper{position:fixed;z-index:9
                     <textarea id="merchantQrisResult" readonly rows="3" placeholder="QRIS string hasil scan akan tampil di sini" class="w-full border-[3px] border-black p-3 text-xs font-mono break-all"></textarea>
                     <p id="merchantQrisMessage" class="text-xs font-bold" aria-live="polite"></p>
                 </div>
-                
+                <div id="premiumBackgroundPanel" class="hidden border-t-[3px] border-dashed border-black pt-5 space-y-3">
+                    <div class="flex items-center justify-between gap-2"><p class="font-extrabold text-xs uppercase">Custom Background QRIS</p><span class="bg-neoGreen border-2 border-black px-2 py-1 text-[10px] font-black">PREMIUM AKTIF</span></div>
+                    <p class="text-xs text-slate-600">Khusus pelanggan Pro/Business yang masa aktifnya masih berlaku. Pilih satu dari 10 tema canvas QRIS, lalu generate dan unduh PNG.</p>
+                    <div id="qrisThemeGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                        <button type="button" data-theme="1" onclick="selectQrisTheme(1)" class="qris-theme-card selected"><span class="qris-theme-preview theme-1"></span><span class="qris-theme-name">01 · Deposit Original</span><span class="qris-theme-desc">Geometris, grid, banner kuning</span></button>
+                        <button type="button" data-theme="2" onclick="selectQrisTheme(2)" class="qris-theme-card"><span class="qris-theme-preview theme-2"></span><span class="qris-theme-name">02 · Emerald Grid</span><span class="qris-theme-desc">Hijau merchant modern</span></button>
+                        <button type="button" data-theme="3" onclick="selectQrisTheme(3)" class="qris-theme-card"><span class="qris-theme-preview theme-3"></span><span class="qris-theme-name">03 · Cyber Neon</span><span class="qris-theme-desc">Gelap dengan aksen cyan</span></button>
+                        <button type="button" data-theme="4" onclick="selectQrisTheme(4)" class="qris-theme-card"><span class="qris-theme-preview theme-4"></span><span class="qris-theme-name">04 · Sunset Pop</span><span class="qris-theme-desc">Coral, orange, pink</span></button>
+                        <button type="button" data-theme="5" onclick="selectQrisTheme(5)" class="qris-theme-card"><span class="qris-theme-preview theme-5"></span><span class="qris-theme-name">05 · Lavender</span><span class="qris-theme-desc">Ungu pastel editorial</span></button>
+                        <button type="button" data-theme="6" onclick="selectQrisTheme(6)" class="qris-theme-card"><span class="qris-theme-preview theme-6"></span><span class="qris-theme-name">06 · Ocean Blue</span><span class="qris-theme-desc">Biru laut dan garis tegas</span></button>
+                        <button type="button" data-theme="7" onclick="selectQrisTheme(7)" class="qris-theme-card"><span class="qris-theme-preview theme-7"></span><span class="qris-theme-name">07 · Mono Editorial</span><span class="qris-theme-desc">Hitam putih minimal</span></button>
+                        <button type="button" data-theme="8" onclick="selectQrisTheme(8)" class="qris-theme-card"><span class="qris-theme-preview theme-8"></span><span class="qris-theme-name">08 · Tropical</span><span class="qris-theme-desc">Mint dan lime</span></button>
+                        <button type="button" data-theme="9" onclick="selectQrisTheme(9)" class="qris-theme-card"><span class="qris-theme-preview theme-9"></span><span class="qris-theme-name">09 · Royal Gold</span><span class="qris-theme-desc">Navy dan emas</span></button>
+                        <button type="button" data-theme="10" onclick="selectQrisTheme(10)" class="qris-theme-card"><span class="qris-theme-preview theme-10"></span><span class="qris-theme-name">10 · Paper Craft</span><span class="qris-theme-desc">Kertas krem dan blok warna</span></button>
+                    </div>
+                    <p id="selectedQrisThemeLabel" class="text-xs font-extrabold">Tema dipilih: 01 · Deposit Original</p>
+                    <div class="space-y-2"><button type="button" onclick="generatePremiumCanvas()" class="neo-btn-rect bg-neoCyan px-4 py-3 font-extrabold text-xs uppercase">Generate Canvas QRIS</button>
+                    <img id="premiumQrisCanvas" class="hidden w-full max-w-md border-[3px] border-black" alt="Hasil canvas QRIS">
+                    <a id="downloadPremiumCanvas" class="hidden neo-btn-rect bg-neoGreen inline-block px-4 py-3 font-extrabold text-xs uppercase" download="arulzxd-qris-canvas.png">Download Canvas PNG</a></div>
+
+                    <p id="premiumBackgroundMessage" class="text-xs font-bold" aria-live="polite"></p>
+                </div>
                 <div class="border-t-[3px] border-dashed border-black pt-5 space-y-3">
                     <p class="font-extrabold text-xs uppercase">Integrasi API & Fee</p>
                     <label class="block text-xs font-bold">Fee integrasi (%) · 0 sampai 20</label>
@@ -381,6 +402,7 @@ body{padding-bottom:108px!important}.liquid-nav-wrapper{position:fixed;z-index:9
     <script>
         const formatRp = (n) => 'Rp ' + Number(n || 0).toLocaleString('id-ID');
         let currentProfileUser = null;
+        let selectedQrisTheme = 1;
 
         async function loadProfile() {
             const res = await fetch('/api/dashboard/me');
@@ -395,13 +417,17 @@ body{padding-bottom:108px!important}.liquid-nav-wrapper{position:fixed;z-index:9
             currentProfileUser = user;
             document.getElementById('integrationFeePercent').value = user.integrationFeePercent || 0;
             document.getElementById('integrationWebhookUrl').value = user.webhookUrl || '';
+            const premiumPanel = document.getElementById('premiumBackgroundPanel');
+            if (user.premiumFeatures?.customQrisBackground) premiumPanel.classList.remove('hidden');
+            else premiumPanel.classList.add('hidden');
+            selectQrisTheme(Number(user.premiumQrisTheme || 1), false);
 
             document.getElementById('profileName').innerText = user.name;
             document.getElementById('profileEmail').innerText = user.email;
             document.getElementById('profileJoined').innerText = 'Bergabung: ' + new Date(user.createdAt).toLocaleDateString('id-ID', { day: '2-digit', month: 'long', year: 'numeric' });
             document.getElementById('profilePlanBadge').innerText = user.planInfo?.name || user.plan;
             document.getElementById('detailPlanName').innerText = user.planInfo?.name || user.plan;
-            document.getElementById('detailQuotaLimit').innerText = user.quotaRemaining === 'unlimited' ? 'Unlimited' : `${user.quotaRemaining ?? Math.max(0,(user.dailyQuotaLimit||0)-(user.dailyQuotaUsed||0))} tersisa`;
+            document.getElementById('detailQuotaLimit').innerText = `${user.dailyQuotaUsed} / ${user.dailyQuotaLimit} req`;
             document.getElementById('detailPlanExpiry').innerText = user.planExpiredAt
                 ? new Date(user.planExpiredAt).toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' })
                 : 'Selamanya';
@@ -520,7 +546,259 @@ body{padding-bottom:108px!important}.liquid-nav-wrapper{position:fixed;z-index:9
     </script>
 
     <!-- BOTTOM NAVIGATION 5-MENU DENGAN LEKUKAN LIQUID NOTCH -->
-    
+    <nav class="liquid-nav-wrapper" id="liquidBottomNav" aria-label="Navigasi Utama">
+        <div class="liquid-nav-bg">
+            <svg class="liquid-nav-svg" id="liquidNavSvg" xmlns="http://www.w3.org/2000/svg">
+                <path id="liquidNavPath" d="" fill="#FFFFFF" stroke="#000000" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" />
+            </svg>
+        </div>
+
+        <div class="liquid-floating-orb" id="liquidFloatingOrb" style="left: 90.000%;">
+            <span id="liquidOrbIcon" class="w-5 h-5 flex items-center justify-center"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a6 6 0 0 1 12 0v2"/></svg></span>
+        </div>
+
+        <div class="liquid-nav-items">
+            <a href="/" data-index="0" onclick="handleLiquidNavClick(event, this)" class="liquid-nav-item">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square"><path d="M3 10.5L12 3l9 7.5V21h-6v-6H9v6H3V10.5z"/></svg>
+                <span class="nav-label">Home</span>
+            </a>
+            <a href="/dashboard" data-index="1" onclick="handleLiquidNavClick(event, this)" class="liquid-nav-item">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+                <span class="nav-label">Dashboard</span>
+            </a>
+            <a href="/console" data-index="2" onclick="handleLiquidNavClick(event, this)" class="liquid-nav-item">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
+                <span class="nav-label">Console</span>
+            </a>
+            <a href="/docs" data-index="3" onclick="handleLiquidNavClick(event, this)" class="liquid-nav-item">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square"><path d="M14 2H6v20h12V8l-4-6z"/><polyline points="14 2 14 8 18 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>
+                <span class="nav-label">Docs</span>
+            </a>
+            <a href="/login" id="navAccountItem" data-index="4" onclick="handleLiquidNavClick(event, this)" class="liquid-nav-item active">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a6 6 0 0 1 12 0v2"/></svg>
+                <span id="navAccountLabel" class="nav-label">Akun</span>
+            </a>
+        </div>
+    </nav>
+
+    <script>
+        const TOTAL_NAV_ITEMS = 5;
+        let liquidNavAnimationFrame = null;
+        let currentNotchPixelX = 0;
+        let activeNavIndex = 4;
+        window.__currentAuthUser = null;
+
+        function buildPixelNotchPath(cx, totalW, totalH) {
+            const notchHalfW = 40;
+            const notchDepth = 26;
+            const c1 = 18;
+            const c2 = 16;
+            const leftEdge = Math.max(2, cx - notchHalfW);
+            const rightEdge = Math.min(totalW - 2, cx + notchHalfW);
+            return [
+                `M 0,1.5`,
+                `L ${leftEdge},1.5`,
+                `C ${leftEdge + c1},1.5 ${cx - c2},${notchDepth} ${cx},${notchDepth}`,
+                `C ${cx + c2},${notchDepth} ${rightEdge - c1},1.5 ${rightEdge},1.5`,
+                `L ${totalW},1.5`,
+                `L ${totalW},${totalH}`,
+                `L 0,${totalH}`,
+                `Z`
+            ].join(' ');
+        }
+
+        function syncSvgViewBox() {
+            const nav = document.getElementById('liquidBottomNav');
+            const svg = document.getElementById('liquidNavSvg');
+            if (!nav || !svg) return { w: 360, h: 66 };
+            const rect = nav.getBoundingClientRect();
+            const w = Math.max(300, Math.round(rect.width));
+            const h = Math.max(66, Math.round(rect.height));
+            svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+            svg.setAttribute('preserveAspectRatio', 'none');
+            return { w, h };
+        }
+
+        function animateLiquidNotchTo(targetPxX) {
+            if (liquidNavAnimationFrame) cancelAnimationFrame(liquidNavAnimationFrame);
+            const pathEl = document.getElementById('liquidNavPath');
+            if (!pathEl) return;
+            const { w, h } = syncSvgViewBox();
+            const startPxX = currentNotchPixelX || targetPxX;
+            const distance = targetPxX - startPxX;
+            const duration = 450;
+            const startTime = performance.now();
+
+            function easeOutBack(t) {
+                const c1 = 1.4;
+                const c3 = c1 + 1;
+                return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2);
+            }
+
+            function step(now) {
+                const elapsed = Math.min((now - startTime) / duration, 1);
+                const eased = easeOutBack(elapsed);
+                currentNotchPixelX = startPxX + distance * eased;
+                pathEl.setAttribute('d', buildPixelNotchPath(currentNotchPixelX, w, h));
+                if (elapsed < 1) {
+                    liquidNavAnimationFrame = requestAnimationFrame(step);
+                } else {
+                    currentNotchPixelX = targetPxX;
+                    pathEl.setAttribute('d', buildPixelNotchPath(targetPxX, w, h));
+                }
+            }
+            liquidNavAnimationFrame = requestAnimationFrame(step);
+        }
+
+        function setLiquidNavActive(index, animate = true) {
+            activeNavIndex = index;
+            const items = document.querySelectorAll('.liquid-nav-item');
+            const orb = document.getElementById('liquidFloatingOrb');
+            const orbIcon = document.getElementById('liquidOrbIcon');
+            const pathEl = document.getElementById('liquidNavPath');
+            if (!items.length || !orb || !orbIcon || !pathEl) return;
+
+            items.forEach((item, idx) => item.classList.toggle('active', idx === index));
+            const activeItem = items[index];
+            if (!activeItem) return;
+
+            const { w, h } = syncSvgViewBox();
+            const percentLeft = ((index + 0.5) / TOTAL_NAV_ITEMS) * 100;
+            const targetPxX = ((index + 0.5) / TOTAL_NAV_ITEMS) * w;
+
+            orb.style.left = `${percentLeft}%`;
+            const svgEl = activeItem.querySelector('svg');
+            if (svgEl) orbIcon.innerHTML = svgEl.outerHTML;
+
+            if (animate) {
+                orb.classList.remove('orb-bounce');
+                void orb.offsetWidth;
+                orb.classList.add('orb-bounce');
+                animateLiquidNotchTo(targetPxX);
+            } else {
+                currentNotchPixelX = targetPxX;
+                pathEl.setAttribute('d', buildPixelNotchPath(targetPxX, w, h));
+            }
+        }
+
+        function handleLiquidNavClick(e, el) {
+            const targetHref = el.getAttribute('href');
+            const index = Number(el.dataset.index);
+            const currentPath = window.location.pathname;
+            setLiquidNavActive(index, true);
+            if (targetHref && targetHref !== currentPath) {
+                e.preventDefault();
+                setTimeout(() => { window.location.href = targetHref; }, 300);
+            } else {
+                e.preventDefault();
+            }
+        }
+
+        async function syncAccountToProfileNav() {
+            try {
+                const res = await fetch('/api/dashboard/me');
+                if (!res.ok) return null;
+                const data = await res.json();
+                if (data?.status && data?.user) {
+                    window.__currentAuthUser = data.user;
+                    const navAcc = document.getElementById('navAccountItem');
+                    const navLbl = document.getElementById('navAccountLabel');
+                    if (navAcc) {
+                        navAcc.setAttribute('href', '/profile');
+                        const profileSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square"><rect x="3" y="4" width="18" height="16"/><circle cx="9" cy="10" r="2.5"/><path d="M5.5 17c.7-2 2.1-3 3.5-3s2.8 1 3.5 3"/><line x1="14.5" y1="9" x2="18.5" y2="9"/><line x1="14.5" y1="13" x2="18.5" y2="13"/></svg>`;
+                        const oldSvg = navAcc.querySelector('svg');
+                        if (oldSvg) oldSvg.outerHTML = profileSvg;
+                        if (activeNavIndex === 4) {
+                            const orbIcon = document.getElementById('liquidOrbIcon');
+                            if (orbIcon) orbIcon.innerHTML = profileSvg;
+                        }
+                    }
+                    if (navLbl) {
+                        navLbl.innerText = 'Profile';
+                    }
+                    return data;
+                }
+            } catch {}
+            return null;
+        }
+
+        window.addEventListener('resize', () => setLiquidNavActive(activeNavIndex, false));
+        document.addEventListener('DOMContentLoaded', () => {
+            setLiquidNavActive(activeNavIndex, false);
+            syncAccountToProfileNav();
+        });
+
+        async function uploadMerchantQrisImage() {
+            const file = document.getElementById('merchantQrisImage').files[0];
+            const msg = document.getElementById('merchantQrisMessage');
+            if (!file) { msg.textContent = 'Pilih gambar QRIS terlebih dahulu.'; return; }
+            const fd = new FormData(); fd.append('image', file);
+            try {
+                const res = await fetch('/api/profile/qris-image', { method: 'POST', body: fd, credentials: 'same-origin' });
+                const data = await res.json();
+                if (!res.ok || !data.status) throw new Error(data.message || 'Gagal membaca QRIS.');
+                document.getElementById('merchantQrisResult').value = data.qrisString;
+                msg.textContent = `Berhasil: ${data.merchantName || 'Merchant'} · ${data.merchantCity || ''}`;
+            } catch (e) { msg.textContent = e.message; }
+        }
+        async function uploadPremiumBackground() {
+            const file = document.getElementById('premiumQrisBackground').files[0];
+            const msg = document.getElementById('premiumBackgroundMessage');
+            if (!file) { msg.textContent = 'Pilih gambar background.'; return; }
+            const fd = new FormData(); fd.append('image', file);
+            try {
+                const res = await fetch('/api/profile/qris-background', { method: 'POST', body: fd, credentials: 'same-origin' });
+                const data = await res.json();
+                if (!res.ok || !data.status) throw new Error(data.message || 'Gagal menyimpan background.');
+                msg.textContent = data.message; await loadProfile();
+            } catch (e) { msg.textContent = e.message; }
+        }
+        async function removePremiumBackground() {
+            const msg = document.getElementById('premiumBackgroundMessage');
+            try {
+                const res = await fetch('/api/profile/qris-background', { method: 'DELETE', credentials: 'same-origin' });
+                const data = await res.json(); if (!res.ok) throw new Error(data.message);
+                msg.textContent = data.message;
+                document.getElementById('premiumQrisPreview').classList.add('hidden');
+            } catch (e) { msg.textContent = e.message; }
+        }
+        async function saveIntegrationSettings() {
+            const msg = document.getElementById('integrationSettingsMessage');
+            try {
+                const res = await fetch('/api/profile/integration', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ feePercent: document.getElementById('integrationFeePercent').value, webhookUrl: document.getElementById('integrationWebhookUrl').value }) });
+                const data = await res.json(); if (!res.ok || !data.status) throw new Error(data.message || 'Gagal menyimpan.');
+                msg.textContent = data.message;
+            } catch (e) { msg.textContent = e.message; }
+        }
+        document.getElementById('premiumQrisBackground')?.addEventListener('change', e => {
+            const file = e.target.files[0]; if (!file) return;
+            const img = document.getElementById('premiumQrisPreview');
+            img.src = URL.createObjectURL(file); img.classList.remove('hidden');
+        });
+
+        function selectQrisTheme(themeId, updateLabel = true) {
+            selectedQrisTheme = Math.min(10, Math.max(1, Number(themeId) || 1));
+            document.querySelectorAll('.qris-theme-card').forEach(el => el.classList.toggle('selected', Number(el.dataset.theme) === selectedQrisTheme));
+            const names = ['Deposit Original','Emerald Grid','Cyber Neon','Sunset Pop','Lavender','Ocean Blue','Mono Editorial','Tropical','Royal Gold','Paper Craft'];
+            const label = document.getElementById('selectedQrisThemeLabel');
+            if (label) label.textContent = `Tema dipilih: ${String(selectedQrisTheme).padStart(2,'0')} · ${names[selectedQrisTheme - 1]}`;
+        }
+
+        async function generatePremiumCanvas() {
+            const msg = document.getElementById('premiumBackgroundMessage');
+            try {
+                const res = await fetch('/api/profile/qris-canvas', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ themeId: selectedQrisTheme }) });
+                const data = await res.json();
+                if (!res.ok || !data.status) throw new Error(data.message || 'Gagal membuat canvas.');
+                const img = document.getElementById('premiumQrisCanvas');
+                const link = document.getElementById('downloadPremiumCanvas');
+                img.src = data.image; img.classList.remove('hidden');
+                link.href = data.image; link.classList.remove('hidden');
+                msg.textContent = 'Canvas QRIS berhasil dibuat dari QRIS statis merchant.';
+            } catch (e) { msg.textContent = e.message; }
+        }
+    </script>
 
 <script id="arulzxd-custom-select">
 (() => {
@@ -760,33 +1038,5 @@ body{padding-bottom:108px!important}.liquid-nav-wrapper{position:fixed;z-index:9
 })();
 </script>
 
-
-<footer class="gp-footer"><div class="gp-footer-inner">
- <div class="gp-footer-top"><div class="gp-footer-about"><div class="gp-footer-brand"><span class="gp-footer-mark">A</span> ArulzXD Pay</div><p>Layanan pembayaran QRIS dan pengelolaan transaksi untuk kebutuhan integrasi bisnis. Kelola koneksi merchant, invoice, dan API dalam satu dashboard.</p><div class="gp-socials" aria-label="Media sosial ArulzXD Pay">
-<a href="https://www.tiktok.com/@arulzxd8" aria-label="TikTok" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.7 3c.3 2.1 1.5 3.5 3.3 3.9v3.1a8.2 8.2 0 0 1-3.3-1.1v6.3a6.2 6.2 0 1 1-6.2-6.2c.4 0 .8 0 1.2.1v3.2a3.1 3.1 0 1 0 1.9 2.9V3z"/></svg></a>
-<a href="https://www.instagram.com/arulzz.xd" aria-label="Instagram" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" class="fill"/></svg></a>
-<a href="https://t.me/arulzxd" aria-label="Telegram" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m21 4-3.2 16-6.1-4.4-3.1 3 .5-5.9L19 6.1 7.2 12.8 3 11.3z"/></svg></a>
-<a href="https://www.youtube.com/@arulzxd" aria-label="YouTube" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12s0-4-1-5-9-1-9-1-8 0-9 1-1 5-1 5 0 4 1 5 9 1 9 1 8 0 9-1 1-5 1-5z"/><path d="m10 9 5 3-5 3z"/></svg></a>
-<a href="https://wa.me/6285122629940" aria-label="WhatsApp" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 11.7a8.5 8.5 0 0 1-12.6 7.4L3 20l.9-4.7a8.5 8.5 0 1 1 16.6-3.6z"/><path d="M8.5 8.2c.3-.6.6-.6 1-.6h.4c.2 0 .4.1.5.4l.8 1.8c.1.2.1.4-.1.6l-.6.7c-.2.2-.2.4 0 .7.6 1 1.5 1.8 2.6 2.3.2.1.4.1.6-.1l.8-.9c.2-.2.4-.2.6-.1l1.7.8c.3.1.4.3.4.5 0 .4-.2 1.1-.6 1.4-.4.4-1 .6-1.6.6-1 0-2.5-.5-4.1-1.9-1.8-1.5-2.8-3.4-2.8-4.6 0-.7.3-1.2.6-1.6z"/></svg></a>
-</div></div>
- <div class="gp-footer-column"><strong>NAVIGASI</strong><a href="/dashboard">Dashboard</a><a href="/plans">Paket</a><a href="/qris">QRIS</a><a href="/docs">Dokumentasi API</a><a href="/profile">Profil</a></div>
- <div class="gp-footer-column"><strong>INFORMASI</strong><a href="/privacy">Kebijakan Privasi</a><a href="/terms">Syarat &amp; Ketentuan</a><a href="/transactions">Riwayat Transaksi</a><a href="/payout">Payout</a></div></div>
- <div class="gp-footer-bottom"><span>© <span id="gpYear"></span> ArulzXD Pay. Hak cipta dilindungi.</span><span>Pembayaran diproses melalui koneksi merchant yang terhubung.</span></div></div></footer>
-<script>(()=>{const y=document.getElementById('gpYear');if(y)y.textContent=new Date().getFullYear()})()</script>
-
-
-
-<nav class="liquid-nav-wrapper" id="liquidBottomNav" aria-label="Navigasi utama">
- <div class="liquid-nav-bg"><svg class="liquid-nav-svg" id="liquidNavSvg" xmlns="http://www.w3.org/2000/svg"><path id="liquidNavPath" d="" fill="#fff" stroke="#e2eee7" stroke-width="1.5"/></svg></div>
- <div class="liquid-floating-orb" id="liquidFloatingOrb"><span id="liquidOrbIcon"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg></span></div>
- <div class="liquid-nav-items">
-  <a href="/dashboard" data-index="0" data-path="/dashboard" class="liquid-nav-item"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg><span class="nav-label">Beranda</span></a>
-  <a href="/plans" data-index="1" data-path="/plans" class="liquid-nav-item"><svg viewBox="0 0 24 24"><path d="M4 7h16M6 7l1 14h10l1-14M9 7V4a3 3 0 0 1 6 0v3"/></svg><span class="nav-label">Paket</span></a>
-  <a href="/qris" data-index="2" data-path="/qris" data-center="true" class="liquid-nav-item"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM19 14v3M14 19h3M19 19h2"/></svg><span class="nav-label">QRIS</span></a>
-  <a href="/docs" data-index="3" data-path="/docs" class="liquid-nav-item"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h7"/></svg><span class="nav-label">Docs</span></a>
-  <a href="/profile" id="navAccountItem" data-index="4" data-path="/profile" class="liquid-nav-item"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/></svg><span id="navAccountLabel" class="nav-label">Profil</span></a>
- </div>
-</nav>
-<script src="/arulzxd-pay-ui.js" defer></script>
 </body>
 </html>

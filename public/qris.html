@@ -1,4 +1,4 @@
-<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"><title>QRIS Merchant · ArulzXD Pay</title><style>
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>QRIS Merchant · ArulzXD Pay</title><style>
 :root{font-family:Inter,system-ui,sans-serif;color:#171717;background:#f5f1e5}*{box-sizing:border-box}body{margin:0;padding:20px 16px 100px}main{max-width:900px;margin:auto}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0 auto 20px;max-width:900px}.brand{font-weight:1000;font-size:20px}.panel{background:white;border:3px solid #171717;box-shadow:5px 5px 0 #171717;border-radius:12px;margin:14px 0;overflow:hidden}.head{padding:14px 18px;background:#ffdf4f;border-bottom:3px solid #171717;font-weight:1000;text-transform:uppercase}.content{padding:18px}.btn{display:inline-block;padding:11px 14px;background:#c5f0dc;border:3px solid #171717;box-shadow:3px 3px 0 #171717;color:#171717;font-weight:900;text-decoration:none;cursor:pointer;border-radius:6px}.muted{color:#68645b;font-size:13px}.item{padding:13px 0;border-bottom:1px solid #ddd;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}.item:last-child{border:0}input,select{width:100%;padding:12px;border:3px solid #171717;border-radius:6px;margin:5px 0 12px;font-weight:700}.nav{position:fixed;bottom:12px;left:12px;right:12px;margin:auto;max-width:650px;display:flex;justify-content:space-around;gap:5px;padding:12px;background:#fff;border:3px solid #171717;box-shadow:4px 4px 0 #171717;border-radius:14px}.nav a{color:#171717;font-size:12px;font-weight:900;text-decoration:none;text-align:center}
 </style><style id="arulzxd-neo-refresh">
 .neo-select-shell{position:relative;display:block;width:100%;min-width:0}
@@ -33,13 +33,6 @@ button:focus-visible,a:focus-visible{outline:3px solid #087653;outline-offset:3p
 @media(hover:hover){.neo-rect:hover,.neo-box:hover,.panel:hover,.card:hover,.stat-card:hover{transform:translateY(-2px)}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}body{animation:none}*,*::before,*::after{transition:none!important;animation:none!important}}
 </style>
-<link rel="stylesheet" href="/gopay-theme.css">
-<style id="arulzxd-liquid-navigation">
-body{padding-bottom:108px!important}.liquid-nav-wrapper{position:fixed;z-index:90;left:50%;bottom:max(10px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(620px,calc(100% - 22px));height:72px;background:rgba(255,255,255,.97);border:1px solid #dce9e2;border-radius:25px;box-shadow:0 12px 34px rgba(13,65,43,.16);backdrop-filter:blur(18px);display:flex;align-items:center;padding:7px 10px}.liquid-nav-items{width:100%;display:grid;grid-template-columns:repeat(5,1fr);align-items:center;gap:4px}.liquid-nav-item{min-width:0;height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:#77877f!important;text-decoration:none!important;font-size:10px;font-weight:750;border-radius:16px;transition:.2s}.liquid-nav-item svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:2}.liquid-nav-item.active{color:#07875b!important;background:#eaf8f1}.liquid-nav-item[data-center="true"]{position:relative;margin-top:-27px;height:66px;width:66px;justify-self:center;border-radius:22px;background:#00a86b;color:white!important;border:5px solid #f5f8f6;box-shadow:0 7px 18px rgba(0,168,107,.25)}.liquid-nav-item[data-center="true"] svg{width:25px;height:25px}.liquid-nav-item[data-center="true"] .nav-label{font-size:9px;color:white}.liquid-nav-bg,.liquid-floating-orb{display:none!important}.gp-footer{max-width:1180px;margin:32px auto 118px;padding:0 20px}.gp-footer-inner{background:#fff;border:1px solid #e4ece8;border-radius:20px;box-shadow:0 8px 28px rgba(21,65,46,.06);overflow:hidden}.gp-footer-top{padding:22px 24px;display:flex;justify-content:space-between;gap:22px;flex-wrap:wrap}.gp-footer-brand{font-weight:900;font-size:17px;color:#172b24}.gp-footer p{color:#6b7b74;font-size:12px;line-height:1.7;max-width:440px}.gp-footer-links{display:flex;gap:10px 18px;flex-wrap:wrap;align-items:center}.gp-footer-links a{font-size:12px;font-weight:750;color:#087653;text-decoration:none}.gp-footer-bottom{background:#f0f8f4;border-top:1px solid #e4ece8;padding:13px 24px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;color:#718078;font-size:11px}
-@media(max-width:620px){.gp-footer{padding:0 12px;margin:24px auto 112px}.gp-footer-top{padding:18px}.gp-footer-bottom{padding:12px 18px}.liquid-nav-wrapper{height:68px}}
-</style>
-
-<link rel="stylesheet" href="/pay-ui.css">
 </head><body><header class="top"><div class="brand">ArulzXD <span style="background:#171717;color:#ffdf4f;padding:2px 6px">Pay</span></div></header><main><section class="panel"><div class="head">QRIS Merchant</div><div class="content"><div id="status">Memuat status merchant…</div>
 <form id="invoiceForm" style="display:none;margin-top:18px">
 <label for="amount"><strong>Nominal invoice (Rp)</strong></label><input id="amount" type="number" min="100" max="100000000" step="1" value="10000" required>
@@ -305,32 +298,4 @@ document.getElementById('copyQris').onclick=()=>navigator.clipboard.writeText(do
   }).observe(document.documentElement, { childList: true, subtree: true });
 })();
 </script>
-
-<footer class="gp-footer"><div class="gp-footer-inner">
- <div class="gp-footer-top"><div class="gp-footer-about"><div class="gp-footer-brand"><span class="gp-footer-mark">A</span> ArulzXD Pay</div><p>Layanan pembayaran QRIS dan pengelolaan transaksi untuk kebutuhan integrasi bisnis. Kelola koneksi merchant, invoice, dan API dalam satu dashboard.</p><div class="gp-socials" aria-label="Media sosial ArulzXD Pay">
-<a href="https://www.tiktok.com/@arulzxd8" aria-label="TikTok" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.7 3c.3 2.1 1.5 3.5 3.3 3.9v3.1a8.2 8.2 0 0 1-3.3-1.1v6.3a6.2 6.2 0 1 1-6.2-6.2c.4 0 .8 0 1.2.1v3.2a3.1 3.1 0 1 0 1.9 2.9V3z"/></svg></a>
-<a href="https://www.instagram.com/arulzz.xd" aria-label="Instagram" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" class="fill"/></svg></a>
-<a href="https://t.me/arulzxd" aria-label="Telegram" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m21 4-3.2 16-6.1-4.4-3.1 3 .5-5.9L19 6.1 7.2 12.8 3 11.3z"/></svg></a>
-<a href="https://www.youtube.com/@arulzxd" aria-label="YouTube" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12s0-4-1-5-9-1-9-1-8 0-9 1-1 5-1 5 0 4 1 5 9 1 9 1 8 0 9-1 1-5 1-5z"/><path d="m10 9 5 3-5 3z"/></svg></a>
-<a href="https://wa.me/6285122629940" aria-label="WhatsApp" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 11.7a8.5 8.5 0 0 1-12.6 7.4L3 20l.9-4.7a8.5 8.5 0 1 1 16.6-3.6z"/><path d="M8.5 8.2c.3-.6.6-.6 1-.6h.4c.2 0 .4.1.5.4l.8 1.8c.1.2.1.4-.1.6l-.6.7c-.2.2-.2.4 0 .7.6 1 1.5 1.8 2.6 2.3.2.1.4.1.6-.1l.8-.9c.2-.2.4-.2.6-.1l1.7.8c.3.1.4.3.4.5 0 .4-.2 1.1-.6 1.4-.4.4-1 .6-1.6.6-1 0-2.5-.5-4.1-1.9-1.8-1.5-2.8-3.4-2.8-4.6 0-.7.3-1.2.6-1.6z"/></svg></a>
-</div></div>
- <div class="gp-footer-column"><strong>NAVIGASI</strong><a href="/dashboard">Dashboard</a><a href="/plans">Paket</a><a href="/qris">QRIS</a><a href="/docs">Dokumentasi API</a><a href="/profile">Profil</a></div>
- <div class="gp-footer-column"><strong>INFORMASI</strong><a href="/privacy">Kebijakan Privasi</a><a href="/terms">Syarat &amp; Ketentuan</a><a href="/transactions">Riwayat Transaksi</a><a href="/payout">Payout</a></div></div>
- <div class="gp-footer-bottom"><span>© <span id="gpYear"></span> ArulzXD Pay. Hak cipta dilindungi.</span><span>Pembayaran diproses melalui koneksi merchant yang terhubung.</span></div></div></footer>
-<script>(()=>{const y=document.getElementById('gpYear');if(y)y.textContent=new Date().getFullYear()})()</script>
-
-
-
-<nav class="liquid-nav-wrapper" id="liquidBottomNav" aria-label="Navigasi utama">
- <div class="liquid-nav-bg"><svg class="liquid-nav-svg" id="liquidNavSvg" xmlns="http://www.w3.org/2000/svg"><path id="liquidNavPath" d="" fill="#fff" stroke="#e2eee7" stroke-width="1.5"/></svg></div>
- <div class="liquid-floating-orb" id="liquidFloatingOrb"><span id="liquidOrbIcon"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg></span></div>
- <div class="liquid-nav-items">
-  <a href="/dashboard" data-index="0" data-path="/dashboard" class="liquid-nav-item"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg><span class="nav-label">Beranda</span></a>
-  <a href="/plans" data-index="1" data-path="/plans" class="liquid-nav-item"><svg viewBox="0 0 24 24"><path d="M4 7h16M6 7l1 14h10l1-14M9 7V4a3 3 0 0 1 6 0v3"/></svg><span class="nav-label">Paket</span></a>
-  <a href="/qris" data-index="2" data-path="/qris" data-center="true" class="liquid-nav-item"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM19 14v3M14 19h3M19 19h2"/></svg><span class="nav-label">QRIS</span></a>
-  <a href="/docs" data-index="3" data-path="/docs" class="liquid-nav-item"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h7"/></svg><span class="nav-label">Docs</span></a>
-  <a href="/profile" id="navAccountItem" data-index="4" data-path="/profile" class="liquid-nav-item"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/></svg><span id="navAccountLabel" class="nav-label">Profil</span></a>
- </div>
-</nav>
-<script src="/arulzxd-pay-ui.js" defer></script>
 </body></html>
