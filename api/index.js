@@ -13,6 +13,7 @@ import multer from 'multer';
 import sharp from 'sharp';
 import jsQR from 'jsqr';
 import QRCode from 'qrcode';
+import nodemailer from 'nodemailer';
 
 import { config, PLANS } from '../lib/config.js';
 import { connectDB } from '../lib/db.js';
@@ -328,7 +329,13 @@ function sendApiError(res, httpStatus, errorCode, message, extra = {}) {
     });
 }
 
+const isUnlimitedAdmin = (user) => user?.role === 'admin' && String(user?.email || '').toLowerCase() === config.adminEmail;
 async function chargeSingleApiQuotaAndLog(user, req, statusCode, startTime) {
+    if (isUnlimitedAdmin(user)) {
+        await ApiLog.create({ userId:user._id, endpoint:req.originalUrl.split('?')[0], method:req.method,
+            statusCode, latencyMs:Math.max(1, Date.now()-startTime), ip:req.ip || '' }).catch(()=>{});
+        return true;
+    }
     const quotaUpdate = await User.findOneAndUpdate(
         { _id: user._id, dailyQuotaUsed: { $lt: user.dailyQuotaLimit } },
         { $inc: { dailyQuotaUsed: 1 } },
@@ -382,16 +389,17 @@ async function requireApiKey(req, res, next) {
     );
 
     const isCreateRoute = req.method === 'POST' && cleanPath === '/api/v1/qris/create';
+    const isInvoiceCancelRoute = req.method === 'POST' && cleanPath.startsWith('/api/v1/qris/invoice/') && cleanPath.endsWith('/cancel');
 
     // Kedua endpoint ini melakukan charge di handler setelah transaksi valid dibuat/
     // ditemukan. Status memakai marker idempotensi per invoice.
-    if (isInvoiceStatusRoute) {
+    if (isInvoiceStatusRoute || isInvoiceCancelRoute) {
         // Handler memutuskan berdasarkan marker invoice. Invoice yang sudah pernah
         // ditagih tetap boleh dicek walaupun kuota harian akun telah habis.
         return next();
     }
     if (isCreateRoute) {
-        if (user.dailyQuotaUsed >= user.dailyQuotaLimit) {
+        if (!isUnlimitedAdmin(user) && user.dailyQuotaUsed >= user.dailyQuotaLimit) {
             return sendApiError(res, 429, 'QUOTA_EXCEEDED',
                 `Kuota API harian ArulzXD Pay Anda (${user.dailyQuotaLimit} request/hari) telah habis.`,
                 { quota: { used: user.dailyQuotaUsed, limit: user.dailyQuotaLimit, plan: user.plan }, upgrade_url: '/plans' });
@@ -400,7 +408,7 @@ async function requireApiKey(req, res, next) {
         return next();
     }
 
-    if (user.dailyQuotaUsed >= user.dailyQuotaLimit) {
+    if (!isUnlimitedAdmin(user) && user.dailyQuotaUsed >= user.dailyQuotaLimit) {
         return sendApiError(
             res,
             429,
@@ -487,6 +495,9 @@ async function verifySingleTransaction(user, trx) {
     if (trx.status === 'pending' && new Date(trx.expiredAt).getTime() <= Date.now()) {
         trx.status = 'expired';
         await trx.save();
+        if (trx.referenceId?.startsWith('PLAN-')) {
+            await PlanOrder.updateOne({orderId:trx.referenceId.replace(/^PLAN-/,''),status:'pending'},{$set:{status:'expired'}});
+        }
         return trx;
     }
 
@@ -730,119 +741,54 @@ app.get('/api/plans', (req, res) => {
 
 app.post('/api/plans/order', requireUser, async (req, res) => {
     try {
-        const { plan, channel } = req.body;
-        if (!plan || !PLANS[plan] || plan === 'free') {
-            return res.status(400).json({ status: false, message: 'Pilih paket berbayar yang valid (Pro Merchant atau Business Scale).' });
-        }
-
+        const plan = String(req.body.plan || '').toLowerCase();
+        if (!PLANS[plan] || plan === 'free') return res.status(400).json({status:false,message:'Pilih paket berbayar yang valid.'});
         const selectedPlan = PLANS[plan];
-        const chosenChannel = channel === 'telegram' ? 'telegram' : 'whatsapp';
-
-        let order = await PlanOrder.findOne({
-            userId: req.user._id,
-            plan,
-            status: 'pending'
-        }).sort({ createdAt: -1 });
-
+        let order = await PlanOrder.findOne({userId:req.user._id, plan, status:'pending'}).sort({createdAt:-1});
         if (!order) {
-            const orderId = 'PLN-' + Date.now() + '-' + crypto.randomBytes(2).toString('hex').toUpperCase();
             order = await PlanOrder.create({
-                orderId,
-                userId: req.user._id,
-                userEmail: req.user.email,
-                userName: req.user.name,
-                plan,
-                planName: selectedPlan.name,
-                amount: selectedPlan.price,
-                channel: chosenChannel,
-                status: 'pending'
+                orderId:'PLN-'+Date.now()+'-'+crypto.randomBytes(3).toString('hex').toUpperCase(),
+                userId:req.user._id, userEmail:req.user.email, userName:req.user.name,
+                plan, planName:selectedPlan.name, amount:selectedPlan.price,
+                dailyQuota:selectedPlan.dailyQuota, durationDays:selectedPlan.durationDays,
+                paymentChannel:'qris', status:'pending'
             });
         }
-
-        // Cek apakah ada Admin dengan GoPay Merchant aktif untuk auto-QRIS
-        let autoQris = null;
         const adminMerchant = await User.findOne({
-            role: 'admin',
-            'gopayMerchant.isConnected': true,
-            'gopayMerchant.staticQris': { $ne: '' }
+            email:config.adminEmail, role:'admin',
+            'gopayMerchant.isConnected':true, 'gopayMerchant.staticQris':{$ne:''}
         });
-
-        if (adminMerchant) {
-            let existingTrx = await Transaction.findOne({
-                userId: adminMerchant._id,
-                referenceId: `PLAN-${order.orderId}`,
-                status: 'pending',
-                expiredAt: { $gt: new Date() }
+        if (!adminMerchant) return res.status(503).json({status:false,error_code:'ADMIN_PAYMENT_NOT_READY',
+            message:'Payment gateway admin belum siap. Admin perlu menghubungkan GoPay Merchant dan menyimpan QRIS statis.'});
+        let payment = await Transaction.findOne({userId:adminMerchant._id, referenceId:'PLAN-'+order.orderId, status:'pending', expiredAt:{$gt:new Date()}});
+        if (!payment) {
+            const uniqueCode = Math.floor(Math.random()*89)+11;
+            const totalAmount = selectedPlan.price + uniqueCode;
+            const qrisString = convertStaticToDynamicQris(adminMerchant.gopayMerchant.staticQris,totalAmount);
+            payment = await Transaction.create({
+                invoiceId:'INV-'+Date.now()+'-'+crypto.randomBytes(2).toString('hex').toUpperCase(),
+                userId:adminMerchant._id, referenceId:'PLAN-'+order.orderId,
+                amount:selectedPlan.price, uniqueCode, totalAmount, qrisString,
+                status:'pending', expiredAt:new Date(Date.now()+15*60*1000)
             });
-
-            if (!existingTrx) {
-                const uniqueCode = Math.floor(Math.random() * 89) + 11;
-                const totalAmount = selectedPlan.price + uniqueCode;
-                const qrisString = convertStaticToDynamicQris(adminMerchant.gopayMerchant.staticQris, totalAmount);
-                existingTrx = await Transaction.create({
-                    invoiceId: 'INV-' + Date.now() + '-' + crypto.randomBytes(2).toString('hex').toUpperCase(),
-                    userId: adminMerchant._id,
-                    referenceId: `PLAN-${order.orderId}`,
-                    amount: selectedPlan.price,
-                    uniqueCode,
-                    totalAmount,
-                    qrisString,
-                    status: 'pending',
-                    expiredAt: new Date(Date.now() + 15 * 60 * 1000)
-                });
-            }
-
-            autoQris = {
-                invoiceId: existingTrx.invoiceId,
-                merchantName: adminMerchant.gopayMerchant.merchantName || 'ARULZXD PAY',
-                amount: existingTrx.amount,
-                uniqueCode: existingTrx.uniqueCode,
-                totalAmount: existingTrx.totalAmount,
-                qrisString: existingTrx.qrisString,
-                expiredAt: existingTrx.expiredAt
-            };
         }
+        order.paymentInvoiceId = payment.invoiceId;
+        await order.save();
+        res.json({status:true,message:'Invoice pembayaran paket berhasil dibuat. Paket aktif otomatis setelah pembayaran terverifikasi.',
+            order:{orderId:order.orderId,plan:order.plan,planName:order.planName,amount:order.amount,status:order.status,createdAt:order.createdAt},
+            autoQris:{invoiceId:payment.invoiceId,merchantName:adminMerchant.gopayMerchant.merchantName||'ADMIN ARULZXD PAY',
+                amount:payment.amount,uniqueCode:payment.uniqueCode,totalAmount:payment.totalAmount,qrisString:payment.qrisString,qrImageData:await QRCode.toDataURL(payment.qrisString,{width:320,margin:2}),expiredAt:payment.expiredAt}});
+    } catch(err) { res.status(500).json({status:false,message:err.message}); }
+});
 
-        const baseUrl = getBaseUrl(req);
-
-
-        const messageText = [
-            `Halo Admin ArulzXD Pay, saya ingin membeli paket plan:`,
-            ``,
-            `• Order ID: ${order.orderId}`,
-            `• Nama Akun: ${req.user.name}`,
-            `• Email Akun: ${req.user.email}`,
-            `• Paket Dipilih: ${selectedPlan.name} (${selectedPlan.dailyQuota.toLocaleString('id-ID')} req/hari)`,
-            `• Total Harga: Rp ${selectedPlan.price.toLocaleString('id-ID')}`,
-            ``,
-            `Mohon konfirmasi agar paket otomatis aktif di akun saya.`
-        ].join('\\n');
-
-        const waUrl = `https://wa.me/${config.adminWhatsapp}?text=${encodeURIComponent(messageText)}`;
-        const tgUrl = `https://t.me/${config.adminTelegram}?text=${encodeURIComponent(messageText)}`;
-
-        res.json({
-            status: true,
-            message: 'Pesanan pembelian paket berhasil dibuat.',
-            order: {
-                orderId: order.orderId,
-                plan: order.plan,
-                planName: order.planName,
-                amount: order.amount,
-                status: order.status,
-                createdAt: order.createdAt
-            },
-            autoQris,
-            checkoutLinks: {
-                whatsapp: waUrl,
-                telegram: tgUrl,
-                messageText
-            },
-
-        });
-    } catch (err) {
-        res.status(500).json({ status: false, message: err.message });
-    }
+app.post('/api/plans/order/:orderId/cancel', requireUser, async (req,res) => {
+    try {
+        const order = await PlanOrder.findOne({orderId:req.params.orderId,userId:req.user._id,status:'pending'});
+        if (!order) return res.status(404).json({status:false,message:'Order pending tidak ditemukan.'});
+        order.status='cancelled'; await order.save();
+        if (order.paymentInvoiceId) await Transaction.updateOne({invoiceId:order.paymentInvoiceId,userId:(await User.findOne({email:config.adminEmail}))?._id,status:'pending'},{$set:{status:'cancelled'}});
+        res.json({status:true,message:'Pesanan paket dibatalkan.'});
+    } catch(err) {res.status(500).json({status:false,message:err.message});}
 });
 
 app.get('/api/plans/orders', requireUser, async (req, res) => {
@@ -959,6 +905,7 @@ app.get('/api/dashboard/me', requireUser, async (req, res) => {
             premiumQrisTheme: u.premiumQrisTheme || 1,
             integrationFeePercent: u.integrationFeePercent || 0,
             dailyQuotaLimit: u.dailyQuotaLimit,
+            unlimitedQuota: isUnlimitedAdmin(u),
             dailyQuotaUsed: u.dailyQuotaUsed,
             apiKey: u.apiKey,
             webhookUrl: u.webhookUrl,
@@ -1002,6 +949,15 @@ app.post('/api/dashboard/transactions/:invoiceId/check', requireUser, async (req
     } catch (err) {
         res.status(500).json({ status: false, message: err.message });
     }
+});
+
+app.post('/api/transactions/:invoiceId/cancel', requireUser, async (req,res) => {
+    try {
+        const trx=await Transaction.findOne({invoiceId:req.params.invoiceId,userId:req.user._id,status:'pending'});
+        if(!trx) return res.status(404).json({status:false,message:'Transaksi pending tidak ditemukan.'});
+        trx.status='cancelled'; await trx.save();
+        res.json({status:true,message:'Transaksi berhasil dibatalkan.',transaction:trx});
+    } catch(err){res.status(500).json({status:false,message:err.message});}
 });
 
 app.get('/api/transactions', requireUser, async (req, res) => {
@@ -1499,6 +1455,15 @@ async function handleInvoiceStatus(req, res) {
     }
 }
 
+app.post('/api/v1/qris/invoice/:invoiceId/cancel', requireApiKey, async (req,res) => {
+    try {
+        const trx=await Transaction.findOne({invoiceId:req.params.invoiceId,userId:req.merchantUser._id,status:'pending'});
+        if(!trx) return sendApiError(res,404,'INVOICE_NOT_FOUND','Invoice pending tidak ditemukan atau sudah diproses.');
+        trx.status='cancelled'; await trx.save();
+        return res.json({status:true,invoice_id:trx.invoiceId,status:'cancelled',message:'Invoice berhasil dibatalkan.'});
+    } catch(err){return sendApiError(res,500,'CANCEL_INVOICE_FAILED','Gagal membatalkan invoice.');}
+});
+
 app.get('/api/v1/qris/invoice/:invoiceId', requireApiKey, handleInvoiceStatus);
 app.get('/api/v1/qris/status/:invoiceId', requireApiKey, handleInvoiceStatus);
 
@@ -1555,6 +1520,24 @@ async function runBackgroundPaymentScanner() {
     return { checked, paid };
 }
 
+async function sendPlanExpiryReminders() {
+    if (!config.smtpHost || !config.smtpUser || !config.smtpPass) return {skipped:true,reason:'SMTP belum dikonfigurasi'};
+    const transporter=nodemailer.createTransport({host:config.smtpHost,port:config.smtpPort,secure:config.smtpPort===465,
+        auth:{user:config.smtpUser,pass:config.smtpPass}});
+    const now=new Date(), until=new Date(now.getTime()+3*24*60*60*1000);
+    const users=await User.find({plan:{$ne:'free'},planExpiredAt:{$gte:now,$lte:until},planExpiryReminderSentAt:null});
+    let sent=0;
+    for(const user of users){
+        try {
+            await transporter.sendMail({from:config.smtpFrom,to:user.email,subject:'Pengingat: Paket ArulzXD Pay berakhir dalam 3 hari',
+                text:`Halo ${user.name}, paket ${PLANS[user.plan]?.name||user.plan} Anda akan berakhir pada ${new Date(user.planExpiredAt).toLocaleString('id-ID')}. Silakan perpanjang melalui ${config.appUrl}/plans.`,
+                html:`<div style="font-family:Arial,sans-serif;line-height:1.6"><h2>Pengingat masa aktif paket</h2><p>Halo ${String(user.name).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}, paket <b>${PLANS[user.plan]?.name||user.plan}</b> Anda akan berakhir dalam 3 hari atau kurang.</p><p>Berakhir: <b>${new Date(user.planExpiredAt).toLocaleString('id-ID')}</b></p><p>Perpanjang paket melalui <a href="${config.appUrl}/plans">halaman paket ArulzXD Pay</a>.</p></div>`});
+            user.planExpiryReminderSentAt=now; await user.save(); sent++;
+        } catch(err){console.error('Plan reminder email failed:',err.message);}
+    }
+    return {sent};
+}
+
 app.get('/api/cron/check-payments', async (req, res) => {
     if (!process.env.CRON_SECRET || req.get('authorization') !== `Bearer ${process.env.CRON_SECRET}`) return res.status(403).json({ status: false, message: 'Forbidden' });
     try {
@@ -1584,6 +1567,8 @@ app.get('/plans', (req, res) => res.sendFile(path.join(publicDir, 'plans.html'))
 app.get('/dashboard', (req, res) => res.sendFile(path.join(publicDir, 'dashboard.html')));
 app.get('/console', (req, res) => res.sendFile(path.join(publicDir, 'console.html')));
 app.get('/docs', (req, res) => res.sendFile(path.join(publicDir, 'docs.html')));
+app.get('/privacy', (req,res)=>res.sendFile(path.join(publicDir,'privacy.html')));
+app.get('/terms', (req,res)=>res.sendFile(path.join(publicDir,'terms.html')));
 
 if (config.isProd && (!config.jwtSecret || config.jwtSecret.length < 32 || !config.adminSecretKey || config.adminSecretKey.length < 24)) throw new Error('JWT_SECRET (min 32 karakter) dan ADMIN_SECRET_KEY (min 24 karakter) wajib disetel di production.');
 
