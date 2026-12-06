@@ -74,29 +74,41 @@ const GOOGLE_CLIENT_SECRET = config.googleClientSecret || process.env.GOOGLE_CLI
 /* =========================================================================
    EMVCo QRIS DINAMIS & CRC16-CCITT (IDENTIK & KOMPATIBEL DENGAN index2.js)
    ========================================================================= */
+function normalizeQrisString(qrisString) {
+    // QR hasil scan/paste kadang membawa spasi, CR/LF, atau BOM dari clipboard.
+    // Karakter pemisah dibuang, tetapi data QRIS tidak pernah diubah selain itu.
+    return String(qrisString || '').replace(/^\uFEFF/, '').trim().replace(/[\r\n\t\u200B-\u200D\u2060]/g, '');
+}
+
 function calcCRC16(str) {
+    // CRC-16/CCITT-FALSE: poly=0x1021, init=0xFFFF, xorout=0x0000.
+    // Batasi state ke 16-bit pada setiap putaran agar konsisten lintas runtime.
     let crc = 0xFFFF;
     for (let c = 0; c < str.length; c++) {
-        crc ^= str.charCodeAt(c) << 8;
+        const code = str.charCodeAt(c);
+        if (code > 0x7F) throw new Error('QRIS mengandung karakter non-ASCII yang tidak valid.');
+        crc ^= code << 8;
         for (let i = 0; i < 8; i++) {
-            if (crc & 0x8000) {
-                crc = (crc << 1) ^ 0x1021;
-            } else {
-                crc = crc << 1;
-            }
+            crc = (crc & 0x8000) ? ((crc << 1) ^ 0x1021) : (crc << 1);
+            crc &= 0xFFFF;
         }
     }
-    return (crc & 0xFFFF).toString(16).toUpperCase().padStart(4, '0');
+    return crc.toString(16).toUpperCase().padStart(4, '0');
 }
 
 function parseEmvTlvTags(qrisPayload) {
-    const raw = String(qrisPayload || '').trim();
+    const raw = String(qrisPayload || '');
     const tags = [];
     let idx = 0;
-    while (idx + 4 <= raw.length) {
+    while (idx < raw.length) {
+        if (idx + 4 > raw.length) throw new Error(`Struktur TLV QRIS tidak lengkap pada posisi ${idx}.`);
         const tag = raw.slice(idx, idx + 2);
-        const len = parseInt(raw.slice(idx + 2, idx + 4), 10);
-        if (isNaN(len) || len < 0 || idx + 4 + len > raw.length) break;
+        const lenText = raw.slice(idx + 2, idx + 4);
+        if (!/^\d{2}$/.test(tag) || !/^\d{2}$/.test(lenText)) {
+            throw new Error(`Header TLV QRIS tidak valid pada posisi ${idx}.`);
+        }
+        const len = Number(lenText);
+        if (idx + 4 + len > raw.length) throw new Error(`Panjang tag ${tag} QRIS tidak sesuai.`);
         const value = raw.slice(idx + 4, idx + 4 + len);
         tags.push({ tag, value });
         idx += 4 + len;
@@ -105,24 +117,26 @@ function parseEmvTlvTags(qrisPayload) {
 }
 
 function decodeQrisPayload(qrisString) {
-    const raw = String(qrisString || '').trim();
-    if (!raw.startsWith('000201') || raw.length < 20) {
-        throw new Error('Format string QRIS tidak valid (harus diawali 000201).');
+    const raw = normalizeQrisString(qrisString);
+    if (!raw.startsWith('000201') || raw.length < 24) {
+        throw new Error('Format string QRIS tidak valid (harus diawali 000201 dan memiliki CRC).');
     }
-    const tags = parseEmvTlvTags(raw);
-    const map = {};
-    tags.forEach((t) => {
-        map[t.tag] = t.value;
-    });
+    if (raw.slice(-8, -4) !== '6304') {
+        throw new Error('Format CRC QRIS tidak valid. QRIS harus diakhiri tag 6304 dan 4 digit checksum.');
+    }
 
     const providedCrc = raw.slice(-4).toUpperCase();
     const bodyWithoutCrc = raw.slice(0, -4);
     const computedCrc = calcCRC16(bodyWithoutCrc);
+    const tags = parseEmvTlvTags(raw.slice(0, -8));
+    const map = {};
+    tags.forEach((t) => { map[t.tag] = t.value; });
 
     return {
         isValidCrc: providedCrc === computedCrc,
         providedCrc,
         computedCrc,
+        normalizedQris: raw,
         pointOfInitiation: map['01'] === '12' ? 'dynamic' : 'static',
         merchantName: (map['59'] || 'MERCHANT').trim(),
         merchantCity: (map['60'] || '').trim(),
@@ -134,7 +148,7 @@ function decodeQrisPayload(qrisString) {
 }
 
 function convertStaticToDynamicQris(staticQris, nominal) {
-    const raw = String(staticQris || '').trim();
+    const raw = normalizeQrisString(staticQris);
     if (!raw.startsWith('000201')) {
         throw new Error('String QRIS statis tidak valid.');
     }
@@ -1155,9 +1169,9 @@ app.post('/api/merchant/verify-otp', requireUser, async (req, res) => {
             return res.status(400).json({ status: false, message: 'String QRIS Statis GoPay Merchant tidak valid.' });
         }
 
-        const verified = await gobizVerifyOtp(gm.phoneNumber, gm.otpToken, otpCode);
         const decodedQr = decodeQrisPayload(staticQris);
-        if (!decodedQr.isValidCrc) throw new Error('Checksum CRC QRIS tidak valid.');
+        if (!decodedQr.isValidCrc) throw new Error(`Checksum CRC16 QRIS tidak cocok (terbaca ${decodedQr.providedCrc}, seharusnya ${decodedQr.computedCrc}). Pastikan QRIS asli tidak terpotong atau diedit.`);
+        const verified = await gobizVerifyOtp(gm.phoneNumber, gm.otpToken, otpCode);
 
         req.user.gopayMerchant = {
             isConnected: true,
@@ -1167,7 +1181,7 @@ app.post('/api/merchant/verify-otp', requireUser, async (req, res) => {
             accessToken: verified.accessToken,
             refreshToken: verified.refreshToken,
             tokenExpiresAt: new Date(Date.now() + (verified.expiresIn - 120) * 1000),
-            staticQris: String(staticQris).trim(),
+            staticQris: decodedQr.normalizedQris,
             otpToken: ''
         };
         await req.user.save();
@@ -1192,9 +1206,9 @@ app.post('/api/merchant/login-password', requireUser, async (req, res) => {
             return res.status(400).json({ status: false, message: 'String QRIS Statis GoPay Merchant wajib diisi atau di-scan.' });
         }
 
-        const verified = await gobizLoginWithPassword(email, password);
         const decodedQr = decodeQrisPayload(staticQris);
-        if (!decodedQr.isValidCrc) throw new Error('Checksum CRC QRIS tidak valid.');
+        if (!decodedQr.isValidCrc) throw new Error(`Checksum CRC16 QRIS tidak cocok (terbaca ${decodedQr.providedCrc}, seharusnya ${decodedQr.computedCrc}). Pastikan QRIS asli tidak terpotong atau diedit.`);
+        const verified = await gobizLoginWithPassword(email, password);
 
         req.user.gopayMerchant = {
             isConnected: true,
@@ -1204,7 +1218,7 @@ app.post('/api/merchant/login-password', requireUser, async (req, res) => {
             accessToken: verified.accessToken,
             refreshToken: verified.refreshToken,
             tokenExpiresAt: new Date(Date.now() + (verified.expiresIn - 120) * 1000),
-            staticQris: String(staticQris).trim(),
+            staticQris: decodedQr.normalizedQris,
             otpToken: ''
         };
         await req.user.save();
@@ -1226,9 +1240,9 @@ app.post('/api/merchant/connect-token', requireUser, async (req, res) => {
             return res.status(400).json({ status: false, message: 'String QRIS Statis GoPay Merchant wajib diisi atau di-scan.' });
         }
 
-        const verified = await gobizConnectWithToken(accessToken, refreshToken);
         const decodedQr = decodeQrisPayload(staticQris);
-        if (!decodedQr.isValidCrc) throw new Error('Checksum CRC QRIS tidak valid.');
+        if (!decodedQr.isValidCrc) throw new Error(`Checksum CRC16 QRIS tidak cocok (terbaca ${decodedQr.providedCrc}, seharusnya ${decodedQr.computedCrc}). Pastikan QRIS asli tidak terpotong atau diedit.`);
+        const verified = await gobizConnectWithToken(accessToken, refreshToken);
 
         req.user.gopayMerchant = {
             isConnected: true,
@@ -1238,7 +1252,7 @@ app.post('/api/merchant/connect-token', requireUser, async (req, res) => {
             accessToken: verified.accessToken,
             refreshToken: verified.refreshToken,
             tokenExpiresAt: new Date(Date.now() + (verified.expiresIn - 120) * 1000),
-            staticQris: String(staticQris).trim(),
+            staticQris: decodedQr.normalizedQris,
             otpToken: ''
         };
         await req.user.save();
