@@ -1,4 +1,6 @@
-<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>QRIS Merchant · ArulzXD Pay</title><style>
+<!DOCTYPE html>
+
+<html lang="id"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/><title>QRIS Merchant · ArulzXD Pay</title><style>
 :root{font-family:Inter,system-ui,sans-serif;color:#171717;background:#f5f1e5}*{box-sizing:border-box}body{margin:0;padding:20px 16px 100px}main{max-width:900px;margin:auto}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0 auto 20px;max-width:900px}.brand{font-weight:1000;font-size:20px}.panel{background:white;border:3px solid #171717;box-shadow:5px 5px 0 #171717;border-radius:12px;margin:14px 0;overflow:hidden}.head{padding:14px 18px;background:#ffdf4f;border-bottom:3px solid #171717;font-weight:1000;text-transform:uppercase}.content{padding:18px}.btn{display:inline-block;padding:11px 14px;background:#c5f0dc;border:3px solid #171717;box-shadow:3px 3px 0 #171717;color:#171717;font-weight:900;text-decoration:none;cursor:pointer;border-radius:6px}.muted{color:#68645b;font-size:13px}.item{padding:13px 0;border-bottom:1px solid #ddd;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}.item:last-child{border:0}input,select{width:100%;padding:12px;border:3px solid #171717;border-radius:6px;margin:5px 0 12px;font-weight:700}.nav{position:fixed;bottom:12px;left:12px;right:12px;margin:auto;max-width:650px;display:flex;justify-content:space-around;gap:5px;padding:12px;background:#fff;border:3px solid #171717;box-shadow:4px 4px 0 #171717;border-radius:14px}.nav a{color:#171717;font-size:12px;font-weight:900;text-decoration:none;text-align:center}
 </style><style id="arulzxd-neo-refresh">
 .neo-select-shell{position:relative;display:block;width:100%;min-width:0}
@@ -33,26 +35,140 @@ button:focus-visible,a:focus-visible{outline:3px solid #087653;outline-offset:3p
 @media(hover:hover){.neo-rect:hover,.neo-box:hover,.panel:hover,.card:hover,.stat-card:hover{transform:translateY(-2px)}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}body{animation:none}*,*::before,*::after{transition:none!important;animation:none!important}}
 </style>
-<link rel="stylesheet" href="/aurora-theme.css"></head><body><header class="top"><div class="brand">ArulzXD <span style="background:#171717;color:#ffdf4f;padding:2px 6px">Pay</span></div></header><main><section class="panel"><div class="head">QRIS Merchant</div><div class="content"><div id="status">Memuat status merchant…</div>
+<style id="axp-aurora-self-contained">/* ArulzXD Pay Aurora UI */
+:root{--aurora-ink:#14223f;--aurora-green:#00a86b;--aurora-mint:#baf5dc;--aurora-surface:rgba(255,255,255,.82);--aurora-muted:#68758a}
+html{scroll-behavior:smooth}body{background:radial-gradient(ellipse at 8% 4%,rgba(115,245,197,.22),transparent 36%),radial-gradient(ellipse at 92% 18%,rgba(139,151,255,.20),transparent 34%),linear-gradient(145deg,#f7f9ff 0%,#f2f6ff 48%,#f7fffb 100%)!important;color:#17243d!important}
+body:before{content:"";position:fixed;inset:-20%;z-index:-1;pointer-events:none;background:conic-gradient(from 110deg at 50% 50%,rgba(0,168,107,.08),rgba(130,112,255,.09),rgba(78,196,255,.08),rgba(0,168,107,.08));filter:blur(55px);animation:auroraDrift 18s ease-in-out infinite alternate}
+@keyframes auroraDrift{from{transform:translate3d(-2%,1%,0) rotate(-5deg)}to{transform:translate3d(2%,-1%,0) rotate(8deg)}}
+.axp-header{max-width:1180px;margin:0 auto;padding:22px 22px 8px;display:flex;justify-content:space-between;align-items:center;gap:16px}.axp-brand{font-size:19px;font-weight:950;color:#182b4c;text-decoration:none}.axp-brand b{color:#00a86b}.axp-eyebrow{font-size:10px;letter-spacing:.15em;font-weight:900;color:#07875b}.axp-main{max-width:1180px;margin:0 auto;padding:22px 22px 130px}.axp-hero{padding:28px 0 18px}.axp-hero h1{font-size:clamp(27px,5vw,46px);line-height:1.08;max-width:760px;color:#152746;margin:10px 0}.axp-hero p,.muted{color:#68758a;line-height:1.65}.axp-panel,.surface,.doc-content .surface,.panel{background:rgba(255,255,255,.82)!important;border:1px solid rgba(176,194,220,.55)!important;border-radius:24px!important;box-shadow:0 14px 42px rgba(37,64,108,.07)!important;backdrop-filter:blur(18px);padding:22px;margin:18px 0}.axp-panel-head{display:flex;justify-content:space-between;align-items:center;gap:12px}.plan-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}.plan-card{padding:22px;border-radius:23px;background:rgba(255,255,255,.88);border:1px solid rgba(172,193,222,.6);box-shadow:0 12px 32px rgba(42,70,110,.07);display:flex;flex-direction:column;min-height:340px}.plan-card.featured{border:1px solid rgba(0,168,107,.48);box-shadow:0 18px 42px rgba(0,168,107,.12)}.plan-card h2{font-size:20px;margin:0 0 8px;color:#172b4b}.plan-card p{color:#6d7b90;font-size:13px;line-height:1.6;min-height:62px}.plan-price{font-size:30px;font-weight:950;color:#00a86b;margin-top:10px}.plan-card ul{padding-left:18px;color:#4e5e74;font-size:13px;line-height:1.9;flex:1}.plan-card .axp-btn{width:100%;margin-top:14px}.axp-btn{border:0;border-radius:14px;background:linear-gradient(110deg,#00a86b,#35c99b);color:#fff;padding:12px 17px;font-weight:850;box-shadow:0 8px 18px rgba(0,168,107,.2);cursor:pointer}.axp-btn:disabled{opacity:.5;cursor:not-allowed}.axp-btn.secondary{background:#eaf0fb;color:#30425f;box-shadow:none}.axp-btn.danger{background:#fff0f0;color:#b52d3c;box-shadow:none}.checkout-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px;align-items:center}.checkout-qr{width:min(300px,100%);border-radius:18px;padding:12px;background:white;box-shadow:0 8px 24px rgba(20,40,70,.1)}.checkout-total{font-size:32px;font-weight:950;color:#00a86b}.status-pill{display:inline-block;padding:8px 12px;border-radius:99px;background:#fff5d9;color:#936a00;font-weight:800;font-size:12px}.status-pill.success{background:#e4f9ef;color:#087653}.order-row{padding:13px 0;border-bottom:1px solid #e7edf5;font-size:13px;font-weight:750;color:#40516b}.axp-footer{max-width:1180px;margin:28px auto 120px;padding:24px;display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap;border:1px solid rgba(176,194,220,.55);border-radius:22px;background:rgba(255,255,255,.78);box-shadow:0 10px 32px rgba(37,64,108,.06)}.axp-footer p{color:#718097;font-size:12px}.footer-links{display:flex;gap:14px;flex-wrap:wrap}.footer-links a{color:#07875b;font-size:12px;font-weight:800;text-decoration:none}
+body{padding-bottom:115px!important}
+@media(max-width:620px){.axp-header{padding:17px 16px 4px}.axp-main{padding:15px 14px 125px}.axp-footer{margin:20px 12px 115px;padding:18px}.checkout-layout{grid-template-columns:1fr}}
+
+/* Project analytics and merchant cards */
+.neo-rect,.neo-box,.stat-card,.merchant-connected-card{border-radius:22px!important;border:1px solid rgba(173,194,222,.58)!important;box-shadow:0 12px 32px rgba(35,63,104,.075)!important;overflow:hidden}
+.neo-rect.bg-neoCyan,.neo-rect.bg-neoYellow,.neo-rect.bg-neoGreen{background:linear-gradient(135deg,rgba(255,255,255,.96),rgba(222,250,239,.9))!important;color:#172b4b!important}
+.neo-rect.bg-white{background:rgba(255,255,255,.86)!important}
+#dailyChartContainer{border:1px solid rgba(170,190,220,.55)!important;border-radius:18px!important;background:linear-gradient(135deg,#eef5ff,#eafff5)!important}
+#dailyChartContainer>div{border-radius:9px 9px 4px 4px!important;background:linear-gradient(180deg,#4bd6a2,#008e65)!important;box-shadow:0 4px 12px rgba(0,168,107,.18);animation:chartRise .8s ease both;transform-origin:bottom}
+@keyframes chartRise{from{transform:scaleY(.35);opacity:.45}to{transform:scaleY(1);opacity:1}}
+#statQuotaBar{background:linear-gradient(90deg,#00a86b,#65e5bd)!important;border-radius:99px}
+
+
+
+
+
+/* Aurora Gradient — self-contained page theme */
+:root{--ax-ink:#12213b;--ax-muted:#64748b;--ax-glass:rgba(255,255,255,.82);--ax-line:rgba(148,163,184,.22);--ax-blue:#2563eb;--ax-teal:#0d9488}
+html{scroll-behavior:smooth}
+body{font-family:'Plus Jakarta Sans',system-ui,sans-serif!important;color:#14213d!important;background:linear-gradient(125deg,#edf5ff,#f5f2ff 42%,#e9fbf7,#f7f9ff)!important;background-size:300% 300%!important;animation:auroraFlow 24s ease-in-out infinite!important;min-height:100vh;overflow-x:hidden}
+@keyframes auroraFlow{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+body:before{content:"";position:fixed;inset:-20%;z-index:-1;pointer-events:none;background:radial-gradient(ellipse at 15% 20%,rgba(91,150,255,.22),transparent 38%),radial-gradient(ellipse at 85% 15%,rgba(164,116,255,.19),transparent 35%),radial-gradient(ellipse at 55% 85%,rgba(45,212,191,.17),transparent 38%);filter:blur(28px);animation:auroraGlow 18s ease-in-out infinite alternate}
+@keyframes auroraGlow{from{transform:translate3d(-2%,0,0) scale(1)}to{transform:translate3d(2%,2%,0) scale(1.08)}}
+header{background:rgba(255,255,255,.82)!important;border:0!important;border-bottom:1px solid rgba(148,163,184,.22)!important;box-shadow:0 8px 30px rgba(34,57,92,.06)!important;backdrop-filter:blur(18px)}
+.neo-rect,.neo-box{border:1px solid rgba(148,163,184,.22)!important;border-radius:20px!important;box-shadow:0 14px 40px rgba(34,57,92,.08)!important}
+.neo-btn-rect{border:1px solid rgba(37,99,235,.2)!important;border-radius:14px!important;box-shadow:0 8px 20px rgba(37,99,235,.12)!important}
+.bg-neoYellow{background:#e9f1ff!important}.bg-neoCyan{background:#e6f7ff!important}.bg-neoGreen{background:#dcf8ef!important}
+.text-black{color:#14213d!important}
+.axp-menu-toggle{position:absolute;right:max(18px,calc((100vw - 1152px)/2));top:50%;transform:translateY(-50%);z-index:1001;width:46px;height:46px;border:1px solid #dce5f1;border-radius:14px;background:#fff;color:#14213d;display:grid;place-content:center;gap:5px;box-shadow:0 6px 18px #1e3a5f12;cursor:pointer}
+.axp-menu-toggle span{display:block;width:19px;height:2px;border-radius:2px;background:currentColor}
+.axp-sidebar{position:fixed!important;inset:0 0 0 auto!important;width:min(390px,88vw)!important;height:100vh!important;height:100dvh!important;z-index:1200!important;transform:translateX(105%)!important;transition:transform .32s cubic-bezier(.2,.8,.2,1)!important;background:rgba(255,255,255,.97)!important;backdrop-filter:blur(24px);overflow-y:auto!important;padding:26px 22px 36px!important;box-shadow:-24px 0 70px rgba(20,40,75,.18)!important;border-left:1px solid #e5edf7}
+body.axp-sidebar-open .axp-sidebar{transform:translateX(0)!important}
+.axp-sidebar-scrim{position:fixed!important;inset:0!important;z-index:1190!important;background:rgba(10,24,48,.42)!important;opacity:0;visibility:hidden;transition:.25s!important}
+body.axp-sidebar-open .axp-sidebar-scrim{opacity:1;visibility:visible}
+.axp-sidebar .axp-drawer-close{position:absolute;right:18px;top:18px;width:42px;height:42px;border:1px solid #e1e8f1;border-radius:13px;background:#f5f8fc;font-size:25px;line-height:1;cursor:pointer}
+.axp-side-brand{display:flex!important;margin:20px 55px 30px 0!important;color:#172b4d!important}
+.axp-side-group{margin:18px 0!important}.axp-side-heading{font-size:10px!important;letter-spacing:.14em;color:#8a9ab1!important;font-weight:800!important}
+.axp-side-link{border-radius:12px!important;padding:12px!important;color:#334766!important}.axp-side-link.is-active{background:#eaf2ff!important;color:#205bd6!important}
+.axp-side-link svg{stroke:currentColor!important}
+.axp-language{margin-top:24px;padding:17px;border:1px solid #e5edf7;border-radius:16px;background:#f8fbff}
+.axp-language select{width:100%;padding:11px;border:1px solid #d9e3ef;border-radius:10px;background:white;color:#1e3150}
+.goog-te-banner-frame,.goog-te-banner-frame.skiptranslate,.goog-te-gadget-icon,.goog-te-gadget-simple{display:none!important}
+body{top:0!important}.skiptranslate{display:none!important}
+.gp-footer{position:relative!important;margin-top:70px!important;background:rgba(255,255,255,.76)!important;border-top:1px solid #e1eaf4!important;color:#52627a!important}
+.gp-footer a{color:#52627a!important}.gp-footer-brand{color:#172b4d!important}
+@media(max-width:640px){body{padding-bottom:0!important}.axp-menu-toggle{right:16px}.gp-footer{margin-top:42px!important}}
+</style><style id="axp-standalone-shell">
+/* Standalone Aurora shell: header brand-left, menu button-right, right-side full-height drawer. */
+:root{--axp-shell-ink:#162541;--axp-shell-muted:#71809a;--axp-shell-line:rgba(135,157,194,.24);--axp-shell-violet:#7568e8;--axp-shell-cyan:#40bed0}
+html,body{min-height:100%;overflow-x:hidden}body{padding-left:0!important;padding-top:0!important;padding-bottom:0!important}
+.axp-topbar{position:sticky!important;top:0!important;z-index:1000!important;width:100%!important;min-height:72px!important;display:flex!important;align-items:center!important;justify-content:space-between!important;gap:16px!important;padding:12px clamp(16px,4vw,42px)!important;margin:0!important;background:rgba(249,252,255,.82)!important;border:0!important;border-bottom:1px solid var(--axp-shell-line)!important;box-shadow:0 8px 30px rgba(28,49,83,.07)!important;backdrop-filter:blur(20px)!important;-webkit-backdrop-filter:blur(20px)!important}
+.axp-top-brand{display:inline-flex!important;align-items:center!important;gap:11px!important;min-width:0!important;text-decoration:none!important;color:var(--axp-shell-ink)!important;font-size:19px!important;font-weight:900!important;letter-spacing:-.04em!important;margin:0!important;padding:0!important}
+.axp-top-mark{display:grid;place-items:center;flex:0 0 40px;width:40px;height:40px;border-radius:13px;background:linear-gradient(135deg,#7165e9,#3bbdce);color:#fff;font-size:21px;font-weight:950;box-shadow:0 8px 20px rgba(91,105,214,.24)}
+.axp-top-wordmark b{color:#238f9e!important}
+.axp-menu-toggle{position:absolute!important;left:auto!important;right:clamp(16px,4vw,42px)!important;top:50%!important;transform:translateY(-50%)!important;z-index:1001!important;width:46px!important;height:46px!important;min-width:46px!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:5px!important;margin:0!important;padding:0!important;border:1px solid rgba(125,145,184,.28)!important;border-radius:14px!important;background:rgba(255,255,255,.94)!important;color:#263958!important;box-shadow:0 7px 20px rgba(30,55,92,.10)!important;cursor:pointer!important}
+.axp-menu-toggle span{display:block!important;width:19px!important;height:2px!important;border-radius:4px!important;background:currentColor!important;transition:transform .2s,opacity .2s!important}
+.axp-sidebar{position:fixed!important;inset:0 0 0 auto!important;left:auto!important;right:0!important;top:0!important;bottom:0!important;width:min(410px,100vw)!important;max-width:100vw!important;height:100vh!important;height:100dvh!important;max-height:100vh!important;z-index:100000!important;display:flex!important;flex-direction:column!important;gap:0!important;overflow-y:auto!important;overscroll-behavior:contain!important;padding:22px 22px calc(24px + env(safe-area-inset-bottom))!important;margin:0!important;border:0!important;border-left:1px solid rgba(134,153,188,.24)!important;border-radius:0!important;background:rgba(249,252,255,.985)!important;box-shadow:-24px 0 70px rgba(15,34,67,.22)!important;backdrop-filter:blur(26px)!important;-webkit-backdrop-filter:blur(26px)!important;transform:translate3d(105%,0,0)!important;visibility:hidden!important;transition:transform .32s cubic-bezier(.2,.8,.2,1),visibility .32s!important}
+body.axp-sidebar-open .axp-sidebar{transform:translate3d(0,0,0)!important;visibility:visible!important}
+.axp-sidebar-scrim{position:fixed!important;inset:0!important;z-index:99990!important;display:block!important;width:100vw!important;height:100vh!important;height:100dvh!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:rgba(11,24,48,.43)!important;opacity:0!important;visibility:hidden!important;pointer-events:none!important;transition:opacity .25s,visibility .25s!important;cursor:pointer!important}
+body.axp-sidebar-open .axp-sidebar-scrim{opacity:1!important;visibility:visible!important;pointer-events:auto!important}
+.axp-menu-lock{overflow:hidden!important}
+.axp-drawer-top{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:3px 0 24px;border-bottom:1px solid var(--axp-shell-line)}
+.axp-drawer-title{display:flex;align-items:center;gap:11px;color:var(--axp-shell-ink);font-size:15px;font-weight:850}.axp-drawer-title b{display:block;color:#238f9e;font-size:11px;letter-spacing:.08em;text-transform:uppercase;margin-top:3px}
+.axp-sidebar .axp-drawer-close{position:relative!important;inset:auto!important;flex:0 0 42px!important;width:42px!important;height:42px!important;display:grid!important;place-items:center!important;margin:0!important;padding:0!important;border:1px solid var(--axp-shell-line)!important;border-radius:13px!important;background:#fff!important;color:#243653!important;font-size:27px!important;line-height:1!important;cursor:pointer!important;box-shadow:0 5px 15px rgba(30,55,92,.06)!important}
+.axp-drawer-nav{display:grid;gap:7px;padding:22px 0 18px}.axp-side-link{display:flex!important;align-items:center!important;gap:13px!important;min-height:52px!important;margin:0!important;padding:10px 13px!important;border:1px solid transparent!important;border-radius:14px!important;text-decoration:none!important;color:#41516e!important;font-size:14px!important;font-weight:750!important;transition:background .2s,border-color .2s,transform .2s!important}.axp-side-link:hover,.axp-side-link.is-active{background:linear-gradient(100deg,rgba(118,103,234,.12),rgba(53,188,205,.10))!important;border-color:rgba(112,115,221,.16)!important;color:#3f4cb5!important;transform:translateX(-2px)!important}
+.axp-nav-icon{display:grid;place-items:center;flex:0 0 34px;width:34px;height:34px;border-radius:11px;background:#edf2ff;color:#5d5bd1;font-size:20px;font-weight:850}.axp-nav-arrow{margin-left:auto;color:#98a5ba;font-size:23px;font-weight:400}
+.axp-language{margin-top:8px!important;padding:17px!important;border:1px solid var(--axp-shell-line)!important;border-radius:17px!important;background:linear-gradient(135deg,rgba(239,245,255,.9),rgba(239,253,250,.92))!important}
+.axp-language-heading{display:flex;align-items:center;gap:11px;margin-bottom:13px;color:var(--axp-shell-ink)}.axp-language-heading .axp-nav-icon{background:#fff}.axp-language-heading b{display:block;font-size:13px}.axp-language-heading small{display:block;color:var(--axp-shell-muted);font-size:10px;margin-top:2px}.axp-language p{margin:9px 0 0!important;color:var(--axp-shell-muted)!important;font-size:10px!important;line-height:1.5!important}.axp-translate-loading{display:block;color:var(--axp-shell-muted);font-size:12px;padding:10px 0}
+#google_translate_element{min-height:38px;display:block!important}#google_translate_element.skiptranslate{display:block!important}#google_translate_element .skiptranslate{display:block!important}#google_translate_element .goog-te-gadget{font-family:inherit!important;font-size:0!important;color:transparent!important}#google_translate_element .goog-te-gadget span,#google_translate_element .goog-logo-link{display:none!important}#google_translate_element .goog-te-combo{display:block!important;width:100%!important;max-width:100%!important;height:42px!important;margin:0!important;padding:0 12px!important;border:1px solid #d8e2f0!important;border-radius:11px!important;background:#fff!important;color:#263958!important;font:600 13px/1.4 system-ui,sans-serif!important;outline:none!important}
+.goog-te-banner-frame,.goog-te-banner-frame.skiptranslate,.goog-te-balloon-frame{display:none!important}body>.skiptranslate{display:none!important}body{top:0!important}.goog-tooltip,.goog-tooltip:hover{display:none!important}.goog-text-highlight{background:transparent!important;box-shadow:none!important}
+.axp-drawer-bottom{display:flex;align-items:center;gap:9px;margin-top:auto;padding-top:22px;color:#8996aa;font-size:10px;font-weight:750}.axp-online-dot{width:8px;height:8px;border-radius:50%;background:#27bf91;box-shadow:0 0 0 4px rgba(39,191,145,.12)}
+.gp-footer{max-width:1280px!important;margin:54px auto 24px!important;padding:26px 28px 18px!important;border:1px solid rgba(128,146,190,.2)!important;border-radius:22px!important;background:rgba(249,251,255,.78)!important;box-shadow:0 15px 40px rgba(47,61,112,.07)!important;backdrop-filter:blur(18px)!important;color:#536079!important}.gp-footer a{color:#536079!important}.gp-footer .gp-socials svg{width:16px;height:16px}.gp-footer .gp-year{display:inline}
+.axp-footer,.doc-foot{margin-left:auto!important;margin-right:auto!important}
+body .axp-main,body main{padding-bottom:38px!important}
+@media(max-width:640px){.axp-topbar{min-height:66px!important;padding:10px 16px!important}.axp-top-mark{width:37px;height:37px;flex-basis:37px}.axp-menu-toggle{right:16px!important;width:43px!important;height:43px!important;min-width:43px!important}.axp-sidebar{width:100vw!important;padding:17px 18px calc(20px + env(safe-area-inset-bottom))!important}.gp-footer{margin:38px 12px 18px!important;padding:19px!important}.gp-footer-top{grid-template-columns:1fr 1fr!important;gap:20px!important}.gp-footer-bottom{flex-direction:column!important;gap:8px!important}}
+@media(prefers-reduced-motion:reduce){.axp-sidebar,.axp-sidebar-scrim{transition:none!important}}
+</style>
+<style id="axp-final-aurora-fixes">
+
+/* Aurora full-screen drawer + pinned header + mobile bottom-sheet select */
+html{scroll-padding-top:82px}
+body{overflow-x:hidden}
+.axp-topbar{position:sticky!important;position:-webkit-sticky!important;top:0!important;z-index:9000!important;isolation:isolate!important}
+.axp-menu-toggle{z-index:9001!important}
+.axp-sidebar{position:fixed!important;inset:0!important;left:0!important;right:0!important;top:0!important;bottom:0!important;width:100vw!important;max-width:100vw!important;height:100vh!important;height:100dvh!important;max-height:100dvh!important;min-height:100vh!important;z-index:1000000!important;border:0!important;border-radius:0!important;padding:calc(18px + env(safe-area-inset-top)) clamp(18px,5vw,56px) calc(24px + env(safe-area-inset-bottom))!important;overflow-y:auto!important;overscroll-behavior:contain!important;transform:translate3d(105%,0,0)!important;visibility:hidden!important}
+body.axp-sidebar-open .axp-sidebar{transform:translate3d(0,0,0)!important;visibility:visible!important}
+.axp-sidebar-scrim{z-index:999990!important;height:100vh!important;height:100dvh!important}
+.axp-sidebar .axp-drawer-top{position:sticky!important;top:0!important;z-index:2!important;padding:8px 0 20px!important;background:rgba(249,252,255,.96)!important;backdrop-filter:blur(18px)!important}
+.axp-sidebar .axp-drawer-close{z-index:3!important}
+.axp-drawer-nav{width:min(720px,100%)!important;margin-inline:auto!important}
+.axp-language{width:min(720px,100%)!important;margin-inline:auto!important}
+.axp-sidebar .axp-side-link{min-height:58px!important;font-size:15px!important}
+.neo-select-shell{position:relative!important;z-index:auto}
+.neo-select-native{position:absolute!important;opacity:0!important;pointer-events:none!important}
+.neo-select-portal-menu{position:fixed!important;left:0!important;right:0!important;top:auto!important;bottom:0!important;width:100vw!important;max-width:100vw!important;max-height:min(64dvh,680px)!important;height:auto!important;z-index:2000000!important;overflow-y:auto!important;overscroll-behavior:contain!important;padding:62px 14px calc(18px + env(safe-area-inset-bottom))!important;display:flex!important;flex-direction:column!important;gap:9px!important;background:linear-gradient(145deg,#fbfdff 0%,#f1f7ff 48%,#edfffb 100%)!important;border:3px solid #e6b800!important;border-bottom:0!important;border-radius:24px 24px 0 0!important;box-shadow:0 -18px 60px rgba(17,35,68,.24)!important;transform:translateY(0)!important}
+.neo-select-portal-menu[hidden]{display:none!important}
+.neo-select-portal-menu:before{content:"";position:sticky;top:-62px;z-index:3;display:block;flex:0 0 4px;width:58px;height:4px;margin:-45px auto 28px;border-radius:99px;background:#c8cbd0}
+.neo-select-option{min-height:58px!important;flex:0 0 auto!important;padding:13px 18px!important;border:1px solid rgba(130,150,180,.28)!important;border-radius:14px!important;background:rgba(255,255,255,.82)!important;color:#18243a!important;font-size:15px!important;font-weight:650!important;box-shadow:0 3px 12px rgba(20,45,80,.045)!important}
+.neo-select-option[aria-selected="true"]{background:linear-gradient(110deg,#f3c400,#e6ae00)!important;border:1px solid #d6a600!important;color:#fff!important;font-weight:850!important}
+.neo-select-option:hover:not(:disabled),.neo-select-option:focus-visible:not(:disabled){background:linear-gradient(110deg,#e9f8ff,#e7fff6)!important;border-color:#54b9b0!important;outline:none!important}
+.neo-select-group-label{position:sticky;top:0;z-index:2;padding:9px 12px!important;border-radius:9px;background:rgba(242,247,255,.95)!important;color:#52708c!important}
+.axp-select-backdrop{position:fixed;inset:0;z-index:1999990;background:rgba(8,18,35,.48);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px)}
+.axp-select-backdrop[hidden]{display:none!important}
+.axp-select-sheet-head{position:sticky;top:-62px;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:12px;margin:-45px -2px 10px;padding:0 0 12px;background:linear-gradient(145deg,#fbfdff,#f1f7ff 60%,#edfffb);border-bottom:1px solid rgba(120,145,180,.2)}
+.axp-select-sheet-title{font-size:13px;letter-spacing:.12em;font-weight:900;color:#237c91}
+.axp-select-sheet-close{width:38px;height:38px;border:0;border-radius:12px;background:transparent;color:#65758b;font-size:27px;line-height:1;cursor:pointer}
+@media(min-width:700px){.neo-select-portal-menu{width:min(560px,calc(100vw - 32px))!important;left:50%!important;right:auto!important;transform:translateX(-50%)!important;max-height:min(70dvh,720px)!important;border:2px solid #e6b800!important;border-radius:24px!important;bottom:50%!important;top:auto!important;translate:0 50%!important;padding:62px 18px 18px!important}.axp-select-sheet-head{margin:-45px 0 10px}}
+@media(prefers-reduced-motion:reduce){.axp-sidebar{transition:none!important}}
+
+</style>
+</head><body><header class="axp-topbar" role="banner">
+  <a class="axp-top-brand" href="/" aria-label="ArulzXD Pay — Beranda">
+    <span class="axp-top-mark" aria-hidden="true">A</span>
+    <span class="axp-top-wordmark">ArulzXD <b>Pay</b></span>
+  </a>
+  <button class="axp-menu-toggle" id="axpMenuToggle" type="button" aria-label="Buka menu navigasi" aria-controls="axpRightDrawer" aria-expanded="false">
+    <span></span><span></span><span></span>
+  </button>
+</header><main><section class="panel"><div class="head">QRIS Merchant</div><div class="content"><div id="status">Memuat status merchant…</div>
 <form id="invoiceForm" style="display:none;margin-top:18px">
-<label for="amount"><strong>Nominal invoice (Rp)</strong></label><input id="amount" type="number" min="100" max="100000000" step="1" value="10000" required>
-<label for="reference"><strong>Reference ID (opsional)</strong></label><input id="reference" maxlength="100" placeholder="ORDER-001">
+<label for="amount"><strong>Nominal invoice (Rp)</strong></label><input id="amount" max="100000000" min="100" required="" step="1" type="number" value="10000"/>
+<label for="reference"><strong>Reference ID (opsional)</strong></label><input id="reference" maxlength="100" placeholder="ORDER-001"/>
 <button class="btn" type="submit">Buat Invoice QRIS · 15 Menit</button>
 </form>
 <div id="invoiceResult" style="display:none;margin-top:18px;border-top:3px dashed #171717;padding-top:16px">
-<strong id="invoiceTotal"></strong><p class="muted" id="invoiceExpiry"></p><label><strong>QRIS String</strong></label><textarea id="qrisString" rows="5" readonly style="width:100%;padding:10px;border:3px solid #171717;font-size:11px;word-break:break-all"></textarea>
-<button class="btn" type="button" id="copyQris">Salin QRIS</button></div>
-<p class="muted" style="margin-top:18px">Untuk menghubungkan merchant atau upload gambar QRIS, buka halaman Profile.</p><a class="btn" href="/profile">Pengaturan QRIS di Profile</a></div></section></main><nav class="liquid-nav-wrapper" id="liquidBottomNav" aria-label="Navigasi utama">
- <div class="liquid-nav-bg"><svg class="liquid-nav-svg" id="liquidNavSvg" xmlns="http://www.w3.org/2000/svg"><path id="liquidNavPath" d="" fill="#fff" stroke="#e2eee7" stroke-width="1.5"/></svg></div>
- <div class="liquid-floating-orb" id="liquidFloatingOrb"><span id="liquidOrbIcon"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg></span></div>
- <div class="liquid-nav-items">
-  <a href="/dashboard" data-index="0" data-path="/dashboard" class="liquid-nav-item"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg><span class="nav-label">Beranda</span></a>
-  <a href="/plans" data-index="1" data-path="/plans" class="liquid-nav-item"><svg viewBox="0 0 24 24"><path d="M4 7h16M6 7l1 14h10l1-14M9 7V4a3 3 0 0 1 6 0v3"/></svg><span class="nav-label">Paket</span></a>
-  <a href="/qris" data-index="2" data-path="/qris" data-center="true" class="liquid-nav-item active"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM19 14v3M14 19h3M19 19h2"/></svg><span class="nav-label">QRIS</span></a>
-  <a href="/docs" data-index="3" data-path="/docs" class="liquid-nav-item"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h7"/></svg><span class="nav-label">Docs</span></a>
-  <a href="/profile" id="navAccountItem" data-index="4" data-path="/profile" class="liquid-nav-item"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/></svg><span id="navAccountLabel" class="nav-label">Profil</span></a>
- </div>
-</nav><script>
+<strong id="invoiceTotal"></strong><p class="muted" id="invoiceExpiry"></p><label><strong>QRIS String</strong></label><textarea id="qrisString" readonly="" rows="5" style="width:100%;padding:10px;border:3px solid #171717;font-size:11px;word-break:break-all"></textarea>
+<button class="btn" id="copyQris" type="button">Salin QRIS</button></div>
+<p class="muted" style="margin-top:18px">Untuk menghubungkan merchant atau upload gambar QRIS, buka halaman Profile.</p><a class="btn" href="/profile">Pengaturan QRIS di Profile</a></div></section></main><script>
 let apiKey='';
 fetch('/api/dashboard/me').then(r=>{if(r.status===401)location.href='/login';return r.json()}).then(d=>{
  const g=d.user.gopayMerchant;apiKey=d.user.apiKey||'';
@@ -109,7 +225,16 @@ document.getElementById('copyQris').onclick=()=>navigator.clipboard.writeText(do
     menu.className = 'neo-select-portal-menu';
     menu.hidden = true;
     menu.setAttribute('role', 'listbox');
-    document.body.appendChild(menu);
+    const backdrop = document.createElement('div');
+    backdrop.className = 'axp-select-backdrop'; backdrop.hidden = true;
+    backdrop.addEventListener('click', () => close()); document.body.appendChild(backdrop);
+    const sheetHead = document.createElement('div'); sheetHead.className = 'axp-select-sheet-head';
+    const sheetTitle = document.createElement('span'); sheetTitle.className = 'axp-select-sheet-title';
+    sheetTitle.textContent = 'PILIH ' + (select.getAttribute('aria-label') || select.name || 'OPSI').toUpperCase();
+    const sheetClose = document.createElement('button'); sheetClose.type = 'button';
+    sheetClose.className = 'axp-select-sheet-close'; sheetClose.setAttribute('aria-label', 'Tutup pilihan');
+    sheetClose.textContent = '×'; sheetClose.addEventListener('click', () => close());
+    sheetHead.append(sheetTitle, sheetClose); menu.appendChild(sheetHead); document.body.appendChild(menu);
 
     shell.appendChild(trigger);
 
@@ -117,45 +242,8 @@ document.getElementById('copyQris').onclick=()=>navigator.clipboard.writeText(do
 
     function positionMenu() {
       if (!isOpen) return;
-      if (!document.body.contains(shell)) {
-        cleanup();
-        return;
-      }
-      const rect = trigger.getBoundingClientRect();
-      const vw = window.innerWidth;
-      const vh = window.innerHeight;
-      const topSafe = 72;
-      const bottomSafe = 82;
-      const gap = 6;
-
-      const spaceBelow = Math.max(0, vh - rect.bottom - bottomSafe);
-      const spaceAbove = Math.max(0, rect.top - topSafe);
-
-      const minComfortable = 180;
-      const openUpward = spaceBelow < minComfortable && spaceAbove > spaceBelow;
-      const availableHeight = openUpward ? spaceAbove : spaceBelow;
-      const maxH = Math.max(130, Math.min(360, availableHeight - gap));
-
-      const horizontalMargin = 12;
-      const desiredWidth = Math.max(rect.width, Math.min(260, vw - horizontalMargin * 2));
-      const finalWidth = Math.min(desiredWidth, vw - horizontalMargin * 2);
-      let left = rect.left;
-      if (left + finalWidth > vw - horizontalMargin) {
-        left = Math.max(horizontalMargin, vw - horizontalMargin - finalWidth);
-      }
-      if (left < horizontalMargin) left = horizontalMargin;
-
-      menu.style.width = `${Math.round(finalWidth)}px`;
-      menu.style.left = `${Math.round(left)}px`;
-      menu.style.maxHeight = `${Math.round(maxH)}px`;
-
-      if (openUpward) {
-        menu.style.top = 'auto';
-        menu.style.bottom = `${Math.round(vh - rect.top + gap)}px`;
-      } else {
-        menu.style.bottom = 'auto';
-        menu.style.top = `${Math.round(rect.bottom + gap)}px`;
-      }
+      menu.style.left = '0px'; menu.style.right = '0px'; menu.style.bottom = '0px';
+      menu.style.top = 'auto'; menu.style.width = '100vw'; menu.style.maxHeight = 'min(64dvh, 680px)';
     }
 
     function open() {
@@ -164,6 +252,7 @@ document.getElementById('copyQris').onclick=()=>navigator.clipboard.writeText(do
       isOpen = true;
       shell.classList.add('is-open');
       menu.hidden = false;
+      backdrop.hidden = false; document.body.classList.add('axp-select-open');
       trigger.setAttribute('aria-expanded', 'true');
       positionMenu();
       const selectedBtn = menu.querySelector('.neo-select-option[aria-selected="true"]');
@@ -177,12 +266,13 @@ document.getElementById('copyQris').onclick=()=>navigator.clipboard.writeText(do
       isOpen = false;
       shell.classList.remove('is-open');
       menu.hidden = true;
+      backdrop.hidden = true; document.body.classList.remove('axp-select-open');
       trigger.setAttribute('aria-expanded', 'false');
     }
 
     function cleanup() {
       close();
-      menu.remove();
+      menu.remove(); backdrop.remove();
       activeInstances.delete(instance);
     }
 
@@ -308,4 +398,102 @@ document.getElementById('copyQris').onclick=()=>navigator.clipboard.writeText(do
   }).observe(document.documentElement, { childList: true, subtree: true });
 })();
 </script>
-<footer class="axp-footer"><div><b>ArulzXD Pay</b><p>QRIS payment gateway dan pengelolaan transaksi untuk integrasi bisnis.</p></div><div class="footer-links"><a href="/dashboard">Beranda</a><a href="/plans">Paket</a><a href="/docs">Dokumentasi API</a><a href="/privacy">Kebijakan Privasi</a><a href="/terms">Syarat & Ketentuan</a></div><small>© <span class="axp-year"></span> ArulzXD Pay</small></footer><script>document.querySelectorAll(".axp-year").forEach(x=>x.textContent=new Date().getFullYear())</script><script id="axpNavAutoActive">(()=>{const p=location.pathname.replace(/\/$/,'')||'/dashboard';document.querySelectorAll('.liquid-nav-item[data-path]').forEach(a=>{const target=a.dataset.path;if(target===p || (target==='/dashboard'&&p==='/'))a.classList.add('active');else a.classList.remove('active')});})();</script><script src="/arulzxd-pay-ui.js" defer></script></body></html>
+<script>document.querySelectorAll(".axp-year").forEach(x=>x.textContent=new Date().getFullYear())</script>
+<button class="axp-sidebar-scrim" id="axpDrawerScrim" type="button" aria-label="Tutup menu navigasi" tabindex="-1"></button>
+<aside class="axp-sidebar" id="axpRightDrawer" aria-label="Menu navigasi utama" aria-hidden="true">
+  <div class="axp-drawer-top">
+    <div class="axp-drawer-title"><span class="axp-top-mark" aria-hidden="true">A</span><span>Menu <b>ArulzXD Pay</b></span></div>
+    <button class="axp-drawer-close" id="axpDrawerClose" type="button" aria-label="Tutup menu">×</button>
+  </div>
+  <nav class="axp-drawer-nav" aria-label="Navigasi utama">
+    <a class="axp-side-link" data-route="/" href="/"><span class="axp-nav-icon">⌂</span><span>Beranda</span><span class="axp-nav-arrow">›</span></a>
+    <a class="axp-side-link" data-route="/dashboard" href="/dashboard"><span class="axp-nav-icon">▦</span><span>Project</span><span class="axp-nav-arrow">›</span></a>
+    <a class="axp-side-link" data-route="/docs" href="/docs"><span class="axp-nav-icon">⌘</span><span>Dokumentasi API</span><span class="axp-nav-arrow">›</span></a>
+    <a class="axp-side-link" data-route="/plans" href="/plans"><span class="axp-nav-icon">◇</span><span>Harga</span><span class="axp-nav-arrow">›</span></a>
+    <a class="axp-side-link" data-route="/profile" href="/profile"><span class="axp-nav-icon">◎</span><span>Profil/Akun</span><span class="axp-nav-arrow">›</span></a>
+  </nav>
+  <section class="axp-language" aria-label="Pemilih bahasa">
+    <div class="axp-language-heading"><span class="axp-nav-icon">文</span><span><b>Bahasa</b><small>Language preference</small></span></div>
+    <div id="google_translate_element"><span class="axp-translate-loading">Memuat pilihan bahasa…</span></div>
+    <p>Terjemahan tersedia untuk bahasa yang didukung Google Translate.</p>
+  </section>
+  <div class="axp-drawer-bottom"><span class="axp-online-dot"></span> ArulzXD Pay · Merchant Workspace</div>
+</aside>
+
+<footer class="gp-footer"><div class="gp-footer-inner">
+ <div class="gp-footer-top"><div class="gp-footer-about"><div class="gp-footer-brand"><span class="gp-footer-mark">A</span> ArulzXD Pay</div><p>Layanan pembayaran QRIS dan pengelolaan transaksi untuk kebutuhan integrasi bisnis. Kelola koneksi merchant, invoice, dan API dalam satu workspace.</p><div class="gp-socials" aria-label="Media sosial ArulzXD Pay">
+<a href="https://www.tiktok.com/@arulzxd8" aria-label="TikTok" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.7 3c.3 2.1 1.5 3.5 3.3 3.9v3.1a8.2 8.2 0 0 1-3.3-1.1v6.3a6.2 6.2 0 1 1-6.2-6.2c.4 0 .8 0 1.2.1v3.2a3.1 3.1 0 1 0 1.9 2.9V3z"/></svg></a>
+<a href="https://www.instagram.com/arulzz.xd" aria-label="Instagram" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" class="fill"/></svg></a>
+<a href="https://t.me/arulzxd" aria-label="Telegram" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m21 4-3.2 16-6.1-4.4-3.1 3 .5-5.9L19 6.1 7.2 12.8 3 11.3z"/></svg></a>
+<a href="https://www.youtube.com/@arulzxd" aria-label="YouTube" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12s0-4-1-5-9-1-9-1-8 0-9 1-1 5-1 5 0 4 1 5 9 1 9 1 8 0 9-1 1-5 1-5z"/><path d="m10 9 5 3-5 3z"/></svg></a>
+<a href="https://wa.me/6285122629940" aria-label="WhatsApp" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 11.7a8.5 8.5 0 0 1-12.6 7.4L3 20l.9-4.7a8.5 8.5 0 1 1 16.6-3.6z"/><path d="M8.5 8.2c.3-.6.6-.6 1-.6h.4c.2 0 .4.1.5.4l.8 1.8c.1.2.1.4-.1.6l-.6.7c-.2.2-.2.4 0 .7.6 1 1.5 1.8 2.6 2.3.2.1.4.1.6-.1l.8-.9c.2-.2.4-.2.6-.1l1.7.8c.3.1.4.3.4.5 0 .4-.2 1.1-.6 1.4-.4.4-1 .6-1.6.6-1 0-2.5-.5-4.1-1.9-1.8-1.5-2.8-3.4-2.8-4.6 0-.7.3-1.2.6-1.6z"/></svg></a>
+</div></div>
+ <div class="gp-footer-column"><strong>NAVIGASI</strong><a href="/dashboard">Project</a><a href="/plans">Harga</a><a href="/qris">QRIS</a><a href="/docs">Dokumentasi API</a><a href="/profile">Profil</a></div>
+ <div class="gp-footer-column"><strong>INFORMASI</strong><a href="/privacy">Kebijakan Privasi</a><a href="/terms">Syarat &amp; Ketentuan</a><a href="/transactions">Riwayat Transaksi</a><a href="/payout">Payout</a></div></div>
+ <div class="gp-footer-bottom"><span>© <span class="gp-year"></span> ArulzXD Pay. Hak cipta dilindungi.</span><span>Pembayaran diproses melalui koneksi merchant yang terhubung.</span></div></div></footer>
+<script id="axp-inline-navigation">
+(() => {
+  'use strict';
+  const body = document.body;
+  const toggle = document.getElementById('axpMenuToggle');
+  const drawer = document.getElementById('axpRightDrawer');
+  const closeButton = document.getElementById('axpDrawerClose');
+  const scrim = document.getElementById('axpDrawerScrim');
+  if (!toggle || !drawer || !closeButton || !scrim) return;
+
+  const openDrawer = () => {
+    body.classList.add('axp-sidebar-open');
+    toggle.setAttribute('aria-expanded', 'true');
+    drawer.setAttribute('aria-hidden', 'false');
+    scrim.setAttribute('tabindex', '0');
+    document.documentElement.classList.add('axp-menu-lock');
+    closeButton.focus({ preventScroll: true });
+  };
+  const closeDrawer = (restoreFocus = true) => {
+    body.classList.remove('axp-sidebar-open');
+    toggle.setAttribute('aria-expanded', 'false');
+    drawer.setAttribute('aria-hidden', 'true');
+    scrim.setAttribute('tabindex', '-1');
+    document.documentElement.classList.remove('axp-menu-lock');
+    if (restoreFocus) toggle.focus({ preventScroll: true });
+  };
+  toggle.addEventListener('click', openDrawer);
+  closeButton.addEventListener('click', () => closeDrawer());
+  scrim.addEventListener('click', () => closeDrawer());
+  drawer.querySelectorAll('a').forEach(a => a.addEventListener('click', () => closeDrawer(false)));
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && body.classList.contains('axp-sidebar-open')) closeDrawer();
+  });
+  const currentPath = (location.pathname.replace(/\/$/, '') || '/').toLowerCase();
+  drawer.querySelectorAll('[data-route]').forEach(link => {
+    const route = link.getAttribute('data-route');
+    if (route === currentPath || (route === '/dashboard' && currentPath === '/dashboard')) {
+      link.classList.add('is-active');
+      link.setAttribute('aria-current', 'page');
+    }
+  });
+  document.querySelectorAll('.gp-year').forEach(el => el.textContent = String(new Date().getFullYear()));
+
+  // Indonesia is the default only when no translation preference has been saved.
+  const hasTranslatePreference = document.cookie.split(';').some(part => part.trim().startsWith('googtrans='));
+  if (!hasTranslatePreference) document.cookie = 'googtrans=/id/id; path=/; SameSite=Lax';
+
+  window.axpGoogleTranslateInit = () => {
+    if (!window.google || !google.translate || !google.translate.TranslateElement) return;
+    const host = document.getElementById('google_translate_element');
+    if (!host || host.dataset.ready === '1') return;
+    host.dataset.ready = '1';
+    host.innerHTML = '';
+    new google.translate.TranslateElement({ pageLanguage: 'id', autoDisplay: false }, 'google_translate_element');
+  };
+  const translateScript = document.createElement('script');
+  translateScript.src = 'https://translate.google.com/translate_a/element.js?cb=axpGoogleTranslateInit';
+  translateScript.async = true;
+  translateScript.onerror = () => {
+    const host = document.getElementById('google_translate_element');
+    if (host) host.innerHTML = '<span class="axp-translate-loading">Pemilih bahasa tidak dapat dimuat. Periksa koneksi internet.</span>';
+  };
+  document.head.appendChild(translateScript);
+})();
+</script>
+</body></html>
