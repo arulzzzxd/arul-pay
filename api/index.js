@@ -156,7 +156,7 @@ function convertStaticToDynamicQris(staticQris, nominal) {
     }
     if (!decodeQrisPayload(raw).isValidCrc) throw new Error('Checksum CRC QRIS statis tidak valid.');
 
-    const amountInt = Math.floor(Number(nominal));
+    const amountInt = Math.round(Number(nominal));
     if (!amountInt || amountInt <= 0) {
         throw new Error('Nominal QRIS harus lebih besar dari 0.');
     }
@@ -1294,7 +1294,7 @@ app.post('/api/plans/order', requireUser, async (req, res) => {
         res.json({status:true,message:'Invoice pembayaran paket berhasil dibuat. Paket aktif otomatis setelah pembayaran terverifikasi.',
             order:{orderId:order.orderId,plan:order.plan,planName:order.planName,amount:order.amount,status:order.status,createdAt:order.createdAt},
             autoQris:{invoiceId:payment.invoiceId,merchantName:adminMerchant.gopayMerchant.merchantName||'ADMIN ARULZXD PAY',
-                amount:payment.amount,uniqueCode:payment.uniqueCode,totalAmount:payment.totalAmount,qrisString:payment.qrisString,qrImageData:await QRCode.toDataURL(payment.qrisString,{width:320,margin:2}),expiredAt:payment.expiredAt}});
+                amount:payment.amount,uniqueCode:payment.uniqueCode,totalAmount:payment.totalAmount,qrisString:payment.qrisString,qrImageData:await QRCode.toDataURL(payment.qrisString,{width:480,margin:4,errorCorrectionLevel:'M'}),expiredAt:payment.expiredAt}});
     } catch(err) { res.status(500).json({status:false,message:err.message}); }
 });
 
@@ -1540,75 +1540,6 @@ app.post('/api/profile/qris-image', requireUser, uploadLimiter, imageUpload.sing
     } catch (err) {
         res.status(400).json({ status: false, message: err.message || 'Gagal membaca gambar QRIS.' });
     }
-});
-
-// Background QRIS premium: image disimpan terkompresi, bukan URL eksternal.
-app.post('/api/profile/qris-background', requireUser, uploadLimiter, imageUpload.single('image'), async (req, res) => {
-    try {
-        if (!isPremiumActive(req.user)) return res.status(403).json({ status: false, requiresPurchase: true, message: 'Custom background QRIS hanya tersedia untuk pelanggan Pro/Business aktif.' });
-        if (!req.file) return res.status(400).json({ status: false, message: 'Pilih gambar background.' });
-        const optimized = await sharp(req.file.buffer).rotate().resize({ width: 1400, height: 1400, fit: 'inside', withoutEnlargement: true }).webp({ quality: 78 }).toBuffer();
-        if (optimized.length > 700 * 1024) return res.status(413).json({ status: false, message: 'Ukuran hasil gambar terlalu besar.' });
-        req.user.premiumQrisBackground = `data:image/webp;base64,${optimized.toString('base64')}`;
-        await req.user.save();
-        res.json({ status: true, message: 'Custom background QRIS berhasil disimpan.' });
-    } catch (err) { res.status(400).json({ status: false, message: err.message }); }
-});
-const QRIS_CANVAS_THEMES = {
-    1: { name: 'Deposit Original', bg: '#FAF9F2', accent: '#FFDF4F', secondary: '#1AE5FF', tertiary: '#FF4D6D', ink: '#111111', pattern: 'grid' },
-    2: { name: 'Emerald Grid', bg: '#E8F5EF', accent: '#087653', secondary: '#B7E4D1', tertiary: '#063F32', ink: '#082B22', pattern: 'grid' },
-    3: { name: 'Cyber Neon', bg: '#101827', accent: '#1AE5FF', secondary: '#D896FF', tertiary: '#FF4D6D', ink: '#FFFFFF', pattern: 'dots' },
-    4: { name: 'Sunset Pop', bg: '#FFF0E8', accent: '#FF704D', secondary: '#FFCF5A', tertiary: '#FF4D8D', ink: '#24120F', pattern: 'diagonal' },
-    5: { name: 'Lavender', bg: '#F5E9FF', accent: '#B68AE8', secondary: '#E2C8FF', tertiary: '#7953B8', ink: '#251A35', pattern: 'dots' },
-    6: { name: 'Ocean Blue', bg: '#EAF8FF', accent: '#1477B8', secondary: '#65C7E8', tertiary: '#063970', ink: '#09263B', pattern: 'waves' },
-    7: { name: 'Mono Editorial', bg: '#F4F4F1', accent: '#111111', secondary: '#D7D7D2', tertiary: '#777777', ink: '#111111', pattern: 'grid' },
-    8: { name: 'Tropical', bg: '#F0FFE5', accent: '#8BD34A', secondary: '#54D6B0', tertiary: '#167B64', ink: '#102D22', pattern: 'dots' },
-    9: { name: 'Royal Gold', bg: '#F8F1DE', accent: '#C49A3A', secondary: '#E8D08A', tertiary: '#101D3B', ink: '#101D3B', pattern: 'diagonal' },
-    10: { name: 'Paper Craft', bg: '#F4EAD5', accent: '#FFDF4F', secondary: '#D896FF', tertiary: '#FF4D6D', ink: '#171717', pattern: 'grid' }
-};
-
-function qrisThemeSvg(themeId, merchantName) {
-    const t = QRIS_CANVAS_THEMES[themeId] || QRIS_CANVAS_THEMES[1];
-    const escapedName = String(merchantName || 'ARULZXD PAY').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])).slice(0, 48);
-    const pattern = t.pattern === 'dots'
-        ? `<pattern id="p" width="34" height="34" patternUnits="userSpaceOnUse"><circle cx="5" cy="5" r="3" fill="${t.ink}" opacity=".13"/></pattern>`
-        : t.pattern === 'diagonal'
-            ? `<pattern id="p" width="36" height="36" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><path d="M0 0V36" stroke="${t.ink}" stroke-width="5" opacity=".09"/></pattern>`
-            : `<pattern id="p" width="42" height="42" patternUnits="userSpaceOnUse"><path d="M42 0H0V42" fill="none" stroke="${t.ink}" stroke-width="2" opacity=".08"/></pattern>`;
-    const decorations = themeId === 1
-        ? `<path d="M0 0H470L0 470Z" fill="${t.secondary}" stroke="${t.ink}" stroke-width="10"/><path d="M0 0H240L0 240Z" fill="${t.accent}" stroke="${t.ink}" stroke-width="10"/><path d="M1200 1700H730L1200 1230Z" fill="${t.tertiary}" stroke="${t.ink}" stroke-width="10"/><path d="M1200 1700H960L1200 1460Z" fill="#2CE875" stroke="${t.ink}" stroke-width="10"/>`
-        : themeId === 2 ? `<circle cx="1080" cy="180" r="300" fill="${t.secondary}"/><path d="M0 1300L420 1700H0Z" fill="${t.accent}"/>`
-        : themeId === 3 ? `<circle cx="1020" cy="260" r="230" fill="none" stroke="${t.accent}" stroke-width="28"/><path d="M0 1320L420 1700H0Z" fill="${t.secondary}"/>`
-        : themeId === 4 ? `<circle cx="1050" cy="170" r="300" fill="${t.secondary}"/><path d="M0 1450L400 1700H0Z" fill="${t.tertiary}"/>`
-        : themeId === 5 ? `<circle cx="1050" cy="190" r="280" fill="${t.secondary}"/><path d="M0 1360L360 1700H0Z" fill="${t.accent}"/>`
-        : themeId === 6 ? `<path d="M0 300Q300 120 600 300T1200 300V0H0Z" fill="${t.secondary}"/><path d="M0 1500Q300 1320 600 1500T1200 1500V1700H0Z" fill="${t.tertiary}"/>`
-        : themeId === 7 ? `<rect x="0" y="0" width="1200" height="210" fill="${t.accent}"/><rect x="0" y="1490" width="1200" height="210" fill="${t.accent}"/>`
-        : themeId === 8 ? `<circle cx="1040" cy="190" r="270" fill="${t.secondary}"/><circle cx="100" cy="1550" r="280" fill="${t.accent}"/>`
-        : themeId === 9 ? `<path d="M0 0H1200V260H0Z" fill="${t.tertiary}"/><path d="M0 1440H1200V1700H0Z" fill="${t.accent}"/>`
-        : `<path d="M0 0H480L0 480Z" fill="${t.accent}"/><path d="M1200 1700H720L1200 1220Z" fill="${t.secondary}"/><rect x="820" y="0" width="380" height="180" fill="${t.tertiary}"/>`;
-    return Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1700" viewBox="0 0 1200 1700"><defs>${pattern}</defs><rect width="1200" height="1700" fill="${t.bg}"/><rect width="1200" height="1700" fill="url(#p)"/>${decorations}<rect x="58" y="58" width="1084" height="1584" fill="${t.bg}" stroke="${t.ink}" stroke-width="12"/><rect x="58" y="58" width="1084" height="230" fill="${t.accent}" stroke="${t.ink}" stroke-width="12"/><text x="600" y="145" text-anchor="middle" font-family="Arial,sans-serif" font-size="58" font-weight="900" fill="${t.ink}">QRIS PEMBAYARAN</text><text x="600" y="215" text-anchor="middle" font-family="Arial,sans-serif" font-size="26" font-weight="800" fill="${t.ink}">SCAN &amp; PAY · ${t.name.toUpperCase()}</text><rect x="125" y="330" width="950" height="120" fill="#FFFFFF" stroke="${t.ink}" stroke-width="8"/><text x="165" y="382" font-family="Arial,sans-serif" font-size="22" font-weight="800" fill="#555">MERCHANT</text><text x="165" y="420" font-family="Arial,sans-serif" font-size="34" font-weight="900" fill="#111">${escapedName}</text><rect x="300" y="510" width="600" height="600" fill="#FFFFFF" stroke="${t.ink}" stroke-width="12"/><text x="600" y="1180" text-anchor="middle" font-family="Arial,sans-serif" font-size="34" font-weight="900" fill="${t.ink}">SCAN QR CODE UNTUK MEMBAYAR</text><path d="M130 1250H1070" stroke="${t.ink}" stroke-width="6" stroke-dasharray="18 14"/><text x="600" y="1340" text-anchor="middle" font-family="Arial,sans-serif" font-size="25" font-weight="800" fill="${t.ink}">MENDUKUNG E-WALLET &amp; MOBILE BANKING</text><text x="600" y="1510" text-anchor="middle" font-family="Arial,sans-serif" font-size="25" font-weight="900" fill="${t.ink}">ARULZXD PAY · PEMBAYARAN DIGITAL</text><text x="600" y="1570" text-anchor="middle" font-family="Arial,sans-serif" font-size="18" font-weight="700" fill="${t.ink}">Simpan bukti pembayaran setelah transaksi berhasil</text></svg>`);
-}
-
-app.post('/api/profile/qris-canvas', requireUser, async (req, res) => {
-    try {
-        if (!isPremiumActive(req.user)) return res.status(403).json({ status: false, requiresPurchase: true, message: 'Canvas QRIS hanya tersedia untuk Pro/Business aktif.' });
-        const qris = req.user.gopayMerchant?.staticQris;
-        if (!qris) return res.status(400).json({ status: false, message: 'QRIS Merchant belum tersedia. Upload gambar QRIS terlebih dahulu.' });
-        if (!decodeQrisPayload(qris).isValidCrc) return res.status(400).json({ status: false, message: 'Checksum QRIS Merchant tidak valid.' });
-        const themeId = Math.max(1, Math.min(10, Number.parseInt(req.body?.themeId, 10) || 1));
-        const theme = QRIS_CANVAS_THEMES[themeId];
-        req.user.premiumQrisTheme = themeId;
-        await req.user.save();
-        const qrBuffer = await QRCode.toBuffer(qris, { type: 'png', errorCorrectionLevel: 'H', margin: 2, width: 560, color: { dark: '#111111', light: '#FFFFFFFF' } });
-        const backgroundBuffer = await sharp(qrisThemeSvg(themeId, req.user.gopayMerchant?.merchantName)).png().toBuffer();
-        const result = await sharp(backgroundBuffer).composite([{ input: qrBuffer, left: 320, top: 510 }]).png().toBuffer();
-        res.json({ status: true, themeId, themeName: theme.name, image: `data:image/png;base64,${result.toString('base64')}` });
-    } catch (err) { res.status(400).json({ status: false, message: err.message || 'Gagal membuat canvas QRIS.' }); }
-});
-app.delete('/api/profile/qris-background', requireUser, async (req, res) => {
-    req.user.premiumQrisBackground = '';
-    await req.user.save();
-    res.json({ status: true, message: 'Background QRIS dihapus.' });
 });
 
 // Mode 1: Request & Verify OTP Nomor HP GoBiz
@@ -1861,6 +1792,9 @@ app.post('/api/v1/qris/create', requireApiKey, async (req, res) => {
         const totalAmount = amount + feeAmount + uniqueCode;
         const qrisString = convertStaticToDynamicQris(user.gopayMerchant.staticQris, totalAmount);
         const decodedInfo = decodeQrisPayload(qrisString);
+        if (!decodedInfo.isValidCrc || decodedInfo.pointOfInitiation !== 'dynamic' || decodedInfo.amount !== totalAmount) {
+            throw new Error('Payload QRIS dinamis tidak lolos validasi EMVCo/CRC16.');
+        }
         const resolvedMerchantName = user.gopayMerchant.merchantName || decodedInfo.merchantName || 'ARULZXD PAY';
         const invoiceId = 'INV-' + Date.now() + '-' + crypto.randomBytes(2).toString('hex').toUpperCase();
         const expiredAt = new Date(Date.now() + expiryMinutes * 60 * 1000);
@@ -2086,11 +2020,11 @@ app.get('/', (req, res) => res.sendFile(path.join(publicDir, 'index.html')));
 app.get('/login', (req, res) => res.sendFile(path.join(publicDir, 'login.html')));
 app.get('/profile', (req, res) => res.sendFile(path.join(publicDir, 'profile.html')));
 app.get('/transactions', (req, res) => res.sendFile(path.join(publicDir, 'transactions.html')));
-app.get('/qris', (req, res) => res.sendFile(path.join(publicDir, 'qris.html')));
+app.get(['/qris', '/console', '/consoleqris'], (req, res) => res.sendFile(path.join(publicDir, 'consoleqris.html')));
 app.get('/payout', (req, res) => res.sendFile(path.join(publicDir, 'payout.html')));
 app.get('/plans', (req, res) => res.sendFile(path.join(publicDir, 'plans.html')));
 app.get('/dashboard', (req, res) => res.sendFile(path.join(publicDir, 'dashboard.html')));
-app.get('/console', (req, res) => res.sendFile(path.join(publicDir, 'console.html')));
+
 app.get('/docs', (req, res) => res.sendFile(path.join(publicDir, 'docs.html')));
 app.get('/privacy', (req,res)=>res.sendFile(path.join(publicDir,'privacy.html')));
 app.get('/terms', (req,res)=>res.sendFile(path.join(publicDir,'terms.html')));
