@@ -1446,6 +1446,200 @@
   }
 </style>
 
+<style id="axp-language-selector-fix">
+  #google_translate_element {
+    display: block !important;
+    position: relative !important;
+    width: 100% !important;
+    min-height: 44px !important;
+  }
+
+  /* Keep Google's translator available without letting it replace the visible picker. */
+  #google_translate_engine {
+    position: fixed !important;
+    top: 0 !important;
+    left: -10000px !important;
+    width: 1px !important;
+    height: 1px !important;
+    overflow: hidden !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+  }
+
+  .axp-language-picker {
+    position: relative !important;
+    display: block !important;
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+
+  .axp-language-trigger {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 10px !important;
+    width: 100% !important;
+    min-height: 44px !important;
+    padding: 10px 12px !important;
+    border: 1px solid rgba(126, 151, 190, .34) !important;
+    border-radius: 12px !important;
+    background: #fff !important;
+    color: #263d5c !important;
+    font-family: inherit !important;
+    font-size: 12px !important;
+    font-weight: 800 !important;
+    line-height: 1.35 !important;
+    text-align: left !important;
+    cursor: pointer !important;
+    box-shadow: 0 3px 10px rgba(50, 80, 130, .05) !important;
+  }
+
+  .axp-language-trigger-current {
+    display: flex !important;
+    align-items: center !important;
+    gap: 9px !important;
+    min-width: 0 !important;
+  }
+
+  .axp-language-trigger-flag {
+    flex: none !important;
+    font-size: 19px !important;
+    line-height: 1 !important;
+  }
+
+  .axp-language-trigger-name {
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    white-space: nowrap !important;
+  }
+
+  .axp-language-trigger > svg {
+    flex: none !important;
+    width: 16px !important;
+    height: 16px !important;
+    fill: none !important;
+    stroke: currentColor !important;
+    stroke-width: 2 !important;
+    transition: transform .15s ease !important;
+  }
+
+  .axp-language-trigger[aria-expanded="true"] > svg {
+    transform: rotate(180deg) !important;
+  }
+
+  .axp-language-popover {
+    position: absolute !important;
+    top: calc(100% + 8px) !important;
+    right: 0 !important;
+    left: 0 !important;
+    z-index: 2000005 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 9px !important;
+    max-height: min(62dvh, 480px) !important;
+    padding: 11px !important;
+    overflow: hidden !important;
+    border: 1px solid rgba(126, 151, 190, .3) !important;
+    border-radius: 15px !important;
+    background: linear-gradient(145deg, #fbfdff, #f1f7ff 55%, #edfffb) !important;
+    box-shadow: 0 16px 44px rgba(25, 48, 88, .2) !important;
+  }
+
+  .axp-language-popover[hidden] {
+    display: none !important;
+  }
+
+  .axp-language-search {
+    display: block !important;
+    flex: none !important;
+    width: 100% !important;
+    min-height: 40px !important;
+    margin: 0 !important;
+    padding: 9px 11px !important;
+    border: 1px solid rgba(126, 151, 190, .34) !important;
+    border-radius: 10px !important;
+    background: #fff !important;
+    color: #263d5c !important;
+    font-family: inherit !important;
+    font-size: 12px !important;
+    font-weight: 600 !important;
+    outline: none !important;
+  }
+
+  .axp-language-search:focus {
+    border-color: #6d9ee5 !important;
+    box-shadow: 0 0 0 3px rgba(83, 145, 224, .13) !important;
+  }
+
+  .axp-language-options {
+    display: flex !important;
+    flex: 1 1 auto !important;
+    flex-direction: column !important;
+    gap: 5px !important;
+    min-height: 0 !important;
+    overflow: auto !important;
+    overscroll-behavior: contain !important;
+  }
+
+  .axp-language-option {
+    display: flex !important;
+    align-items: center !important;
+    gap: 9px !important;
+    width: 100% !important;
+    min-height: 40px !important;
+    padding: 8px 9px !important;
+    border: 1px solid transparent !important;
+    border-radius: 9px !important;
+    background: #fff !important;
+    color: #263d5c !important;
+    font-family: inherit !important;
+    font-size: 12px !important;
+    font-weight: 650 !important;
+    line-height: 1.3 !important;
+    text-align: left !important;
+    cursor: pointer !important;
+  }
+
+  .axp-language-option:hover,
+  .axp-language-option[aria-selected="true"] {
+    border-color: rgba(81, 145, 213, .38) !important;
+    background: #e9f3ff !important;
+  }
+
+  .axp-language-option-flag {
+    flex: none !important;
+    width: 26px !important;
+    font-size: 18px !important;
+    text-align: center !important;
+  }
+
+  .axp-language-option-name {
+    flex: 1 !important;
+    min-width: 0 !important;
+    overflow-wrap: anywhere !important;
+  }
+
+  .axp-language-option small {
+    color: #8091a8 !important;
+    font-size: 9px !important;
+    font-weight: 800 !important;
+    letter-spacing: .06em !important;
+  }
+
+  .axp-language-empty {
+    margin: 5px 3px !important;
+    padding: 12px !important;
+    color: #74849b !important;
+    font-size: 11px !important;
+    text-align: center !important;
+  }
+
+  @media (max-width: 700px) {
+    .axp-language-popover {
+      max-height: min(56dvh, 420px) !important;
+    }
+  }
+</style>
 </head>
 
 <body>
@@ -1589,6 +1783,7 @@
         <span><b>Bahasa</b><small>Language preference</small></span>
       </div>
       <div id="google_translate_element"><span class="axp-translate-loading">Memuat pilihan bahasa…</span></div>
+      <div id="google_translate_engine" class="axp-google-translate-engine" aria-hidden="true"></div>
       <p>Terjemahan tersedia untuk bahasa yang didukung Google Translate.</p>
     </section>
 
@@ -1720,18 +1915,17 @@
 
       window.axpGoogleTranslateInit = () => {
         if (!window.google || !google.translate || !google.translate.TranslateElement) return;
-        const host = document.getElementById('google_translate_element');
+        const host = document.getElementById('google_translate_engine');
         if (!host || host.dataset.ready === '1') return;
         host.dataset.ready = '1';
-        host.innerHTML = '';
-        new google.translate.TranslateElement({ pageLanguage: 'id', autoDisplay: false }, 'google_translate_element');
+        new google.translate.TranslateElement({ pageLanguage: 'id', autoDisplay: false }, 'google_translate_engine');
       };
 
       const translateScript = document.createElement('script');
       translateScript.src = 'https://translate.google.com/translate_a/element.js?cb=axpGoogleTranslateInit';
       translateScript.async = true;
       translateScript.onerror = () => {
-        const host = document.getElementById('google_translate_element');
+        const host = document.getElementById('google_translate_engine');
         if (host) host.innerHTML = '<span class="axp-translate-loading">Pemilih bahasa tidak dapat dimuat. Periksa koneksi internet.</span>';
       };
       document.head.appendChild(translateScript);
@@ -2118,124 +2312,405 @@
   <!-- LANGUAGE SEARCH SCRIPT: IDENTIK DENGAN DASHBOARD -->
   <script id="neo-language-search">
 (() => {
-  const countryByLanguage = {
-    af:'ZA', sq:'AL', am:'ET', ar:'SA', hy:'AM', az:'AZ', eu:'ES', be:'BY', bn:'BD', bs:'BA', bg:'BG',
-    ca:'ES', ceb:'PH', ny:'MW', zh:'CN', 'zh-cn':'CN', 'zh-tw':'TW', co:'FR', hr:'HR', cs:'CZ', da:'DK',
-    nl:'NL', en:'US', 'en-us':'US', 'en-gb':'GB', eo:'EU', et:'EE', fi:'FI', fr:'FR', fy:'NL', gl:'ES',
-    ka:'GE', de:'DE', el:'GR', gu:'IN', ht:'HT', ha:'NG', haw:'US', iw:'IL', he:'IL', hi:'IN', hmn:'VN',
-    hu:'HU', is:'IS', ig:'NG', id:'ID', ga:'IE', it:'IT', ja:'JP', jv:'ID', jw:'ID', kn:'IN', kk:'KZ', km:'KH',
-    rw:'RW', ko:'KR', ku:'TR', ky:'KG', lo:'LA', la:'VA', lv:'LV', lt:'LT', lb:'LU', mk:'MK', mg:'MG',
-    ms:'MY', ml:'IN', mt:'MT', mi:'NZ', mr:'IN', mn:'MN', my:'MM', ne:'NP', no:'NO', or:'IN', ps:'AF',
-    fa:'IR', pl:'PL', pt:'PT', 'pt-br':'BR', pa:'IN', ro:'RO', ru:'RU', sm:'WS', gd:'GB', sr:'RS',
-    st:'LS', sn:'ZW', sd:'PK', si:'LK', sk:'SK', sl:'SI', so:'SO', es:'ES', su:'ID', sw:'TZ', sv:'SE',
-    tl:'PH', fil:'PH', tg:'TJ', ta:'IN', tt:'RU', te:'IN', th:'TH', tr:'TR', tk:'TM', uk:'UA', ur:'PK',
-    uz:'UZ', vi:'VN', cy:'GB', xh:'ZA', yi:'IL', yo:'NG', zu:'ZA'
+  'use strict';
+
+  const COUNTRY_BY_LANGUAGE = {
+    af: 'ZA', sq: 'AL', am: 'ET', ar: 'SA', hy: 'AM', az: 'AZ',
+    eu: 'ES', be: 'BY', bn: 'BD', bs: 'BA', bg: 'BG', ca: 'ES',
+    ceb: 'PH', ny: 'MW', zh: 'CN', 'zh-cn': 'CN', 'zh-tw': 'TW',
+    co: 'FR', hr: 'HR', cs: 'CZ', da: 'DK', nl: 'NL', en: 'US',
+    'en-us': 'US', 'en-gb': 'GB', eo: 'EU', et: 'EE', fi: 'FI',
+    fr: 'FR', fy: 'NL', gl: 'ES', ka: 'GE', de: 'DE', el: 'GR',
+    gu: 'IN', ht: 'HT', ha: 'NG', haw: 'US', iw: 'IL', he: 'IL',
+    hi: 'IN', hmn: 'VN', hu: 'HU', is: 'IS', ig: 'NG', id: 'ID',
+    ga: 'IE', it: 'IT', ja: 'JP', jv: 'ID', jw: 'ID', kn: 'IN',
+    kk: 'KZ', km: 'KH', rw: 'RW', ko: 'KR', ku: 'TR', ky: 'KG',
+    lo: 'LA', la: 'VA', lv: 'LV', lt: 'LT', lb: 'LU', mk: 'MK',
+    mg: 'MG', ms: 'MY', ml: 'IN', mt: 'MT', mi: 'NZ', mr: 'IN',
+    mn: 'MN', my: 'MM', ne: 'NP', no: 'NO', or: 'IN', ps: 'AF',
+    fa: 'IR', pl: 'PL', pt: 'PT', 'pt-br': 'BR', pa: 'IN', ro: 'RO',
+    ru: 'RU', sm: 'WS', gd: 'GB', sr: 'RS', st: 'LS', sn: 'ZW',
+    sd: 'PK', si: 'LK', sk: 'SK', sl: 'SI', so: 'SO', es: 'ES',
+    su: 'ID', sw: 'TZ', sv: 'SE', tl: 'PH', fil: 'PH', tg: 'TJ',
+    ta: 'IN', tt: 'RU', te: 'IN', th: 'TH', tr: 'TR', tk: 'TM',
+    uk: 'UA', ur: 'PK', uz: 'UZ', vi: 'VN', cy: 'GB', xh: 'ZA',
+    yi: 'IL', yo: 'NG', zu: 'ZA'
   };
-  const knownNames = {
-    id:'Indonesia', en:'English', ar:'العربية', bn:'বাংলা', bg:'Български', ca:'Català', zh:'中文',
-    hr:'Hrvatski', cs:'Čeština', da:'Dansk', nl:'Nederlands', et:'Eesti', fi:'Suomi', fr:'Français',
-    de:'Deutsch', el:'Ελληνικά', gu:'ગુજરાતી', he:'עברית', hi:'हिन्दी', hu:'Magyar', is:'Íslenska',
-    it:'Italiano', ja:'日本語', jv:'Basa Jawa', ko:'한국어', ms:'Bahasa Melayu', mr:'मराठी', ne:'नेपाली',
-    no:'Norsk', fa:'فارسی', pl:'Polski', pt:'Português', ro:'Română', ru:'Русский', sk:'Slovenčina',
-    es:'Español', sv:'Svenska', sw:'Kiswahili', ta:'தமிழ்', te:'తెలుగు', th:'ไทย', tr:'Türkçe',
-    uk:'Українська', ur:'اردو', vi:'Tiếng Việt', fil:'Filipino'
+
+  const LANGUAGE_NAMES = {
+    id: 'Indonesia', en: 'English', af: 'Afrikaans', sq: 'Shqip',
+    am: 'አማርኛ', ar: 'العربية', hy: 'Հայերեն', az: 'Azərbaycanca',
+    bn: 'বাংলা', bs: 'Bosanski', bg: 'Български', ca: 'Català',
+    zh: '中文', 'zh-cn': '中文（简体）', 'zh-tw': '中文（繁體）',
+    hr: 'Hrvatski', cs: 'Čeština', da: 'Dansk', nl: 'Nederlands',
+    et: 'Eesti', fi: 'Suomi', fr: 'Français', de: 'Deutsch',
+    el: 'Ελληνικά', gu: 'ગુજરાતી', he: 'עברית', hi: 'हिन्दी',
+    hu: 'Magyar', is: 'Íslenska', it: 'Italiano', ja: '日本語',
+    jv: 'Basa Jawa', jw: 'Basa Jawa', ko: '한국어', ms: 'Bahasa Melayu', mr: 'मराठी',
+    ne: 'नेपाली', no: 'Norsk', fa: 'فارسی', pl: 'Polski',
+    pt: 'Português', ro: 'Română', ru: 'Русский', sk: 'Slovenčina',
+    es: 'Español', su: 'Basa Sunda', sv: 'Svenska', sw: 'Kiswahili',
+    ta: 'தமிழ்', te: 'తెలుగు', th: 'ไทย', tr: 'Türkçe',
+    uk: 'Українська', ur: 'اردو', vi: 'Tiếng Việt', tl: 'Filipino', fil: 'Filipino'
   };
-  const flagFor = (code) => {
-    const clean = String(code || '').toLowerCase();
-    const parts = clean.split('-');
-    let country = parts.length > 1 && /^[a-z]{2}$/i.test(parts[parts.length - 1])
+
+  const COUNTRY_NAMES = {
+    ID: 'Indonesia', US: 'Amerika Serikat', GB: 'Inggris', CN: 'Tiongkok',
+    TW: 'Taiwan', JP: 'Jepang', KR: 'Korea Selatan', MY: 'Malaysia',
+    SA: 'Arab Saudi', IN: 'India', BD: 'Bangladesh', FR: 'Prancis',
+    DE: 'Jerman', ES: 'Spanyol', PT: 'Portugal', RU: 'Rusia',
+    IT: 'Italia', NL: 'Belanda', TH: 'Thailand', VN: 'Vietnam',
+    TR: 'Turki', UA: 'Ukraina', PK: 'Pakistan', BR: 'Brasil',
+    PH: 'Filipina', NZ: 'Selandia Baru', AU: 'Australia',
+    ZA: 'Afrika Selatan', AL: 'Albania', ET: 'Etiopia', AM: 'Armenia',
+    AZ: 'Azerbaijan', BY: 'Belarus', BA: 'Bosnia dan Herzegovina',
+    BG: 'Bulgaria', MW: 'Malawi', HR: 'Kroasia', CZ: 'Ceko',
+    DK: 'Denmark', EE: 'Estonia', FI: 'Finlandia', GE: 'Georgia',
+    GR: 'Yunani', HT: 'Haiti', NG: 'Nigeria', HU: 'Hungaria',
+    IS: 'Islandia', IE: 'Irlandia', KZ: 'Kazakhstan', KH: 'Kamboja',
+    RW: 'Rwanda', KG: 'Kirgizstan', LA: 'Laos', VA: 'Vatikan',
+    LV: 'Latvia', LT: 'Lituania', LU: 'Luksemburg', MK: 'Makedonia Utara',
+    MG: 'Madagaskar', MT: 'Malta', MN: 'Mongolia', MM: 'Myanmar',
+    NP: 'Nepal', NO: 'Norwegia', AF: 'Afghanistan', PL: 'Polandia',
+    RO: 'Rumania', WS: 'Samoa', RS: 'Serbia', LS: 'Lesotho',
+    ZW: 'Zimbabwe', LK: 'Sri Lanka', SK: 'Slovakia', SI: 'Slovenia',
+    SO: 'Somalia', TZ: 'Tanzania', SE: 'Swedia', TJ: 'Tajikistan',
+    TM: 'Turkmenistan', UZ: 'Uzbekistan', IL: 'Israel', EU: 'Eropa'
+  };
+
+  const FALLBACK_LANGUAGES = [
+    ['id', 'Indonesia'], ['en', 'English'], ['ar', 'العربية'],
+    ['bn', 'বাংলা'], ['zh-CN', '中文（简体）'], ['zh-TW', '中文（繁體）'],
+    ['nl', 'Nederlands'], ['fr', 'Français'], ['de', 'Deutsch'],
+    ['el', 'Ελληνικά'], ['hi', 'हिन्दी'], ['it', 'Italiano'],
+    ['ja', '日本語'], ['jw', 'Basa Jawa'], ['ko', '한국어'],
+    ['ms', 'Bahasa Melayu'], ['fa', 'فارسی'], ['pl', 'Polski'],
+    ['pt', 'Português'], ['ru', 'Русский'], ['es', 'Español'],
+    ['su', 'Basa Sunda'], ['th', 'ไทย'], ['tr', 'Türkçe'],
+    ['uk', 'Українська'], ['ur', 'اردو'], ['vi', 'Tiếng Việt'],
+    ['af', 'Afrikaans'], ['sq', 'Shqip'], ['hy', 'Հայերեն'],
+    ['az', 'Azərbaycanca'], ['bg', 'Български'], ['ca', 'Català'],
+    ['hr', 'Hrvatski'], ['cs', 'Čeština'], ['da', 'Dansk'],
+    ['et', 'Eesti'], ['fi', 'Suomi'], ['gu', 'ગુજરાતી'],
+    ['he', 'עברית'], ['hu', 'Magyar'], ['is', 'Íslenska'],
+    ['ne', 'नेपाली'], ['no', 'Norsk'], ['ro', 'Română'],
+    ['sk', 'Slovenčina'], ['sv', 'Svenska'], ['sw', 'Kiswahili'],
+    ['ta', 'தமிழ்'], ['te', 'తెలుగు'], ['tl', 'Filipino']
+  ];
+
+  const normalizeCode = (value) => String(value || '')
+    .trim()
+    .toLowerCase()
+    .replace(/_/g, '-');
+
+  const countryFor = (languageCode) => {
+    const code = normalizeCode(languageCode);
+    const parts = code.split('-');
+    const region = parts.length > 1 && /^[a-z]{2}$/i.test(parts[parts.length - 1])
       ? parts[parts.length - 1].toUpperCase()
-      : (countryByLanguage[clean] || countryByLanguage[parts[0]] || '');
-    if (!/^[A-Z]{2}$/.test(country) || country === 'EU') return country === 'EU' ? '🇪🇺' : '🇺🇳';
-    return String.fromCodePoint(...[...country].map(c => 127397 + c.charCodeAt(0)));
+      : (COUNTRY_BY_LANGUAGE[code] || COUNTRY_BY_LANGUAGE[parts[0]] || '');
+
+    return region;
   };
-  const cleanCode = (v) => String(v || '').toLowerCase().replace('_','-');
-  const languageName = (opt) => {
-    const code=cleanCode(opt?.value);
-    return (opt?.textContent || knownNames[code] || knownNames[code.split('-')[0]] || code || 'Indonesia').trim();
+
+  const flagFor = (languageCode) => {
+    const country = countryFor(languageCode);
+
+    if (country === 'EU') return '🇪🇺';
+    if (!/^[A-Z]{2}$/.test(country)) return '🌐';
+
+    return String.fromCodePoint(
+      ...[...country].map((letter) => 127397 + letter.charCodeAt(0))
+    );
   };
-  function init() {
-    const host=document.getElementById('google_translate_element');
-    if (!host || host.dataset.axpSingleLanguage==='1') return;
-    host.dataset.axpSingleLanguage='1';
-    const wrap=document.createElement('div'); wrap.className='axp-language-picker';
-    const trigger=document.createElement('button'); trigger.type='button'; trigger.className='axp-language-trigger';
-    trigger.setAttribute('aria-haspopup','dialog'); trigger.setAttribute('aria-expanded','false');
-    trigger.innerHTML='<span class="axp-language-trigger-current"><span class="axp-language-trigger-flag">🇮🇩</span><span class="axp-language-trigger-name">Indonesia</span></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
-    const panel=document.createElement('div'); panel.className='axp-language-popover'; panel.hidden=true;
-    const search=document.createElement('input'); search.type='search'; search.className='axp-language-search';
-    search.placeholder='Cari bahasa atau negara…'; search.setAttribute('aria-label','Cari bahasa atau negara');
-    const list=document.createElement('div'); list.className='axp-language-options'; list.setAttribute('role','listbox');
-    panel.append(search,list); wrap.append(trigger,panel);
-    host.replaceChildren(wrap);
-    let select=null;
-    let currentCode='';
-    const renderCurrent=()=>{
-      const opt=select?.options?.[select.selectedIndex];
-      const code=cleanCode(select?.value || currentCode || 'id');
-      const name= code==='id' || code==='' ? 'Indonesia' : languageName(opt) || knownNames[code] || knownNames[code.split('-')[0]] || code.toUpperCase();
-      trigger.querySelector('.axp-language-trigger-flag').textContent=flagFor(code || 'id');
-      trigger.querySelector('.axp-language-trigger-name').textContent=name;
-      localStorage.setItem('axp-language',code || 'id');
-      document.cookie=`googtrans=/id/${code || 'id'}; path=/; SameSite=Lax`;
-    };
-    const apply=(code)=>{
-      if(!select) return;
-      const val=code==='id'?'':code;
-      const opt=[...select.options].find(o=>cleanCode(o.value)===cleanCode(val));
-      if(!opt) return;
-      select.value=opt.value;
-      select.dispatchEvent(new Event('change',{bubbles:true}));
-      currentCode=code;
-      renderCurrent(); close();
-    };
-    const renderOptions=()=>{
-      list.replaceChildren();
-      if(!select) return;
-      const options=[...select.options].filter(o=>o.value!==undefined);
-      const query=search.value.trim().toLocaleLowerCase();
-      let shown=0;
-      options.forEach(opt=>{
-        const code=cleanCode(opt.value || 'id');
-        const name=opt.value ? languageName(opt) : 'Indonesia';
-        const flag=flagFor(code || 'id');
-        const hay=`${name} ${code} ${flag}`.toLocaleLowerCase();
-        if(query && !hay.includes(query)) return;
-        const btn=document.createElement('button'); btn.type='button'; btn.className='axp-language-option';
-        btn.setAttribute('role','option'); btn.setAttribute('aria-selected',String(cleanCode(select.value)===cleanCode(opt.value)));
-        const fl=document.createElement('span'); fl.className='axp-language-option-flag'; fl.textContent=flag;
-        const nm=document.createElement('span'); nm.className='axp-language-option-name'; nm.textContent=name;
-        const cd=document.createElement('small'); cd.textContent=(code || 'id').toUpperCase();
-        btn.append(fl,nm,cd); btn.addEventListener('click',()=>apply(code || 'id')); list.append(btn); shown++;
-      });
-      if(!shown){ const empty=document.createElement('p'); empty.className='axp-language-empty'; empty.textContent='Bahasa tidak ditemukan'; list.append(empty); }
-    };
-    const open=()=>{panel.hidden=false;trigger.setAttribute('aria-expanded','true');renderOptions();search.value='';search.focus({preventScroll:true});};
-    function close(){panel.hidden=true;trigger.setAttribute('aria-expanded','false');}
-    trigger.addEventListener('click',()=>panel.hidden?open():close());
-    search.addEventListener('input',renderOptions);
-    document.addEventListener('click',e=>{if(!wrap.contains(e.target))close();});
-    document.addEventListener('keydown',e=>{if(e.key==='Escape')close();});
-    const attach=()=>{
-      const found=host.querySelector('select.goog-te-combo') || document.querySelector('select.goog-te-combo');
-      if(!found) return false;
-      select=found; select.classList.add('axp-native-translate-select');
-      select.addEventListener('change',()=>{renderCurrent();renderOptions();});
-      const saved=localStorage.getItem('axp-language') || 'id';
-      const wanted=saved==='id'?'':saved;
-      if([...select.options].some(o=>cleanCode(o.value)===cleanCode(wanted)) && cleanCode(select.value)!==cleanCode(wanted)){
-        select.value=wanted; select.dispatchEvent(new Event('change',{bubbles:true}));
+
+  const getLanguageName = (code, option) => {
+    const normalized = normalizeCode(code);
+    const optionName = option?.textContent?.trim();
+
+    if (normalized === 'id' || !normalized) return 'Indonesia';
+
+    return optionName
+      || LANGUAGE_NAMES[normalized]
+      || LANGUAGE_NAMES[normalized.split('-')[0]]
+      || normalized.toUpperCase();
+  };
+
+  const readPreference = () => {
+    try {
+      const saved = localStorage.getItem('axp-language');
+      if (saved) return normalizeCode(saved);
+    } catch (error) {
+      // Local storage may be unavailable in private browsing mode.
+    }
+
+    const cookie = document.cookie.match(/(?:^|;\s*)googtrans=\/id\/([^;]+)/);
+    return normalizeCode(cookie?.[1] || 'id') || 'id';
+  };
+
+  const savePreference = (code) => {
+    const cookieLanguage = String(code || 'id').trim().replace(/_/g, '-') || 'id';
+    const language = normalizeCode(cookieLanguage) || 'id';
+    const secure = location.protocol === 'https:' ? '; Secure' : '';
+
+    try {
+      localStorage.setItem('axp-language', language);
+    } catch (error) {
+      // The Google Translate cookie remains available as a fallback.
+    }
+
+    document.cookie = `googtrans=/id/${cookieLanguage}; path=/; SameSite=Lax${secure}`;
+    return language;
+  };
+
+  function initLanguagePicker() {
+    const host = document.getElementById('google_translate_element');
+
+    if (!host || host.dataset.axpLanguageReady === '1') return;
+
+    host.dataset.axpLanguageReady = '1';
+    host.replaceChildren();
+
+    const wrapper = document.createElement('div');
+    wrapper.className = 'axp-language-picker';
+
+    const trigger = document.createElement('button');
+    trigger.type = 'button';
+    trigger.className = 'axp-language-trigger';
+    trigger.setAttribute('aria-haspopup', 'dialog');
+    trigger.setAttribute('aria-expanded', 'false');
+    trigger.setAttribute('aria-label', 'Pilih bahasa');
+
+    trigger.innerHTML = `
+      <span class="axp-language-trigger-current">
+        <span class="axp-language-trigger-flag" aria-hidden="true">🇮🇩</span>
+        <span class="axp-language-trigger-name">Indonesia</span>
+      </span>
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="m6 9 6 6 6-6"></path>
+      </svg>
+    `;
+
+    const panel = document.createElement('div');
+    panel.className = 'axp-language-popover';
+    panel.hidden = true;
+    panel.setAttribute('role', 'dialog');
+    panel.setAttribute('aria-label', 'Pilih bahasa');
+
+    const search = document.createElement('input');
+    search.type = 'search';
+    search.className = 'axp-language-search';
+    search.placeholder = 'Cari bahasa atau negara…';
+    search.setAttribute('aria-label', 'Cari bahasa atau negara');
+    search.autocomplete = 'off';
+
+    const list = document.createElement('div');
+    list.className = 'axp-language-options';
+    list.setAttribute('role', 'listbox');
+    list.setAttribute('aria-label', 'Daftar bahasa');
+
+    panel.append(search, list);
+    wrapper.append(trigger, panel);
+    host.append(wrapper);
+
+    let nativeSelect = null;
+    let currentCode = readPreference() || 'id';
+
+    const getAvailableLanguages = () => {
+      if (nativeSelect?.options?.length) {
+        const languages = [{ code: 'id', name: 'Indonesia' }];
+
+        Array.from(nativeSelect.options).forEach((option) => {
+          const code = normalizeCode(option.value);
+          if (!code || code === 'id') return;
+
+          languages.push({
+            code,
+            value: option.value,
+            name: getLanguageName(code, option)
+          });
+        });
+
+        return languages;
       }
-      renderCurrent(); renderOptions();
+
+      return FALLBACK_LANGUAGES.map(([code, name]) => ({
+        code: normalizeCode(code),
+        value: code,
+        name
+      }));
+    };
+
+    const renderCurrent = () => {
+      const selectedOption = nativeSelect?.selectedOptions?.[0];
+      const code = normalizeCode(currentCode || readPreference() || 'id') || 'id';
+      const name = getLanguageName(code, selectedOption);
+
+      const flagElement = trigger.querySelector('.axp-language-trigger-flag');
+      const nameElement = trigger.querySelector('.axp-language-trigger-name');
+
+      flagElement.textContent = flagFor(code);
+      nameElement.textContent = name;
+      trigger.setAttribute('aria-label', `Bahasa saat ini: ${name}. Pilih bahasa lain`);
+    };
+
+    const closePanel = () => {
+      panel.hidden = true;
+      trigger.setAttribute('aria-expanded', 'false');
+    };
+
+    const renderOptions = () => {
+      list.replaceChildren();
+
+      const query = search.value.trim().toLocaleLowerCase();
+      const languages = getAvailableLanguages();
+      let visibleCount = 0;
+
+      languages.forEach(({ code, value, name }) => {
+        const country = countryFor(code);
+        const flag = flagFor(code);
+        const countryName = COUNTRY_NAMES[country] || country;
+        const searchableText = `${name} ${code} ${country} ${countryName} ${flag}`.toLocaleLowerCase();
+
+        if (query && !searchableText.includes(query)) return;
+
+        const optionButton = document.createElement('button');
+        optionButton.type = 'button';
+        optionButton.className = 'axp-language-option';
+        optionButton.setAttribute('role', 'option');
+        optionButton.setAttribute('aria-selected', String(code === currentCode));
+
+        const flagElement = document.createElement('span');
+        flagElement.className = 'axp-language-option-flag';
+        flagElement.textContent = flag;
+        flagElement.setAttribute('aria-hidden', 'true');
+
+        const nameElement = document.createElement('span');
+        nameElement.className = 'axp-language-option-name';
+        nameElement.textContent = name;
+
+        const codeElement = document.createElement('small');
+        codeElement.textContent = country || code.toUpperCase();
+        codeElement.setAttribute('aria-label', `Kode ${country || code}`);
+
+        optionButton.append(flagElement, nameElement, codeElement);
+        optionButton.addEventListener('click', () => applyLanguage(value));
+        list.append(optionButton);
+        visibleCount += 1;
+      });
+
+      if (!visibleCount) {
+        const emptyMessage = document.createElement('p');
+        emptyMessage.className = 'axp-language-empty';
+        emptyMessage.textContent = 'Bahasa tidak ditemukan';
+        list.append(emptyMessage);
+      }
+    };
+
+    const applyLanguage = (code) => {
+      const language = savePreference(code);
+      currentCode = language;
+
+      if (nativeSelect) {
+        const targetValue = language === 'id' ? '' : language;
+        const matchingOption = Array.from(nativeSelect.options)
+          .find((option) => normalizeCode(option.value) === targetValue);
+
+        if (matchingOption) {
+          nativeSelect.value = matchingOption.value;
+          nativeSelect.dispatchEvent(new Event('change', { bubbles: true }));
+        }
+      }
+
+      renderCurrent();
+      renderOptions();
+      closePanel();
+    };
+
+    const openPanel = () => {
+      panel.hidden = false;
+      trigger.setAttribute('aria-expanded', 'true');
+      search.value = '';
+      renderOptions();
+      search.focus({ preventScroll: true });
+    };
+
+    trigger.addEventListener('click', () => {
+      if (panel.hidden) {
+        openPanel();
+      } else {
+        closePanel();
+      }
+    });
+
+    search.addEventListener('input', renderOptions);
+
+    document.addEventListener('click', (event) => {
+      if (!wrapper.contains(event.target)) closePanel();
+    });
+
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') closePanel();
+    });
+
+    const attachGoogleTranslate = () => {
+      const engine = document.getElementById('google_translate_engine');
+      const foundSelect = engine?.querySelector('select.goog-te-combo')
+        || document.querySelector('#google_translate_engine select.goog-te-combo');
+
+      if (!foundSelect) return false;
+
+      if (nativeSelect !== foundSelect) {
+        nativeSelect = foundSelect;
+        nativeSelect.classList.add('axp-native-translate-select');
+        nativeSelect.addEventListener('change', () => {
+          const rawSelected = nativeSelect.value || 'id';
+          const selected = normalizeCode(rawSelected) || 'id';
+          currentCode = selected;
+          savePreference(rawSelected);
+          renderCurrent();
+          renderOptions();
+        });
+      }
+
+      const savedLanguage = readPreference() || 'id';
+      const targetValue = savedLanguage === 'id' ? '' : savedLanguage;
+      const targetOption = Array.from(nativeSelect.options)
+        .find((option) => normalizeCode(option.value) === targetValue);
+
+      if (targetOption && nativeSelect.value !== targetOption.value) {
+        nativeSelect.value = targetOption.value;
+        nativeSelect.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+
+      currentCode = savedLanguage;
+      renderCurrent();
+      renderOptions();
       return true;
     };
-    if(!attach()){
-      const observer=new MutationObserver(()=>{if(attach())observer.disconnect();});
-      observer.observe(document.documentElement,{childList:true,subtree:true});
-      setTimeout(()=>observer.disconnect(),30000);
+
+    renderCurrent();
+    renderOptions();
+
+    if (!attachGoogleTranslate()) {
+      const observer = new MutationObserver(() => {
+        if (attachGoogleTranslate()) observer.disconnect();
+      });
+
+      observer.observe(document.documentElement, {
+        childList: true,
+        subtree: true
+      });
+
+      window.setTimeout(() => observer.disconnect(), 30000);
     }
   }
-  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init,{once:true}); else init();
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initLanguagePicker, { once: true });
+  } else {
+    initLanguagePicker();
+  }
 })();
 </script>
 
