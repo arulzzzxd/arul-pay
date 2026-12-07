@@ -1,7 +1,9 @@
 <!doctype html>
-<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Admin Live Chat · ArulzXD Pay</title>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Admin Customer Service · ArulzXD Pay</title>
 <style>
 :root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;padding:24px;font-family:Inter,system-ui;background:#071225;color:#edf4ff;background-image:radial-gradient(at 10% 10%,#12627b66,transparent 40%),radial-gradient(at 90% 5%,#6949a566,transparent 40%)}.wrap{max-width:1100px;margin:auto}.panel{background:#102440d9;border:1px solid #8ebcff35;border-radius:20px;padding:18px;box-shadow:0 20px 50px #0005}.users{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;gap:12px;padding:8px 2px 16px}.user{scroll-snap-align:start;flex:0 0 230px;text-align:left;border:1px solid #8ebcff44;background:#172f50;border-radius:14px;padding:13px;color:white}.user strong,.user small{display:block;overflow-wrap:anywhere}.user small{color:#a9c2df;margin-top:5px}.unread{color:#8af0ed;font-size:11px;margin-top:6px}.conversation{height:55vh;overflow:auto;display:flex;flex-direction:column;gap:10px;padding:15px;background:#08172b;border-radius:14px;margin:14px 0}.bubble{max-width:80%;padding:11px 13px;border-radius:14px;background:#1c385c;overflow-wrap:anywhere}.bubble.admin{align-self:flex-end;background:linear-gradient(130deg,#126d9a,#5a4da5)}.bubble img{display:block;max-width:260px;max-height:240px;border-radius:10px}.bubble small{display:block;color:#b5cbe4;font-size:10px;margin-top:5px}.compose{display:flex;gap:8px}.compose input[type=text]{flex:1;min-width:0;background:#08172b;border:1px solid #52759d;padding:12px;border-radius:10px;color:white}.compose button{background:linear-gradient(110deg,#188dbb,#6956c5);border:0;padding:0 18px;border-radius:10px;color:white;font-weight:800}@media(max-width:600px){body{padding:12px}.user{flex-basis:190px}.conversation{height:52vh}}
+
+.wrap h1 img{width:34px;height:34px;flex:0 0 34px;display:inline-block;object-fit:cover;border-radius:50%;background:#fff;border:2px solid rgba(255,255,255,.85);vertical-align:middle}
 </style><style id="axp-aurora-contrast-fixes">
 /* Neo Aurora Gradient — light, balanced, high-contrast */
 :root{color-scheme:light;--axp-ink:#192f50;--axp-body:#344b68;--axp-muted:#687d98;--axp-line:rgba(121,151,193,.25);--axp-shadow:0 15px 40px rgba(46,73,119,.10)}
@@ -69,7 +71,42 @@ body:before{content:"";position:fixed;z-index:-1;inset:-18%;pointer-events:none;
 .compose{display:flex!important;align-items:center!important;gap:8px!important}.compose input[type=text]{flex:1!important;min-width:0!important;background:#fff!important;border:1px solid rgba(126,151,190,.32)!important;padding:12px!important;border-radius:11px!important;color:#263d5c!important}.compose button{background:linear-gradient(110deg,#438fc7,#766bd1)!important;border:0!important;padding:0 18px!important;min-height:42px;border-radius:11px!important;color:#fff!important;font-weight:850!important}
 #preview img{max-height:75px;border-radius:9px}button{cursor:pointer}
 @media(max-width:600px){body{padding:12px!important}.user{flex-basis:190px!important}.conversation{height:52vh!important;min-height:260px!important}.panel{padding:14px!important}}
-</style></head><body><main class="wrap"><h1>✦ Live Chat Customer Service</h1><p style="color:#a9c2df">Pilih percakapan untuk membalas pesan pengguna.</p><section class="panel"><h2>Pengguna</h2><div class="users" id="users"><p>Memuat pengguna…</p></div></section><section class="panel" style="margin-top:16px"><h2 id="chatTitle">Pilih pengguna</h2><div class="conversation" id="messages"><p style="color:#9eb0ce">Percakapan akan tampil di sini.</p></div><div id="preview"></div><div class="compose"><label style="padding:10px;cursor:pointer">＋<input id="photo" type="file" accept="image/png,image/jpeg,image/webp" hidden></label><input id="reply" type="text" maxlength="4000" placeholder="Tulis balasan…"><button id="send">Kirim</button></div></section></main>
+</style><style id="axp-global-ui-fixes">
+  .goog-te-banner-frame,.goog-te-balloon-frame,body>.skiptranslate{display:none!important}
+  body{top:0!important}
+  #google_translate_element{display:block!important;min-height:42px!important}
+  #google_translate_element .goog-te-gadget{font-size:0!important;color:transparent!important}
+  #google_translate_element .goog-te-gadget span,#google_translate_element .goog-logo-link{display:none!important}
+  #google_translate_element select.goog-te-combo,.axp-native-translate-select{display:none!important;visibility:hidden!important;position:absolute!important;width:1px!important;height:1px!important;opacity:0!important;pointer-events:none!important}
+  .axp-language-picker{position:relative;width:100%;min-width:0}
+  .axp-language-trigger{width:100%;min-height:44px;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border:1px solid rgba(126,151,190,.34);border-radius:12px;background:#fff;color:#263d5c;font:800 12px/1.35 inherit;cursor:pointer;box-shadow:0 3px 10px rgba(50,80,130,.05)}
+  .axp-language-trigger-current{display:flex;align-items:center;gap:9px;min-width:0;text-align:left}
+  .axp-language-trigger-flag{font-size:19px;line-height:1}
+  .axp-language-trigger-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .axp-language-trigger>svg{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:2;transition:transform .15s}
+  .axp-language-trigger[aria-expanded=true]>svg{transform:rotate(180deg)}
+  .axp-language-popover{position:absolute;left:0;right:0;top:calc(100% + 8px);z-index:2000005;display:flex;flex-direction:column;gap:9px;padding:11px;border:1px solid rgba(126,151,190,.3);border-radius:15px;background:linear-gradient(145deg,#fbfdff,#f1f7ff 55%,#edfffb);box-shadow:0 16px 44px rgba(25,48,88,.2);max-height:min(62dvh,480px)}
+  .axp-language-popover[hidden]{display:none!important}
+  .axp-language-search{display:block;width:100%;min-height:40px;margin:0;padding:9px 11px;border:1px solid rgba(126,151,190,.34);border-radius:10px;background:#fff;color:#263d5c;font:600 12px inherit;outline:none}
+  .axp-language-search:focus{border-color:#6d9ee5;box-shadow:0 0 0 3px rgba(83,145,224,.13)}
+  .axp-language-options{display:flex;flex-direction:column;gap:5px;overflow:auto;overscroll-behavior:contain}
+  .axp-language-option{width:100%;min-height:39px;display:flex;align-items:center;gap:9px;padding:8px 9px;border:1px solid transparent;border-radius:9px;background:#fff;color:#263d5c;text-align:left;font:650 12px/1.3 inherit;cursor:pointer}
+  .axp-language-option:hover,.axp-language-option[aria-selected=true]{border-color:rgba(81,145,213,.38);background:#e9f3ff}
+  .axp-language-option-flag{width:26px;flex:none;font-size:18px;text-align:center}
+  .axp-language-option-name{flex:1;min-width:0;overflow-wrap:anywhere}
+  .axp-language-option small{color:#8091a8;font-size:9px;font-weight:800;letter-spacing:.06em}
+  .axp-language-empty{margin:5px 3px;padding:12px;color:#74849b;font-size:11px;text-align:center}
+  .swal2-container{z-index:2147483000!important;padding:calc(env(safe-area-inset-top,0px) + 14px) 14px 14px!important}
+  .swal2-container.swal2-top-end,.swal2-container.swal2-top-right{align-items:flex-start!important;justify-content:flex-end!important}
+  .swal2-container.swal2-top-end .swal2-popup,.swal2-container.swal2-top-right .swal2-popup{margin-top:0!important}
+  .swal2-popup{z-index:2147483001!important}
+  .swal2-container .swal2-select,.swal2-container select{appearance:auto!important;position:static!important;opacity:1!important;pointer-events:auto!important}
+  .swal2-container .neo-select-shell{display:contents!important}
+  .swal2-container .neo-select-trigger,.swal2-container .neo-select-portal-menu{display:none!important}
+  .swal2-toast{max-width:min(420px,calc(100vw - 28px))!important;box-shadow:0 12px 32px rgba(18,35,65,.24)!important;border-radius:14px!important}
+  @media(max-width:700px){.axp-language-popover{max-height:min(56dvh,420px)}.swal2-container{padding:calc(env(safe-area-inset-top,0px) + 10px) 10px 10px!important}.swal2-toast{width:auto!important}}
+</style>
+</head><body><main class="wrap"><h1><img src="/assets/axp-customer-service-avatar.png" alt="Customer Service" width="34" height="34"> Live Customer Service</h1><p style="color:#a9c2df">Pilih percakapan untuk membalas pesan pengguna.</p><section class="panel"><h2>Pengguna</h2><div class="users" id="users"><p>Memuat pengguna…</p></div></section><section class="panel" style="margin-top:16px"><h2 id="chatTitle">Pilih pengguna</h2><div class="conversation" id="messages"><p style="color:#9eb0ce">Percakapan akan tampil di sini.</p></div><div id="preview"></div><div class="compose"><label style="padding:10px;cursor:pointer">＋<input id="photo" type="file" accept="image/png,image/jpeg,image/webp" hidden></label><input id="reply" type="text" maxlength="4000" placeholder="Tulis balasan…"><button id="send">Kirim</button></div></section></main>
 <script>
 let selected='',timer=null,picked=null;const $=id=>document.getElementById(id),esc=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));const date=d=>new Intl.DateTimeFormat('id-ID',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false,timeZone:'Asia/Jakarta'}).format(new Date(d))+' WIB';
 async function api(url,opt={}){const r=await fetch(url,{credentials:'same-origin',...opt});const j=await r.json();if(!r.ok)throw Error(j.message||'Request gagal');return j}

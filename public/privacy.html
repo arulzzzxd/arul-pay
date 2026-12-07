@@ -968,6 +968,206 @@
       #axpLiveChat { right: 14px !important; bottom: 14px !important; }
     }
   </style>
+<style id="axp-global-ui-fixes">
+  .goog-te-banner-frame,.goog-te-balloon-frame,body>.skiptranslate{display:none!important}
+  body{top:0!important}
+  #google_translate_element{display:block!important;min-height:42px!important}
+  #google_translate_element .goog-te-gadget{font-size:0!important;color:transparent!important}
+  #google_translate_element .goog-te-gadget span,#google_translate_element .goog-logo-link{display:none!important}
+  #google_translate_element select.goog-te-combo,.axp-native-translate-select{display:none!important;visibility:hidden!important;position:absolute!important;width:1px!important;height:1px!important;opacity:0!important;pointer-events:none!important}
+  .axp-language-picker{position:relative;width:100%;min-width:0}
+  .axp-language-trigger{width:100%;min-height:44px;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border:1px solid rgba(126,151,190,.34);border-radius:12px;background:#fff;color:#263d5c;font:800 12px/1.35 inherit;cursor:pointer;box-shadow:0 3px 10px rgba(50,80,130,.05)}
+  .axp-language-trigger-current{display:flex;align-items:center;gap:9px;min-width:0;text-align:left}
+  .axp-language-trigger-flag{font-size:19px;line-height:1}
+  .axp-language-trigger-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .axp-language-trigger>svg{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:2;transition:transform .15s}
+  .axp-language-trigger[aria-expanded=true]>svg{transform:rotate(180deg)}
+  .axp-language-popover{position:absolute;left:0;right:0;top:calc(100% + 8px);z-index:2000005;display:flex;flex-direction:column;gap:9px;padding:11px;border:1px solid rgba(126,151,190,.3);border-radius:15px;background:linear-gradient(145deg,#fbfdff,#f1f7ff 55%,#edfffb);box-shadow:0 16px 44px rgba(25,48,88,.2);max-height:min(62dvh,480px)}
+  .axp-language-popover[hidden]{display:none!important}
+  .axp-language-search{display:block;width:100%;min-height:40px;margin:0;padding:9px 11px;border:1px solid rgba(126,151,190,.34);border-radius:10px;background:#fff;color:#263d5c;font:600 12px inherit;outline:none}
+  .axp-language-search:focus{border-color:#6d9ee5;box-shadow:0 0 0 3px rgba(83,145,224,.13)}
+  .axp-language-options{display:flex;flex-direction:column;gap:5px;overflow:auto;overscroll-behavior:contain}
+  .axp-language-option{width:100%;min-height:39px;display:flex;align-items:center;gap:9px;padding:8px 9px;border:1px solid transparent;border-radius:9px;background:#fff;color:#263d5c;text-align:left;font:650 12px/1.3 inherit;cursor:pointer}
+  .axp-language-option:hover,.axp-language-option[aria-selected=true]{border-color:rgba(81,145,213,.38);background:#e9f3ff}
+  .axp-language-option-flag{width:26px;flex:none;font-size:18px;text-align:center}
+  .axp-language-option-name{flex:1;min-width:0;overflow-wrap:anywhere}
+  .axp-language-option small{color:#8091a8;font-size:9px;font-weight:800;letter-spacing:.06em}
+  .axp-language-empty{margin:5px 3px;padding:12px;color:#74849b;font-size:11px;text-align:center}
+  .swal2-container{z-index:2147483000!important;padding:calc(env(safe-area-inset-top,0px) + 14px) 14px 14px!important}
+  .swal2-container.swal2-top-end,.swal2-container.swal2-top-right{align-items:flex-start!important;justify-content:flex-end!important}
+  .swal2-container.swal2-top-end .swal2-popup,.swal2-container.swal2-top-right .swal2-popup{margin-top:0!important}
+  .swal2-popup{z-index:2147483001!important}
+  .swal2-container .swal2-select,.swal2-container select{appearance:auto!important;position:static!important;opacity:1!important;pointer-events:auto!important}
+  .swal2-container .neo-select-shell{display:contents!important}
+  .swal2-container .neo-select-trigger,.swal2-container .neo-select-portal-menu{display:none!important}
+  .swal2-toast{max-width:min(420px,calc(100vw - 28px))!important;box-shadow:0 12px 32px rgba(18,35,65,.24)!important;border-radius:14px!important}
+  @media(max-width:700px){.axp-language-popover{max-height:min(56dvh,420px)}.swal2-container{padding:calc(env(safe-area-inset-top,0px) + 10px) 10px 10px!important}.swal2-toast{width:auto!important}}
+</style>
+<style id="axp-customer-service-refresh">
+  /* Navigasi utama: ikon SVG konsisten di seluruh halaman */
+  .axp-side-link .axp-nav-icon {
+    display: grid !important;
+    place-items: center !important;
+    flex: 0 0 34px !important;
+    width: 34px !important;
+    height: 34px !important;
+    border-radius: 11px !important;
+    background: #edf4ff !important;
+    color: #2457ef !important;
+    font-size: 0 !important;
+  }
+  .axp-side-link .axp-nav-icon svg {
+    display: block !important;
+    width: 19px !important;
+    height: 19px !important;
+    fill: none !important;
+    stroke: currentColor !important;
+    stroke-width: 1.8 !important;
+    stroke-linecap: round !important;
+    stroke-linejoin: round !important;
+  }
+  .axp-side-link:hover .axp-nav-icon,
+  .axp-side-link.is-active .axp-nav-icon {
+    background: #e4edff !important;
+    color: #1748e8 !important;
+  }
+
+  /* Tombol pembuka customer service memakai ikon biru yang diberikan */
+  #axpLiveChat #axpChatToggle {
+    display: grid !important;
+    place-items: center !important;
+    width: 70px !important;
+    height: 70px !important;
+    min-width: 70px !important;
+    min-height: 70px !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    overflow: visible !important;
+    border: 0 !important;
+    border-radius: 50% !important;
+    background: transparent !important;
+    color: transparent !important;
+    box-shadow: none !important;
+    cursor: pointer !important;
+    line-height: 0 !important;
+    transition: transform .2s ease, filter .2s ease !important;
+  }
+  #axpLiveChat #axpChatToggle:hover {
+    transform: translateY(-3px) scale(1.04) !important;
+    filter: drop-shadow(0 9px 16px rgba(37, 83, 245, .24)) !important;
+  }
+  #axpLiveChat #axpChatToggle:focus-visible {
+    outline: 3px solid rgba(37, 83, 245, .3) !important;
+    outline-offset: 4px !important;
+  }
+  #axpLiveChat #axpChatToggle img {
+    display: block !important;
+    width: 70px !important;
+    height: 70px !important;
+    max-width: none !important;
+    object-fit: contain !important;
+    pointer-events: none !important;
+    filter: drop-shadow(0 7px 13px rgba(37, 83, 245, .17)) !important;
+  }
+
+  /* Header chat menampilkan avatar customer service dan status 24/7 */
+  #axpLiveChat .axp-chat-head {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 12px !important;
+    min-height: 76px !important;
+    padding: 13px 16px !important;
+    background: linear-gradient(115deg, #2057f0, #3478ff) !important;
+    color: #fff !important;
+  }
+  #axpLiveChat .axp-chat-brand {
+    display: flex !important;
+    align-items: center !important;
+    gap: 11px !important;
+    min-width: 0 !important;
+  }
+  #axpLiveChat .axp-chat-brand > img {
+    display: block !important;
+    flex: 0 0 46px !important;
+    width: 46px !important;
+    height: 46px !important;
+    padding: 2px !important;
+    border: 2px solid rgba(255,255,255,.85) !important;
+    border-radius: 50% !important;
+    background: #fff !important;
+    object-fit: cover !important;
+    object-position: center !important;
+  }
+  #axpLiveChat .axp-chat-brand-copy {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    gap: 4px !important;
+    min-width: 0 !important;
+    color: #fff !important;
+    line-height: 1.2 !important;
+  }
+  #axpLiveChat .axp-chat-brand-copy strong {
+    display: block !important;
+    color: #fff !important;
+    font-size: 14px !important;
+    font-weight: 850 !important;
+    letter-spacing: -.2px !important;
+  }
+  #axpLiveChat .axp-chat-brand-copy small {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 6px !important;
+    color: rgba(255,255,255,.9) !important;
+    font-size: 11px !important;
+    font-weight: 650 !important;
+  }
+  #axpLiveChat .axp-chat-brand-copy small i {
+    display: inline-block !important;
+    width: 7px !important;
+    height: 7px !important;
+    border-radius: 50% !important;
+    background: #60f0a4 !important;
+    box-shadow: 0 0 0 3px rgba(96,240,164,.17) !important;
+  }
+  #axpLiveChat .axp-chat-head > button {
+    flex: 0 0 32px !important;
+    width: 32px !important;
+    height: 32px !important;
+    min-width: 32px !important;
+    min-height: 32px !important;
+    padding: 0 !important;
+    border: 1px solid rgba(255,255,255,.28) !important;
+    border-radius: 10px !important;
+    background: rgba(255,255,255,.16) !important;
+    color: #fff !important;
+    font-size: 22px !important;
+    line-height: 1 !important;
+    cursor: pointer !important;
+  }
+  #axpLiveChat #axpChatPanel {
+    bottom: 86px !important;
+  }
+  @media (max-width: 520px) {
+    #axpLiveChat #axpChatToggle,
+    #axpLiveChat #axpChatToggle img {
+      width: 62px !important;
+      height: 62px !important;
+      min-width: 62px !important;
+      min-height: 62px !important;
+    }
+    #axpLiveChat #axpChatPanel {
+      right: 0 !important;
+      bottom: 76px !important;
+      width: min(370px, calc(100vw - 24px)) !important;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    #axpLiveChat #axpChatToggle { transition: none !important; }
+  }
+</style>
+
 </head>
 
 <body class="antialiased min-h-screen">
@@ -1104,27 +1304,27 @@
 
     <nav class="axp-drawer-nav" aria-label="Navigasi utama">
       <a class="axp-side-link" data-route="/" href="/">
-        <span class="axp-nav-icon">⌂</span>
+        <span class="axp-nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></span>
         <span>Beranda</span>
         <span class="axp-nav-arrow">›</span>
       </a>
       <a class="axp-side-link" data-route="/dashboard" href="/dashboard">
-        <span class="axp-nav-icon">▦</span>
+        <span class="axp-nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M8 4v5m8-5v5M7 13h3m4 0h3M7 16h3"/></svg></span>
         <span>Project</span>
         <span class="axp-nav-arrow">›</span>
       </a>
       <a class="axp-side-link" data-route="/docs" href="/docs">
-        <span class="axp-nav-icon">⌘</span>
+        <span class="axp-nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M10 13l-2 2 2 2m4-4 2 2-2 2"/></svg></span>
         <span>Dokumentasi API</span>
         <span class="axp-nav-arrow">›</span>
       </a>
       <a class="axp-side-link" data-route="/plans" href="/plans">
-        <span class="axp-nav-icon">◇</span>
+        <span class="axp-nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.6 13.4 11 3H4v7l9.6 9.6a2 2 0 0 0 2.8 0l4.2-4.2a2 2 0 0 0 0-2.8Z"/><circle cx="7.5" cy="7.5" r="1"/></svg></span>
         <span>Harga</span>
         <span class="axp-nav-arrow">›</span>
       </a>
       <a class="axp-side-link" data-route="/profile" href="/profile">
-        <span class="axp-nav-icon">◎</span>
+        <span class="axp-nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span>
         <span>Profil/Akun</span>
         <span class="axp-nav-arrow">›</span>
       </a>
@@ -1186,7 +1386,7 @@
           <strong>NAVIGASI</strong>
           <a href="/dashboard">Project</a>
           <a href="/plans">Harga</a>
-          <a href="/qris">QRIS</a>
+          <a href="/consoleqris">QRIS</a>
           <a href="/docs">Dokumentasi API</a>
           <a href="/profile">Profil</a>
         </div>
@@ -1215,7 +1415,7 @@
         activeInstances.forEach((inst) => { if (inst !== except) inst.close(); });
       }
       function enhance(select) {
-        if (!select || select.dataset.neoEnhanced === '1' || select.multiple || select.size > 1) return;
+        if (!select || select.dataset.neoEnhanced === '1' || select.multiple || select.size > 1 || select.classList.contains('goog-te-combo') || select.closest('.swal2-container')) return;
         select.dataset.neoEnhanced = '1';
 
         const shell = document.createElement('div');
@@ -1369,67 +1569,127 @@
   </script>
 
   <script id="neo-language-search">
-    (() => {
-      const meta = {
-        '': ['🇮🇩', 'Indonesia', 'ID'], id: ['🇮🇩', 'Indonesia', 'ID'], en: ['🇺🇸', 'English', 'US'],
-        ar: ['🇸🇦', 'العربية', 'SA'], zh: ['🇨🇳', '中文', 'CN'], ja: ['🇯🇵', '日本語', 'JP'],
-        ko: ['🇰🇷', '한국어', 'KR'], ms: ['🇲🇾', 'Bahasa Melayu', 'MY'], es: ['🇪🇸', 'Español', 'ES'],
-        fr: ['🇫🇷', 'Français', 'FR'], de: ['🇩🇪', 'Deutsch', 'DE'], ru: ['🇷🇺', 'Русский', 'RU']
-      };
-      const textFor = (o) => {
-        const m = meta[(o?.value || '').toLowerCase()];
-        return m ? `${m[0]} ${m[1]} (${m[2]})` : `🌐 ${(o?.textContent || 'Bahasa').trim()} (${(o?.value || 'xx').toUpperCase()})`;
-      };
-      function init() {
-        const host = document.getElementById('google_translate_element');
-        if (!host || host.dataset.searchReady) return;
-        host.dataset.searchReady = '1';
-        const wrap = host.parentElement || host;
-        const search = document.createElement('input');
-        search.type = 'search';
-        search.className = 'axp-language-search';
-        search.placeholder = 'Cari bahasa / negara…';
-        const active = document.createElement('div');
-        active.className = 'axp-language-active';
-        active.innerHTML = '<span>🇮🇩</span><span>Bahasa aktif: <strong>Indonesia (ID)</strong></span>';
-        wrap.insertBefore(search, host);
-        wrap.insertBefore(active, host);
-
-        const attach = () => {
-          const sel = host.querySelector('select.goog-te-combo') || document.querySelector('select.goog-te-combo');
-          if (!sel || sel.dataset.axpLanguageBound) return Boolean(sel);
-          sel.dataset.axpLanguageBound = '1';
-          const update = () => {
-            const opt = sel.options[sel.selectedIndex] || sel.options[0];
-            const label = textFor(opt);
-            const m = meta[(sel.value || '').toLowerCase()] || meta[''];
-            active.innerHTML = `<span>${m[0]}</span><span>Bahasa aktif: <strong>${label}</strong></span>`;
-            const visible = sel.closest('.neo-select-shell')?.querySelector('.neo-select-trigger-label');
-            if (visible) visible.textContent = label;
-            localStorage.setItem('axp-language', sel.value || 'id');
-            document.cookie = `googtrans=/id/${sel.value || 'id'}; path=/; SameSite=Lax`;
-          };
-          sel.addEventListener('change', update);
-          search.addEventListener('input', () => {
-            const q = search.value.trim().toLocaleLowerCase();
-            [...sel.options].forEach((o) => {
-              const l = textFor(o).toLocaleLowerCase();
-              o.hidden = !!q && !l.includes(q) && !o.value.toLocaleLowerCase().includes(q);
-            });
-          });
-          update();
-          return true;
-        };
-        if (!attach()) {
-          const mo = new MutationObserver(() => { if (attach()) mo.disconnect(); });
-          mo.observe(host, { childList: true, subtree: true });
-          setTimeout(() => mo.disconnect(), 20000);
-        }
+(() => {
+  const countryByLanguage = {
+    af:'ZA', sq:'AL', am:'ET', ar:'SA', hy:'AM', az:'AZ', eu:'ES', be:'BY', bn:'BD', bs:'BA', bg:'BG',
+    ca:'ES', ceb:'PH', ny:'MW', zh:'CN', 'zh-cn':'CN', 'zh-tw':'TW', co:'FR', hr:'HR', cs:'CZ', da:'DK',
+    nl:'NL', en:'US', 'en-us':'US', 'en-gb':'GB', eo:'EU', et:'EE', fi:'FI', fr:'FR', fy:'NL', gl:'ES',
+    ka:'GE', de:'DE', el:'GR', gu:'IN', ht:'HT', ha:'NG', haw:'US', iw:'IL', he:'IL', hi:'IN', hmn:'VN',
+    hu:'HU', is:'IS', ig:'NG', id:'ID', ga:'IE', it:'IT', ja:'JP', jv:'ID', jw:'ID', kn:'IN', kk:'KZ', km:'KH',
+    rw:'RW', ko:'KR', ku:'TR', ky:'KG', lo:'LA', la:'VA', lv:'LV', lt:'LT', lb:'LU', mk:'MK', mg:'MG',
+    ms:'MY', ml:'IN', mt:'MT', mi:'NZ', mr:'IN', mn:'MN', my:'MM', ne:'NP', no:'NO', or:'IN', ps:'AF',
+    fa:'IR', pl:'PL', pt:'PT', 'pt-br':'BR', pa:'IN', ro:'RO', ru:'RU', sm:'WS', gd:'GB', sr:'RS',
+    st:'LS', sn:'ZW', sd:'PK', si:'LK', sk:'SK', sl:'SI', so:'SO', es:'ES', su:'ID', sw:'TZ', sv:'SE',
+    tl:'PH', fil:'PH', tg:'TJ', ta:'IN', tt:'RU', te:'IN', th:'TH', tr:'TR', tk:'TM', uk:'UA', ur:'PK',
+    uz:'UZ', vi:'VN', cy:'GB', xh:'ZA', yi:'IL', yo:'NG', zu:'ZA'
+  };
+  const knownNames = {
+    id:'Indonesia', en:'English', ar:'العربية', bn:'বাংলা', bg:'Български', ca:'Català', zh:'中文',
+    hr:'Hrvatski', cs:'Čeština', da:'Dansk', nl:'Nederlands', et:'Eesti', fi:'Suomi', fr:'Français',
+    de:'Deutsch', el:'Ελληνικά', gu:'ગુજરાતી', he:'עברית', hi:'हिन्दी', hu:'Magyar', is:'Íslenska',
+    it:'Italiano', ja:'日本語', jv:'Basa Jawa', ko:'한국어', ms:'Bahasa Melayu', mr:'मराठी', ne:'नेपाली',
+    no:'Norsk', fa:'فارسی', pl:'Polski', pt:'Português', ro:'Română', ru:'Русский', sk:'Slovenčina',
+    es:'Español', sv:'Svenska', sw:'Kiswahili', ta:'தமிழ்', te:'తెలుగు', th:'ไทย', tr:'Türkçe',
+    uk:'Українська', ur:'اردو', vi:'Tiếng Việt', fil:'Filipino'
+  };
+  const flagFor = (code) => {
+    const clean = String(code || '').toLowerCase();
+    const parts = clean.split('-');
+    let country = parts.length > 1 && /^[a-z]{2}$/i.test(parts[parts.length - 1])
+      ? parts[parts.length - 1].toUpperCase()
+      : (countryByLanguage[clean] || countryByLanguage[parts[0]] || '');
+    if (!/^[A-Z]{2}$/.test(country) || country === 'EU') return country === 'EU' ? '🇪🇺' : '🇺🇳';
+    return String.fromCodePoint(...[...country].map(c => 127397 + c.charCodeAt(0)));
+  };
+  const cleanCode = (v) => String(v || '').toLowerCase().replace('_','-');
+  const languageName = (opt) => {
+    const code=cleanCode(opt?.value);
+    return (opt?.textContent || knownNames[code] || knownNames[code.split('-')[0]] || code || 'Indonesia').trim();
+  };
+  function init() {
+    const host=document.getElementById('google_translate_element');
+    if (!host || host.dataset.axpSingleLanguage==='1') return;
+    host.dataset.axpSingleLanguage='1';
+    const wrap=document.createElement('div'); wrap.className='axp-language-picker';
+    const trigger=document.createElement('button'); trigger.type='button'; trigger.className='axp-language-trigger';
+    trigger.setAttribute('aria-haspopup','dialog'); trigger.setAttribute('aria-expanded','false');
+    trigger.innerHTML='<span class="axp-language-trigger-current"><span class="axp-language-trigger-flag">🇮🇩</span><span class="axp-language-trigger-name">Indonesia</span></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
+    const panel=document.createElement('div'); panel.className='axp-language-popover'; panel.hidden=true;
+    const search=document.createElement('input'); search.type='search'; search.className='axp-language-search';
+    search.placeholder='Cari bahasa atau negara…'; search.setAttribute('aria-label','Cari bahasa atau negara');
+    const list=document.createElement('div'); list.className='axp-language-options'; list.setAttribute('role','listbox');
+    panel.append(search,list); wrap.append(trigger,panel);
+    host.replaceChildren(wrap);
+    let select=null;
+    let currentCode='';
+    const renderCurrent=()=>{
+      const opt=select?.options?.[select.selectedIndex];
+      const code=cleanCode(select?.value || currentCode || 'id');
+      const name= code==='id' || code==='' ? 'Indonesia' : languageName(opt) || knownNames[code] || knownNames[code.split('-')[0]] || code.toUpperCase();
+      trigger.querySelector('.axp-language-trigger-flag').textContent=flagFor(code || 'id');
+      trigger.querySelector('.axp-language-trigger-name').textContent=name;
+      localStorage.setItem('axp-language',code || 'id');
+      document.cookie=`googtrans=/id/${code || 'id'}; path=/; SameSite=Lax`;
+    };
+    const apply=(code)=>{
+      if(!select) return;
+      const val=code==='id'?'':code;
+      const opt=[...select.options].find(o=>cleanCode(o.value)===cleanCode(val));
+      if(!opt) return;
+      select.value=opt.value;
+      select.dispatchEvent(new Event('change',{bubbles:true}));
+      currentCode=code;
+      renderCurrent(); close();
+    };
+    const renderOptions=()=>{
+      list.replaceChildren();
+      if(!select) return;
+      const options=[...select.options].filter(o=>o.value!==undefined);
+      const query=search.value.trim().toLocaleLowerCase();
+      let shown=0;
+      options.forEach(opt=>{
+        const code=cleanCode(opt.value || 'id');
+        const name=opt.value ? languageName(opt) : 'Indonesia';
+        const flag=flagFor(code || 'id');
+        const hay=`${name} ${code} ${flag}`.toLocaleLowerCase();
+        if(query && !hay.includes(query)) return;
+        const btn=document.createElement('button'); btn.type='button'; btn.className='axp-language-option';
+        btn.setAttribute('role','option'); btn.setAttribute('aria-selected',String(cleanCode(select.value)===cleanCode(opt.value)));
+        const fl=document.createElement('span'); fl.className='axp-language-option-flag'; fl.textContent=flag;
+        const nm=document.createElement('span'); nm.className='axp-language-option-name'; nm.textContent=name;
+        const cd=document.createElement('small'); cd.textContent=(code || 'id').toUpperCase();
+        btn.append(fl,nm,cd); btn.addEventListener('click',()=>apply(code || 'id')); list.append(btn); shown++;
+      });
+      if(!shown){ const empty=document.createElement('p'); empty.className='axp-language-empty'; empty.textContent='Bahasa tidak ditemukan'; list.append(empty); }
+    };
+    const open=()=>{panel.hidden=false;trigger.setAttribute('aria-expanded','true');renderOptions();search.value='';search.focus({preventScroll:true});};
+    function close(){panel.hidden=true;trigger.setAttribute('aria-expanded','false');}
+    trigger.addEventListener('click',()=>panel.hidden?open():close());
+    search.addEventListener('input',renderOptions);
+    document.addEventListener('click',e=>{if(!wrap.contains(e.target))close();});
+    document.addEventListener('keydown',e=>{if(e.key==='Escape')close();});
+    const attach=()=>{
+      const found=host.querySelector('select.goog-te-combo') || document.querySelector('select.goog-te-combo');
+      if(!found) return false;
+      select=found; select.classList.add('axp-native-translate-select');
+      select.addEventListener('change',()=>{renderCurrent();renderOptions();});
+      const saved=localStorage.getItem('axp-language') || 'id';
+      const wanted=saved==='id'?'':saved;
+      if([...select.options].some(o=>cleanCode(o.value)===cleanCode(wanted)) && cleanCode(select.value)!==cleanCode(wanted)){
+        select.value=wanted; select.dispatchEvent(new Event('change',{bubbles:true}));
       }
-      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init, { once: true });
-      else init();
-    })();
-  </script>
+      renderCurrent(); renderOptions();
+      return true;
+    };
+    if(!attach()){
+      const observer=new MutationObserver(()=>{if(attach())observer.disconnect();});
+      observer.observe(document.documentElement,{childList:true,subtree:true});
+      setTimeout(()=>observer.disconnect(),30000);
+    }
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init,{once:true}); else init();
+})();
+</script>
 
   <!-- LIVE CHAT CUSTOMER SERVICE (WHATSAPP STYLE IDENTIK DASHBOARD) -->
   <script id="neo-aurora-chat">
@@ -1438,9 +1698,15 @@
       const root = document.createElement('div');
       root.id = 'axpLiveChat';
       root.innerHTML = `
-        <div id="axpChatPanel" aria-label="Live Chat Customer Service">
+        <div id="axpChatPanel" aria-label="Live Customer Service">
           <div class="axp-chat-head">
-            <span>✦ Live Chat Service</span>
+            <div class="axp-chat-brand">
+              <img src="/assets/axp-customer-service-avatar.png" alt="Customer Service" width="44" height="44" loading="eager">
+              <span class="axp-chat-brand-copy">
+                <strong>Live Customer Service</strong>
+                <small><i aria-hidden="true"></i> Online 24/7 Jam</small>
+              </span>
+            </div>
             <button id="axpChatClose" type="button" aria-label="Tutup chat">×</button>
           </div>
           <div class="axp-chat-body" id="axpChatMessages">
@@ -1471,7 +1737,9 @@
             </button>
           </div>
         </div>
-        <button id="axpChatToggle" type="button">✦ Live Chat Service</button>
+        <button id="axpChatToggle" type="button" aria-label="Buka Live Customer Service" title="Live Customer Service">
+          <img src="/assets/axp-customer-service-button.png" alt="" width="68" height="68" loading="eager">
+        </button>
       `;
       document.body.appendChild(root);
 

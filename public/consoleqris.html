@@ -1,0 +1,4941 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+  <meta charset="utf-8" />
+  <meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport" />
+  <title>QRIS & API Console — ArulzXD Pay</title>
+
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+  <link href="https://fonts.googleapis.com" rel="preconnect" />
+  <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect" />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800;900&family=Space+Grotesk:wght@700;800&display=swap" rel="stylesheet" />
+  <meta content="#eaf6ff" name="theme-color" />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+            cyber: ['"Space Grotesk"', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          }
+        }
+      }
+    }
+  </script>
+
+  <style id="axp-base-ui">
+    .neo-select-shell {
+      position: relative;
+      display: block;
+      width: 100%;
+      min-width: 0;
+    }
+
+    .neo-select-shell.is-open {
+      z-index: 60;
+    }
+
+    .neo-select-native {
+      position: absolute !important;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0 !important;
+      pointer-events: none !important;
+    }
+
+    .neo-select-trigger {
+      width: 100%;
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 13px;
+      background: #fff;
+      border: 1px solid rgba(126, 153, 193, .42);
+      box-shadow: 0 3px 10px rgba(50, 80, 130, .05);
+      border-radius: 12px;
+      font-weight: 800;
+      text-align: left;
+      cursor: pointer;
+      transition: transform .1s, box-shadow .1s, background-color .12s;
+      color: #243a59;
+    }
+
+    .neo-select-trigger:hover:not(:disabled) {
+      background: #f8fbff;
+      transform: translateY(-1px);
+    }
+
+    .neo-select-trigger:disabled {
+      opacity: .6;
+      cursor: not-allowed;
+    }
+
+    .neo-select-trigger-label {
+      flex: 1 1 auto;
+      min-width: 0;
+      white-space: normal;
+      word-break: break-word;
+      line-height: 1.35;
+    }
+
+    .neo-select-trigger-arrow {
+      flex: 0 0 auto;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      background: #eef3ff;
+      color: #536bb2;
+      border-radius: 7px;
+      font-size: 12px;
+      line-height: 1;
+      transition: transform .16s ease;
+    }
+
+    .neo-select-shell.is-open .neo-select-trigger-arrow {
+      transform: rotate(180deg);
+    }
+
+    .neo-select-portal-menu {
+      position: fixed;
+      z-index: 99999;
+      box-sizing: border-box;
+      overflow-y: auto;
+      overflow-x: hidden;
+      overscroll-behavior: contain;
+    }
+
+    .axp-select-sheet-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 8px;
+      margin-bottom: 4px;
+      border-bottom: 1px solid rgba(126, 151, 190, .2);
+    }
+
+    .axp-select-sheet-title {
+      font-size: 11px;
+      font-weight: 850;
+      letter-spacing: .08em;
+      color: #526782;
+    }
+
+    .axp-select-sheet-close {
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      border: 1px solid rgba(126, 151, 190, .25);
+      background: #fff;
+      font-size: 18px;
+      line-height: 1;
+      cursor: pointer;
+    }
+
+    .axp-top-mark {
+      display: grid;
+      place-items: center;
+      flex: 0 0 40px;
+      width: 40px;
+      height: 40px;
+      border-radius: 13px;
+      background: linear-gradient(135deg, #7165e9, #3bbdce);
+      color: #fff;
+      font-size: 21px;
+      font-weight: 950;
+      box-shadow: 0 8px 20px rgba(91, 105, 214, .24);
+    }
+
+    .axp-top-brand {
+      display: inline-flex !important;
+      align-items: center !important;
+      gap: 11px !important;
+      font-size: 19px !important;
+      font-weight: 900 !important;
+      letter-spacing: -.04em !important;
+    }
+  </style>
+<style id="axp-aurora-contrast-fixes">
+    /* Neo Aurora Gradient — light, balanced, high-contrast */
+    :root {
+      color-scheme: light;
+      --axp-ink: #192f50;
+      --axp-body: #344b68;
+      --axp-muted: #687d98;
+      --axp-line: rgba(121, 151, 193, .25);
+      --axp-shadow: 0 15px 40px rgba(46, 73, 119, .10);
+    }
+
+    html {
+      max-width: 100%;
+      overflow-x: clip;
+      scroll-behavior: smooth;
+      scroll-padding-top: 86px;
+    }
+
+    body {
+      position: relative;
+      isolation: isolate;
+      max-width: 100%;
+      min-height: 100vh;
+      padding-bottom: 1px !important;
+      overflow-x: clip;
+      color: var(--axp-body) !important;
+      background: linear-gradient(132deg, #eaf6ff 0%, #f3efff 43%, #e8fbf7 76%, #f5f9ff 100%) !important;
+      background-attachment: fixed !important;
+      font-family: Inter, "Plus Jakarta Sans", system-ui, sans-serif;
+    }
+
+    body:before {
+      content: "";
+      position: fixed;
+      z-index: -1;
+      inset: -18%;
+      pointer-events: none;
+      background:
+        radial-gradient(ellipse at 12% 18%, rgba(78, 183, 255, .28), transparent 36%),
+        radial-gradient(ellipse at 84% 14%, rgba(169, 126, 255, .25), transparent 34%),
+        radial-gradient(ellipse at 56% 84%, rgba(75, 218, 185, .24), transparent 38%),
+        conic-gradient(from 135deg at 48% 52%, rgba(94, 187, 255, .08), rgba(167, 131, 255, .1), rgba(77, 218, 188, .1), rgba(94, 187, 255, .08));
+      filter: blur(42px);
+      animation: axpAuroraFlow 25s ease-in-out infinite alternate;
+    }
+
+    @keyframes axpAuroraFlow {
+      0% {
+        transform: translate3d(-1.5%, 1%, 0) rotate(-3deg) scale(.98);
+      }
+
+      100% {
+        transform: translate3d(1.5%, -1%, 0) rotate(5deg) scale(1.04);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      body:before {
+        animation: none;
+      }
+
+      html {
+        scroll-behavior: auto;
+      }
+    }
+
+    body main,
+    body .page {
+      color: var(--axp-body) !important;
+    }
+
+    body main h1,
+    body main h2,
+    body main h3,
+    body main h4,
+    body .page h1,
+    body .page h2,
+    body .page h3,
+    body .page h4 {
+      color: var(--axp-ink) !important;
+      text-shadow: none !important;
+    }
+
+    body main p,
+    body main li,
+    body main label,
+    body .page p,
+    body .page li,
+    body .page label {
+      color: #405671;
+    }
+
+    body main .text-white,
+    body .page .text-white,
+    body main .text-slate-100,
+    body main .text-slate-200,
+    body main .text-gray-100,
+    body main .text-gray-200 {
+      color: #263d5b !important;
+    }
+
+    body button.text-white,
+    body a.text-white,
+    body .neo-btn-rect.text-white,
+    body .axp-btn.text-white {
+      color: #fff !important;
+    }
+
+    body .text-slate-500,
+    body .text-slate-600,
+    body .text-slate-700,
+    body .text-gray-500,
+    body .text-gray-600,
+    body .text-gray-700 {
+      color: #5c708b !important;
+    }
+
+    body .bg-neoBg {
+      background: #f1f6ff !important;
+      color: #263b59 !important;
+    }
+
+    body .bg-neoYellow {
+      background: #eaf1ff !important;
+      color: #1d3555 !important;
+    }
+
+    body .bg-neoCyan {
+      background: #e4f7ff !important;
+      color: #1d3a58 !important;
+    }
+
+    body .bg-neoGreen {
+      background: #e0f8ef !important;
+      color: #174b43 !important;
+    }
+
+    body .bg-neoPurple {
+      background: #eeeaff !important;
+      color: #34345e !important;
+    }
+
+    body .bg-neoPink {
+      background: #ffe9f2 !important;
+      color: #74364f !important;
+    }
+
+    body .bg-black {
+      background: #1c2b46 !important;
+      color: #fff !important;
+    }
+
+    body .neo-rect,
+    body .neo-box,
+    body .card,
+    body .panel,
+    body .axp-panel,
+    body .surface,
+    body .stat-card,
+    body .glass-card,
+    body .merchant-connected-card {
+      border: 1px solid rgba(133, 159, 201, .30) !important;
+      border-radius: 22px !important;
+      box-shadow: var(--axp-shadow), 0 2px 8px rgba(255, 255, 255, .7) inset !important;
+      backdrop-filter: blur(17px);
+      -webkit-backdrop-filter: blur(17px);
+    }
+
+    body .neo-rect:not(.merchant-connected-card),
+    body .neo-box,
+    body .card,
+    body .panel,
+    body .axp-panel,
+    body .surface,
+    body .stat-card,
+    body .glass-card {
+      background: linear-gradient(140deg, rgba(255, 255, 255, .94), rgba(239, 247, 255, .88)) !important;
+      color: #243a59 !important;
+    }
+
+    body .neo-rect:not(.merchant-connected-card) *,
+    body .neo-box *,
+    body .card *,
+    body .panel *,
+    body .axp-panel *,
+    body .surface *,
+    body .stat-card *,
+    body .glass-card * {
+      text-shadow: none !important;
+    }
+
+    body .neo-btn-rect,
+    body .axp-btn {
+      border: 1px solid rgba(78, 125, 194, .25) !important;
+      border-radius: 13px !important;
+      box-shadow: 0 8px 20px rgba(64, 103, 165, .14) !important;
+      transition: transform .16s ease, box-shadow .16s ease, filter .16s ease;
+    }
+
+    body .neo-btn-rect:hover,
+    body .axp-btn:hover {
+      transform: translateY(-1px);
+      filter: brightness(1.025);
+    }
+
+    body input,
+    body select,
+    body textarea {
+      max-width: 100%;
+      color: #243a59 !important;
+      background: rgba(255, 255, 255, .96) !important;
+      border-color: rgba(126, 153, 193, .42) !important;
+      border-radius: 11px !important;
+    }
+
+    body input::placeholder,
+    body textarea::placeholder {
+      color: #8392a8 !important;
+      opacity: 1;
+    }
+
+    body input:focus,
+    body select:focus,
+    body textarea:focus {
+      outline: 3px solid rgba(92, 150, 238, .20) !important;
+      border-color: #6a9be9 !important;
+    }
+
+    img,
+    svg,
+    canvas,
+    video {
+      max-width: 100%;
+    }
+
+    /* Header dan Drawer Kanan */
+    .axp-topbar {
+      position: sticky !important;
+      top: 0 !important;
+      z-index: 9000 !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: space-between !important;
+      min-height: 78px !important;
+      padding: 12px clamp(16px, 3vw, 32px) !important;
+      background: rgba(255, 255, 255, .82) !important;
+      border: 0 !important;
+      border-bottom: 1px solid rgba(130, 155, 196, .22) !important;
+      box-shadow: 0 8px 26px rgba(44, 67, 111, .07) !important;
+      backdrop-filter: blur(20px) !important;
+    }
+
+    .axp-top-brand {
+      color: #1c3151 !important;
+      text-decoration: none !important;
+    }
+
+    .axp-top-brand b {
+      color: #248eaa !important;
+    }
+
+    .axp-menu-toggle {
+      position: relative !important;
+      inset: auto 0 auto auto !important;
+      transform: none !important;
+      z-index: 9002 !important;
+      flex: 0 0 46px !important;
+      width: 46px !important;
+      height: 46px !important;
+      min-width: 46px !important;
+      margin-left: auto !important;
+      border: 1px solid rgba(124, 150, 192, .3) !important;
+      border-radius: 15px !important;
+      background: #fff !important;
+      color: #263c5a !important;
+      box-shadow: 0 7px 20px rgba(40, 65, 109, .1) !important;
+      display: flex !important;
+      flex-direction: column !important;
+      align-items: center !important;
+      justify-content: center !important;
+      gap: 5px !important;
+      cursor: pointer;
+    }
+
+    .axp-menu-toggle span {
+      display: block !important;
+      width: 19px !important;
+      height: 2px !important;
+      border-radius: 4px !important;
+      background: currentColor !important;
+    }
+
+    .axp-sidebar,
+    #axpRightDrawer {
+      position: fixed !important;
+      inset: 0 0 0 auto !important;
+      left: auto !important;
+      right: 0 !important;
+      top: 0 !important;
+      bottom: 0 !important;
+      width: 50vw !important;
+      max-width: 50% !important;
+      min-width: 0 !important;
+      height: 100vh !important;
+      height: 100dvh !important;
+      max-height: 100dvh !important;
+      z-index: 1000001 !important;
+      display: flex !important;
+      flex-direction: column !important;
+      gap: 0 !important;
+      margin: 0 !important;
+      padding: calc(18px + env(safe-area-inset-top)) clamp(13px, 2.2vw, 25px) calc(20px + env(safe-area-inset-bottom)) !important;
+      overflow-x: hidden !important;
+      overflow-y: auto !important;
+      overscroll-behavior: contain !important;
+      border: 0 !important;
+      border-left: 1px solid rgba(128, 151, 194, .28) !important;
+      border-radius: 0 !important;
+      background: linear-gradient(155deg, rgba(250, 253, 255, .985), rgba(241, 247, 255, .985) 52%, rgba(235, 252, 249, .985)) !important;
+      box-shadow: -22px 0 66px rgba(20, 38, 73, .2) !important;
+      backdrop-filter: blur(24px) !important;
+      transform: translate3d(105%, 0, 0) !important;
+      visibility: hidden !important;
+      transition: transform .3s cubic-bezier(.2, .8, .2, 1), visibility .3s !important;
+    }
+
+    body.axp-sidebar-open .axp-sidebar,
+    body.axp-sidebar-open #axpRightDrawer {
+      transform: translate3d(0, 0, 0) !important;
+      visibility: visible !important;
+    }
+
+    .axp-sidebar-scrim,
+    #axpDrawerScrim {
+      position: fixed !important;
+      inset: 0 !important;
+      z-index: 1000000 !important;
+      display: block !important;
+      width: 100vw !important;
+      height: 100vh !important;
+      height: 100dvh !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      border: 0 !important;
+      border-radius: 0 !important;
+      background: rgba(17, 31, 56, .42) !important;
+      backdrop-filter: blur(3px) !important;
+      opacity: 0 !important;
+      visibility: hidden !important;
+      pointer-events: none !important;
+      transition: opacity .24s, visibility .24s !important;
+    }
+
+    body.axp-sidebar-open .axp-sidebar-scrim,
+    body.axp-sidebar-open #axpDrawerScrim {
+      opacity: 1 !important;
+      visibility: visible !important;
+      pointer-events: auto !important;
+    }
+
+    .axp-menu-lock {
+      overflow: hidden !important;
+    }
+
+    .axp-drawer-top {
+      display: flex !important;
+      align-items: center !important;
+      justify-content: space-between !important;
+      gap: 10px !important;
+      padding: 3px 0 18px !important;
+      border-bottom: 1px solid rgba(126, 151, 190, .22) !important;
+    }
+
+    .axp-drawer-title {
+      display: flex !important;
+      align-items: center !important;
+      gap: 9px !important;
+      min-width: 0;
+      color: #223957 !important;
+      font-size: 14px !important;
+      font-weight: 850 !important;
+    }
+
+    .axp-drawer-title b {
+      display: block;
+      margin-top: 3px;
+      color: #288da4 !important;
+      font-size: 10px !important;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+
+    .axp-sidebar .axp-drawer-close {
+      position: relative !important;
+      inset: auto !important;
+      flex: 0 0 38px !important;
+      width: 38px !important;
+      height: 38px !important;
+      display: grid !important;
+      place-items: center !important;
+      padding: 0 !important;
+      border: 1px solid rgba(125, 149, 188, .25) !important;
+      border-radius: 12px !important;
+      background: #fff !important;
+      color: #344963 !important;
+      font-size: 24px !important;
+      line-height: 1 !important;
+      box-shadow: 0 4px 14px rgba(40, 65, 110, .07) !important;
+      cursor: pointer;
+    }
+
+    .axp-drawer-nav {
+      display: grid !important;
+      gap: 6px !important;
+      width: 100% !important;
+      margin: 0 !important;
+      padding: 18px 0 14px !important;
+    }
+
+    .axp-side-link {
+      display: flex !important;
+      align-items: center !important;
+      gap: 9px !important;
+      width: 100% !important;
+      min-width: 0 !important;
+      min-height: 48px !important;
+      margin: 0 !important;
+      padding: 8px 9px !important;
+      border: 1px solid transparent !important;
+      border-radius: 13px !important;
+      color: #405571 !important;
+      font-size: 13px !important;
+      font-weight: 760 !important;
+      text-decoration: none !important;
+      overflow-wrap: anywhere !important;
+    }
+
+    .axp-side-link:hover,
+    .axp-side-link.is-active {
+      background: linear-gradient(100deg, rgba(118, 139, 235, .12), rgba(70, 194, 194, .12)) !important;
+      border-color: rgba(119, 145, 205, .2) !important;
+      color: #4053a1 !important;
+    }
+
+    .axp-nav-icon {
+      flex: 0 0 30px !important;
+      width: 30px !important;
+      height: 30px !important;
+      display: grid !important;
+      place-items: center !important;
+      border-radius: 10px !important;
+      background: #edf2ff !important;
+      color: #6262c7 !important;
+      font-size: 17px !important;
+    }
+
+    .axp-nav-arrow {
+      margin-left: auto !important;
+      color: #91a0b5 !important;
+      font-size: 20px !important;
+    }
+
+    .axp-drawer-bottom {
+      display: flex !important;
+      align-items: center !important;
+      gap: 8px !important;
+      margin-top: auto !important;
+      padding-top: 16px !important;
+      color: #7c8ba2 !important;
+      font-size: 10px !important;
+      font-weight: 750 !important;
+    }
+
+    .axp-online-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #28bd96;
+      box-shadow: 0 0 0 4px rgba(40, 189, 150, .12);
+    }
+
+    /* Pemilih Bahasa */
+    .axp-language {
+      width: 100% !important;
+      margin: 6px 0 0 !important;
+      padding: 13px !important;
+      border: 1px solid rgba(126, 151, 190, .24) !important;
+      border-radius: 17px !important;
+      background: linear-gradient(135deg, rgba(234, 243, 255, .92), rgba(235, 252, 248, .94)) !important;
+      color: #314863 !important;
+    }
+
+    .axp-language-heading {
+      display: flex !important;
+      align-items: center !important;
+      gap: 9px !important;
+      margin-bottom: 10px !important;
+      color: #263d5c !important;
+    }
+
+    .axp-language-heading b {
+      display: block;
+      color: #263d5c !important;
+      font-size: 13px !important;
+    }
+
+    .axp-language-heading small {
+      display: block;
+      color: #71839d !important;
+      font-size: 10px !important;
+      margin-top: 2px;
+    }
+
+    .axp-language-search {
+      display: block !important;
+      width: 100% !important;
+      min-height: 40px !important;
+      margin: 0 0 8px !important;
+      padding: 9px 11px !important;
+      border: 1px solid rgba(126, 151, 190, .34) !important;
+      border-radius: 11px !important;
+      background: #fff !important;
+      color: #263d5c !important;
+      font-size: 12px !important;
+      font-weight: 600 !important;
+    }
+
+    .axp-language-active {
+      display: flex !important;
+      align-items: center !important;
+      gap: 8px !important;
+      min-height: 43px !important;
+      margin: 0 0 8px !important;
+      padding: 9px 11px !important;
+      border: 1px solid rgba(98, 164, 167, .28) !important;
+      border-radius: 11px !important;
+      background: rgba(255, 255, 255, .76) !important;
+      color: #526782 !important;
+      font-size: 11px !important;
+      line-height: 1.4 !important;
+    }
+
+    .axp-language-active strong {
+      color: #203b5d !important;
+      font-size: 12px !important;
+    }
+
+    #google_translate_element {
+      display: block !important;
+      min-height: 42px !important;
+    }
+
+    #google_translate_element .goog-te-gadget {
+      font-size: 0 !important;
+      color: transparent !important;
+    }
+
+    #google_translate_element .goog-te-gadget span,
+    #google_translate_element .goog-logo-link {
+      display: none !important;
+    }
+
+    #google_translate_element .goog-te-combo {
+      display: none !important;
+    }
+
+    #google_translate_element .neo-select-shell {
+      display: block !important;
+      width: 100% !important;
+    }
+
+    #google_translate_element .neo-select-trigger {
+      display: flex !important;
+      width: 100% !important;
+      min-height: 42px !important;
+      align-items: center !important;
+      padding: 9px 11px !important;
+      border: 1px solid rgba(126, 151, 190, .34) !important;
+      border-radius: 11px !important;
+      background: #fff !important;
+      color: #263d5c !important;
+      box-shadow: 0 3px 10px rgba(50, 80, 130, .045) !important;
+      font-size: 12px !important;
+      font-weight: 700 !important;
+    }
+
+    #google_translate_element .neo-select-trigger-label {
+      color: #263d5c !important;
+      text-align: left !important;
+    }
+
+    #google_translate_element .neo-select-trigger-arrow {
+      background: #eef3ff !important;
+      color: #536bb2 !important;
+    }
+
+    .neo-select-portal-menu {
+      z-index: 2000002 !important;
+      display: flex !important;
+      flex-direction: column !important;
+      gap: 6px !important;
+      padding: 14px !important;
+      max-height: min(64dvh, 620px) !important;
+      overflow-y: auto !important;
+      background: linear-gradient(145deg, #fbfdff, #f1f7ff 55%, #edfffb) !important;
+      border: 1px solid rgba(126, 151, 190, .28) !important;
+      border-radius: 18px 18px 0 0 !important;
+      box-shadow: 0 -18px 50px rgba(25, 48, 88, .18) !important;
+    }
+
+    .neo-select-portal-menu[hidden],
+    .axp-select-backdrop[hidden] {
+      display: none !important;
+    }
+
+    .neo-select-option {
+      min-height: 43px !important;
+      padding: 10px 12px !important;
+      border: 1px solid rgba(126, 151, 190, .2) !important;
+      border-radius: 11px !important;
+      background: #fff !important;
+      color: #263d5c !important;
+      font-size: 13px !important;
+      text-align: left !important;
+    }
+
+    .neo-select-option[aria-selected=true] {
+      border-color: rgba(81, 145, 213, .38) !important;
+      background: #e9f3ff !important;
+      color: #203f68 !important;
+    }
+
+    .neo-select-group-label {
+      color: #66809d !important;
+    }
+
+    .axp-select-backdrop {
+      position: fixed !important;
+      inset: 0 !important;
+      z-index: 2000001 !important;
+      background: rgba(17, 31, 56, .42) !important;
+      backdrop-filter: blur(3px) !important;
+    }
+
+    .axp-language > p {
+      margin: 8px 0 0 !important;
+      color: #788aa2 !important;
+      font-size: 10px !important;
+      line-height: 1.5 !important;
+    }
+
+    .goog-te-banner-frame,
+    .goog-te-balloon-frame,
+    body > .skiptranslate {
+      display: none !important;
+    }
+
+    body {
+      top: 0 !important;
+    }
+
+    /* Footer (Identik dengan Dashboard & memiliki jarak bawah layar) */
+    .gp-footer {
+      display: block !important;
+      width: min(1240px, calc(100% - 32px)) !important;
+      max-width: 1240px !important;
+      margin: 48px auto 96px !important;
+      padding: 0 !important;
+      border: 1px solid rgba(132, 157, 199, .25) !important;
+      border-radius: 23px !important;
+      background: rgba(255, 255, 255, .84) !important;
+      color: #455a75 !important;
+      box-shadow: 0 16px 42px rgba(46, 72, 116, .09) !important;
+      backdrop-filter: blur(18px) !important;
+      overflow: hidden !important;
+    }
+
+    .gp-footer-inner {
+      width: 100% !important;
+      max-width: none !important;
+      margin: 0 !important;
+    }
+
+    .gp-footer-top {
+      display: grid !important;
+      grid-template-columns: minmax(0, 1.7fr) minmax(130px, .65fr) minmax(150px, .8fr) !important;
+      align-items: start !important;
+      gap: 28px !important;
+      padding: 28px 30px 24px !important;
+    }
+
+    .gp-footer-about {
+      min-width: 0 !important;
+    }
+
+    .gp-footer-brand {
+      display: flex !important;
+      align-items: center !important;
+      gap: 10px !important;
+      color: #1e3557 !important;
+      font-size: 17px !important;
+      font-weight: 900 !important;
+    }
+
+    .gp-footer-mark {
+      display: inline-grid !important;
+      place-items: center !important;
+      width: 36px !important;
+      height: 36px !important;
+      border-radius: 12px !important;
+      background: linear-gradient(135deg, #6c8bf0, #43c6c4) !important;
+      color: #fff !important;
+      font-weight: 950 !important;
+      box-shadow: 0 7px 18px rgba(95, 129, 221, .2) !important;
+    }
+
+    .gp-footer p {
+      max-width: 430px !important;
+      margin: 13px 0 14px !important;
+      color: #647791 !important;
+      font-size: 12px !important;
+      line-height: 1.75 !important;
+    }
+
+    .gp-socials {
+      display: flex !important;
+      align-items: center !important;
+      flex-wrap: wrap !important;
+      gap: 8px !important;
+    }
+
+    .gp-socials a {
+      display: grid !important;
+      place-items: center !important;
+      width: 34px !important;
+      height: 34px !important;
+      border: 1px solid rgba(126, 151, 190, .22) !important;
+      border-radius: 11px !important;
+      background: linear-gradient(135deg, #f4f7ff, #eaf8f7) !important;
+      color: #506b9e !important;
+      text-decoration: none !important;
+      transition: transform .15s ease, box-shadow .15s ease, color .15s ease;
+    }
+
+    .gp-socials a:hover {
+      background: #ffffff !important;
+      color: #2563eb !important;
+      transform: translateY(-2px);
+      box-shadow: 0 6px 14px rgba(37, 99, 235, 0.14);
+    }
+
+    .gp-socials svg {
+      display: block !important;
+      width: 18px !important;
+      height: 18px !important;
+      fill: currentColor !important;
+      stroke: none !important;
+    }
+
+    .gp-footer-column {
+      display: flex !important;
+      flex-direction: column !important;
+      align-items: flex-start !important;
+      gap: 10px !important;
+      min-width: 0 !important;
+    }
+
+    .gp-footer-column strong {
+      margin: 2px 0 5px !important;
+      color: #263e5e !important;
+      font-size: 10px !important;
+      font-weight: 900 !important;
+      letter-spacing: .12em !important;
+    }
+
+    .gp-footer-column a {
+      display: block !important;
+      color: #60748e !important;
+      font-size: 12px !important;
+      line-height: 1.45 !important;
+      font-weight: 650 !important;
+      text-decoration: none !important;
+      overflow-wrap: anywhere !important;
+    }
+
+    .gp-footer-column a:hover {
+      color: #367eaa !important;
+    }
+
+    .gp-footer-bottom {
+      display: flex !important;
+      align-items: center !important;
+      justify-content: space-between !important;
+      gap: 10px 24px !important;
+      flex-wrap: wrap !important;
+      padding: 15px 30px !important;
+      border-top: 1px solid rgba(132, 157, 199, .18) !important;
+      background: rgba(237, 245, 255, .64) !important;
+      color: #7789a0 !important;
+      font-size: 10px !important;
+      line-height: 1.6 !important;
+    }
+
+    .gp-footer-bottom span {
+      color: inherit !important;
+    }
+
+    /* Live Chat Light Aurora + WhatsApp-Style Compose Widget */
+    #axpLiveChat {
+      position: fixed !important;
+      right: 20px !important;
+      bottom: 20px !important;
+      z-index: 9999 !important;
+      color: #243a59 !important;
+      font-family: inherit !important;
+    }
+
+    #axpChatToggle {
+      border: 1px solid rgba(255, 255, 255, .45) !important;
+      border-radius: 999px !important;
+      padding: 13px 18px !important;
+      background: linear-gradient(115deg, #3f9bd0, #776bd4) !important;
+      color: #fff !important;
+      font-weight: 850 !important;
+      box-shadow: 0 12px 32px rgba(67, 103, 174, .28) !important;
+      cursor: pointer;
+    }
+
+    #axpChatPanel {
+      display: none;
+      position: absolute !important;
+      right: 0 !important;
+      bottom: 64px !important;
+      width: min(370px, calc(100vw - 32px)) !important;
+      height: min(560px, 70vh) !important;
+      border: 1px solid rgba(125, 151, 193, .28) !important;
+      border-radius: 22px !important;
+      background: linear-gradient(150deg, rgba(255, 255, 255, .98), rgba(237, 246, 255, .98)) !important;
+      color: #263d5c !important;
+      box-shadow: 0 24px 65px rgba(28, 49, 87, .22) !important;
+      overflow: hidden !important;
+      backdrop-filter: blur(20px) !important;
+    }
+
+    #axpChatPanel.open {
+      display: flex !important;
+      flex-direction: column !important;
+    }
+
+    .axp-chat-head {
+      display: flex !important;
+      align-items: center !important;
+      justify-content: space-between !important;
+      gap: 10px !important;
+      padding: 14px 16px !important;
+      background: linear-gradient(110deg, #4b9ed1, #8274d9) !important;
+      color: #fff !important;
+      font-weight: 850 !important;
+    }
+
+    .axp-chat-head button {
+      color: #fff !important;
+      background: rgba(255, 255, 255, .18) !important;
+      border: 1px solid rgba(255, 255, 255, .25) !important;
+      border-radius: 9px !important;
+      min-width: 30px;
+      min-height: 30px;
+      cursor: pointer;
+    }
+
+    .axp-chat-body {
+      display: flex !important;
+      flex: 1 !important;
+      flex-direction: column !important;
+      gap: 10px !important;
+      padding: 14px !important;
+      overflow: auto !important;
+      color: #344b68 !important;
+      background: linear-gradient(180deg, rgba(238, 245, 252, .72), rgba(232, 247, 243, .65)) !important;
+    }
+
+    .axp-chat-msg {
+      max-width: 84% !important;
+      padding: 10px 13px !important;
+      border: 1px solid rgba(126, 151, 190, .18) !important;
+      border-radius: 16px 16px 16px 4px !important;
+      background: #fff !important;
+      color: #314966 !important;
+      overflow-wrap: anywhere !important;
+      box-shadow: 0 3px 10px rgba(44, 70, 111, .06) !important;
+      font-size: 13px !important;
+      line-height: 1.5 !important;
+    }
+
+    .axp-chat-msg.mine {
+      align-self: flex-end !important;
+      border-radius: 16px 16px 4px 16px !important;
+      background: linear-gradient(135deg, #00a884, #0d9488) !important;
+      color: #fff !important;
+      border-color: transparent !important;
+    }
+
+    .axp-chat-msg small {
+      display: block !important;
+      margin-top: 4px !important;
+      color: #71839b !important;
+      font-size: 10px !important;
+      text-align: right !important;
+    }
+
+    .axp-chat-msg.mine small {
+      color: rgba(255, 255, 255, .86) !important;
+    }
+
+    .axp-chat-msg img {
+      display: block !important;
+      max-width: 100% !important;
+      max-height: 180px !important;
+      margin-bottom: 6px !important;
+      border-radius: 10px !important;
+    }
+
+    .axp-chat-quick {
+      display: flex !important;
+      flex-wrap: wrap !important;
+      gap: 6px !important;
+      padding: 8px 12px !important;
+      background: rgba(255, 255, 255, .65) !important;
+      border-top: 1px solid rgba(126, 151, 190, .14) !important;
+    }
+
+    .axp-chat-quick button {
+      border: 1px solid rgba(97, 151, 202, .25) !important;
+      border-radius: 20px !important;
+      padding: 5px 10px !important;
+      background: #edf5ff !important;
+      color: #365b80 !important;
+      font-size: 11px !important;
+      font-weight: 700 !important;
+      cursor: pointer;
+    }
+
+    /* Tampilan Compose Chat ala WhatsApp */
+    .axp-chat-compose {
+      display: flex !important;
+      align-items: center !important;
+      gap: 8px !important;
+      padding: 9px 11px !important;
+      border-top: 1px solid rgba(126, 151, 190, .2) !important;
+      background: #f0f4f9 !important;
+    }
+
+    .axp-wa-input-pill {
+      display: flex !important;
+      align-items: center !important;
+      flex: 1 !important;
+      min-width: 0 !important;
+      background: #ffffff !important;
+      border: 1px solid rgba(126, 151, 190, .28) !important;
+      border-radius: 9999px !important;
+      padding: 3px 6px 3px 14px !important;
+      box-shadow: 0 2px 6px rgba(24, 45, 80, .05) !important;
+    }
+
+    .axp-wa-input-pill input[type="text"],
+    .axp-wa-input-pill #axpChatText {
+      min-width: 0 !important;
+      flex: 1 !important;
+      border: 0 !important;
+      outline: none !important;
+      box-shadow: none !important;
+      background: transparent !important;
+      padding: 7px 6px 7px 0 !important;
+      font-size: 13px !important;
+      color: #1e3352 !important;
+    }
+
+    .axp-wa-attach-btn {
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      flex: 0 0 34px !important;
+      width: 34px !important;
+      height: 34px !important;
+      border-radius: 50% !important;
+      color: #54656f !important;
+      background: transparent !important;
+      cursor: pointer !important;
+      transition: background .15s ease, color .15s ease !important;
+    }
+
+    .axp-wa-attach-btn:hover {
+      background: #eef3f9 !important;
+      color: #00a884 !important;
+    }
+
+    .axp-wa-send-btn {
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      flex: 0 0 42px !important;
+      width: 42px !important;
+      height: 42px !important;
+      padding: 0 !important;
+      border: 0 !important;
+      border-radius: 50% !important;
+      background: linear-gradient(135deg, #00a884, #087653) !important;
+      color: #ffffff !important;
+      box-shadow: 0 4px 12px rgba(0, 168, 132, .32) !important;
+      cursor: pointer !important;
+      transition: transform .15s ease, filter .15s ease !important;
+    }
+
+    .axp-wa-send-btn:hover:not(:disabled) {
+      transform: scale(1.04) !important;
+      filter: brightness(1.05) !important;
+    }
+
+    .axp-wa-send-btn:disabled {
+      opacity: 0.6 !important;
+      cursor: not-allowed !important;
+    }
+
+    #axpChatPreview {
+      max-height: 84px !important;
+      padding: 6px 12px !important;
+      background: #f0f4f9 !important;
+    }
+
+    #axpChatPreview:empty {
+      display: none !important;
+    }
+
+    #axpChatPreview img {
+      height: 68px !important;
+      border-radius: 10px !important;
+      border: 1px solid rgba(126, 151, 190, .3) !important;
+    }
+
+    @media (max-width: 700px) {
+      .axp-topbar {
+        min-height: 66px !important;
+        padding: 9px 15px !important;
+      }
+
+      .axp-menu-toggle {
+        flex-basis: 43px !important;
+        width: 43px !important;
+        height: 43px !important;
+      }
+
+      .axp-sidebar,
+      #axpRightDrawer {
+        width: 50vw !important;
+        max-width: 50% !important;
+        padding-left: 11px !important;
+        padding-right: 11px !important;
+      }
+
+      .axp-drawer-title {
+        font-size: 12px !important;
+      }
+
+      .axp-side-link {
+        min-height: 45px !important;
+        gap: 6px !important;
+        padding: 7px 5px !important;
+        font-size: 11px !important;
+      }
+
+      .axp-nav-icon {
+        flex-basis: 27px !important;
+        width: 27px !important;
+        height: 27px !important;
+        font-size: 15px !important;
+      }
+
+      .axp-language {
+        padding: 10px !important;
+      }
+
+      .axp-language-heading {
+        gap: 7px !important;
+      }
+
+      .axp-language-heading .axp-nav-icon {
+        display: none !important;
+      }
+
+      .axp-language-search {
+        padding: 8px !important;
+        font-size: 10px !important;
+      }
+
+      .axp-language-active {
+        padding: 8px !important;
+        font-size: 9px !important;
+      }
+
+      .gp-footer {
+        width: calc(100% - 24px) !important;
+        margin: 34px 12px 88px !important;
+        border-radius: 19px !important;
+      }
+
+      .gp-footer-top {
+        grid-template-columns: 1fr 1fr !important;
+        gap: 20px 14px !important;
+        padding: 19px !important;
+      }
+
+      .gp-footer-about {
+        grid-column: 1 / -1 !important;
+      }
+
+      .gp-footer-column {
+        gap: 8px !important;
+      }
+
+      .gp-footer-column a {
+        font-size: 11px !important;
+      }
+
+      .gp-footer-bottom {
+        flex-direction: column !important;
+        align-items: flex-start !important;
+        padding: 13px 19px !important;
+      }
+
+      #axpLiveChat {
+        right: 14px !important;
+        bottom: 14px !important;
+      }
+    }
+
+    @media (max-width: 360px) {
+      .axp-sidebar,
+      #axpRightDrawer {
+        width: 50vw !important;
+        max-width: 50% !important;
+      }
+
+      .axp-side-link {
+        font-size: 10px !important;
+      }
+
+      #axpChatToggle {
+        padding: 11px 14px !important;
+        font-size: 12px !important;
+      }
+    }
+  </style>
+
+<style id="axp-aurora-theme">
+    :root {
+      color-scheme: light;
+      --axp-ink: #192f50;
+      --axp-body: #344b68;
+      --axp-muted: #687d98;
+      --axp-line: rgba(121, 151, 193, .25);
+      --axp-shadow: 0 15px 40px rgba(46, 73, 119, .10);
+      --axp-shell-ink: #162541;
+      --axp-shell-muted: #71809a;
+      --axp-shell-line: rgba(135, 157, 194, .24);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      max-width: 100%;
+      overflow-x: clip;
+      scroll-behavior: smooth;
+      scroll-padding-top: 86px;
+    }
+
+    body {
+      position: relative;
+      isolation: isolate;
+      margin: 0;
+      max-width: 100%;
+      min-height: 100vh;
+      padding: 0 0 1px 0 !important;
+      overflow-x: clip;
+      color: var(--axp-body) !important;
+      background: linear-gradient(132deg, #eaf6ff 0%, #f3efff 43%, #e8fbf7 76%, #f5f9ff 100%) !important;
+      background-attachment: fixed !important;
+      font-family: "Plus Jakarta Sans", Inter, system-ui, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      animation: axpPageIn .22s ease-out;
+    }
+
+    @keyframes axpPageIn {
+      from { opacity: .88; transform: translateY(3px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    body:before {
+      content: "";
+      position: fixed;
+      z-index: -1;
+      inset: -18%;
+      pointer-events: none;
+      background:
+        radial-gradient(ellipse at 12% 18%, rgba(78, 183, 255, .28), transparent 36%),
+        radial-gradient(ellipse at 84% 14%, rgba(169, 126, 255, .25), transparent 34%),
+        radial-gradient(ellipse at 56% 84%, rgba(75, 218, 185, .24), transparent 38%),
+        conic-gradient(from 135deg at 48% 52%, rgba(94, 187, 255, .08), rgba(167, 131, 255, .1), rgba(77, 218, 188, .1), rgba(94, 187, 255, .08));
+      filter: blur(42px);
+      animation: axpAuroraFlow 25s ease-in-out infinite alternate;
+    }
+
+    @keyframes axpAuroraFlow {
+      0% { transform: translate3d(-1.5%, 1%, 0) rotate(-3deg) scale(.98); }
+      100% { transform: translate3d(1.5%, -1%, 0) rotate(5deg) scale(1.04); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      body:before, body { animation: none !important; }
+      html { scroll-behavior: auto; }
+    }
+
+    /* TOPBAR HEADER (IDENTIK DASHBOARD) */
+    .axp-topbar {
+      position: sticky !important;
+      top: 0 !important;
+      z-index: 9000 !important;
+      width: 100% !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: space-between !important;
+      gap: 16px !important;
+      min-height: 78px !important;
+      padding: 12px clamp(16px, 3vw, 32px) !important;
+      margin: 0 !important;
+      background: rgba(255, 255, 255, .82) !important;
+      border: 0 !important;
+      border-bottom: 1px solid rgba(130, 155, 196, .22) !important;
+      box-shadow: 0 8px 26px rgba(44, 67, 111, .07) !important;
+      backdrop-filter: blur(20px) !important;
+      -webkit-backdrop-filter: blur(20px) !important;
+    }
+
+    .axp-top-brand {
+      display: inline-flex !important;
+      align-items: center !important;
+      gap: 11px !important;
+      min-width: 0 !important;
+      text-decoration: none !important;
+      color: #1c3151 !important;
+      font-size: 19px !important;
+      font-weight: 900 !important;
+      letter-spacing: -.04em !important;
+    }
+
+    .axp-top-mark {
+      display: grid;
+      place-items: center;
+      flex: 0 0 40px;
+      width: 40px;
+      height: 40px;
+      border-radius: 13px;
+      background: linear-gradient(135deg, #7165e9, #3bbdce);
+      color: #fff;
+      font-size: 21px;
+      font-weight: 950;
+      box-shadow: 0 8px 20px rgba(91, 105, 214, .24);
+    }
+
+    .axp-top-wordmark b {
+      color: #248eaa !important;
+    }
+
+    .axp-menu-toggle {
+      position: relative !important;
+      inset: auto 0 auto auto !important;
+      transform: none !important;
+      z-index: 9002 !important;
+      flex: 0 0 46px !important;
+      width: 46px !important;
+      height: 46px !important;
+      min-width: 46px !important;
+      margin-left: auto !important;
+      border: 1px solid rgba(124, 150, 192, .3) !important;
+      border-radius: 15px !important;
+      background: #fff !important;
+      color: #263c5a !important;
+      box-shadow: 0 7px 20px rgba(40, 65, 109, .1) !important;
+      display: flex !important;
+      flex-direction: column !important;
+      align-items: center !important;
+      justify-content: center !important;
+      gap: 5px !important;
+      cursor: pointer !important;
+    }
+
+    .axp-menu-toggle span {
+      display: block !important;
+      width: 19px !important;
+      height: 2px !important;
+      border-radius: 4px !important;
+      background: currentColor !important;
+    }
+
+    /* RIGHT DRAWER NAVIGATION (IDENTIK DASHBOARD) */
+    .axp-sidebar,
+    #axpRightDrawer {
+      position: fixed !important;
+      inset: 0 0 0 auto !important;
+      left: auto !important;
+      right: 0 !important;
+      top: 0 !important;
+      bottom: 0 !important;
+      width: 50vw !important;
+      max-width: 50% !important;
+      min-width: 0 !important;
+      height: 100vh !important;
+      height: 100dvh !important;
+      max-height: 100dvh !important;
+      z-index: 1000001 !important;
+      display: flex !important;
+      flex-direction: column !important;
+      gap: 0 !important;
+      margin: 0 !important;
+      padding: calc(18px + env(safe-area-inset-top)) clamp(13px, 2.2vw, 25px) calc(20px + env(safe-area-inset-bottom)) !important;
+      overflow-x: hidden !important;
+      overflow-y: auto !important;
+      overscroll-behavior: contain !important;
+      border: 0 !important;
+      border-left: 1px solid rgba(128, 151, 194, .28) !important;
+      border-radius: 0 !important;
+      background: linear-gradient(155deg, rgba(250, 253, 255, .985), rgba(241, 247, 255, .985) 52%, rgba(235, 252, 249, .985)) !important;
+      box-shadow: -22px 0 66px rgba(20, 38, 73, .2) !important;
+      backdrop-filter: blur(24px) !important;
+      transform: translate3d(105%, 0, 0) !important;
+      visibility: hidden !important;
+      transition: transform .3s cubic-bezier(.2, .8, .2, 1), visibility .3s !important;
+    }
+
+    body.axp-sidebar-open .axp-sidebar,
+    body.axp-sidebar-open #axpRightDrawer {
+      transform: translate3d(0, 0, 0) !important;
+      visibility: visible !important;
+    }
+
+    .axp-sidebar-scrim,
+    #axpDrawerScrim {
+      position: fixed !important;
+      inset: 0 !important;
+      z-index: 1000000 !important;
+      display: block !important;
+      width: 100vw !important;
+      height: 100vh !important;
+      height: 100dvh !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      border: 0 !important;
+      border-radius: 0 !important;
+      background: rgba(17, 31, 56, .42) !important;
+      backdrop-filter: blur(3px) !important;
+      opacity: 0 !important;
+      visibility: hidden !important;
+      pointer-events: none !important;
+      transition: opacity .24s, visibility .24s !important;
+    }
+
+    body.axp-sidebar-open .axp-sidebar-scrim,
+    body.axp-sidebar-open #axpDrawerScrim {
+      opacity: 1 !important;
+      visibility: visible !important;
+      pointer-events: auto !important;
+    }
+
+    .axp-menu-lock {
+      overflow: hidden !important;
+    }
+
+    .axp-drawer-top {
+      display: flex !important;
+      align-items: center !important;
+      justify-content: space-between !important;
+      gap: 10px !important;
+      padding: 3px 0 18px !important;
+      border-bottom: 1px solid rgba(126, 151, 190, .22) !important;
+    }
+
+    .axp-drawer-title {
+      display: flex !important;
+      align-items: center !important;
+      gap: 9px !important;
+      min-width: 0;
+      color: #223957 !important;
+      font-size: 14px !important;
+      font-weight: 850 !important;
+    }
+
+    .axp-drawer-title b {
+      display: block;
+      margin-top: 3px;
+      color: #288da4 !important;
+      font-size: 10px !important;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+
+    .axp-sidebar .axp-drawer-close {
+      position: relative !important;
+      inset: auto !important;
+      flex: 0 0 38px !important;
+      width: 38px !important;
+      height: 38px !important;
+      display: grid !important;
+      place-items: center !important;
+      padding: 0 !important;
+      border: 1px solid rgba(125, 149, 188, .25) !important;
+      border-radius: 12px !important;
+      background: #fff !important;
+      color: #344963 !important;
+      font-size: 24px !important;
+      line-height: 1 !important;
+      cursor: pointer !important;
+      box-shadow: 0 4px 14px rgba(40, 65, 110, .07) !important;
+    }
+
+    .axp-drawer-nav {
+      display: grid !important;
+      gap: 6px !important;
+      width: 100% !important;
+      margin: 0 !important;
+      padding: 18px 0 14px !important;
+    }
+
+    .axp-side-link {
+      display: flex !important;
+      align-items: center !important;
+      gap: 9px !important;
+      width: 100% !important;
+      min-width: 0 !important;
+      min-height: 48px !important;
+      margin: 0 !important;
+      padding: 8px 9px !important;
+      border: 1px solid transparent !important;
+      border-radius: 13px !important;
+      color: #405571 !important;
+      font-size: 13px !important;
+      font-weight: 760 !important;
+      text-decoration: none !important;
+      overflow-wrap: anywhere !important;
+    }
+
+    .axp-side-link:hover,
+    .axp-side-link.is-active {
+      background: linear-gradient(100deg, rgba(118, 139, 235, .12), rgba(70, 194, 194, .12)) !important;
+      border-color: rgba(119, 145, 205, .2) !important;
+      color: #4053a1 !important;
+    }
+
+    .axp-nav-icon {
+      flex: 0 0 30px !important;
+      width: 30px !important;
+      height: 30px !important;
+      display: grid !important;
+      place-items: center !important;
+      border-radius: 10px !important;
+      background: #edf2ff !important;
+      color: #6262c7 !important;
+      font-size: 17px !important;
+    }
+
+    .axp-nav-arrow {
+      margin-left: auto !important;
+      color: #91a0b5 !important;
+      font-size: 20px !important;
+    }
+
+    .axp-drawer-bottom {
+      display: flex !important;
+      align-items: center !important;
+      gap: 8px !important;
+      margin-top: auto !important;
+      padding-top: 16px !important;
+      color: #7c8ba2 !important;
+      font-size: 10px !important;
+      font-weight: 750 !important;
+    }
+
+    .axp-online-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #28bd96;
+      box-shadow: 0 0 0 4px rgba(40, 189, 150, .12);
+    }
+
+    /* SEARCHABLE LANGUAGE SELECTOR */
+    .axp-language {
+      width: 100% !important;
+      margin: 6px 0 0 !important;
+      padding: 13px !important;
+      border: 1px solid rgba(126, 151, 190, .24) !important;
+      border-radius: 17px !important;
+      background: linear-gradient(135deg, rgba(234, 243, 255, .92), rgba(235, 252, 248, .94)) !important;
+      color: #314863 !important;
+    }
+
+    .axp-language-heading {
+      display: flex !important;
+      align-items: center !important;
+      gap: 9px !important;
+      margin-bottom: 10px !important;
+      color: #263d5c !important;
+    }
+
+    .axp-language-heading b {
+      display: block;
+      color: #263d5c !important;
+      font-size: 13px !important;
+    }
+
+    .axp-language-heading small {
+      display: block;
+      color: #71839d !important;
+      font-size: 10px !important;
+      margin-top: 2px;
+    }
+
+    .axp-language-search {
+      display: block !important;
+      width: 100% !important;
+      min-height: 40px !important;
+      margin: 0 0 8px !important;
+      padding: 9px 11px !important;
+      border: 1px solid rgba(126, 151, 190, .34) !important;
+      border-radius: 11px !important;
+      background: #fff !important;
+      color: #263d5c !important;
+      font-size: 12px !important;
+      font-weight: 600 !important;
+    }
+
+    .axp-language-active {
+      display: flex !important;
+      align-items: center !important;
+      gap: 8px !important;
+      min-height: 43px !important;
+      margin: 0 0 8px !important;
+      padding: 9px 11px !important;
+      border: 1px solid rgba(98, 164, 167, .28) !important;
+      border-radius: 11px !important;
+      background: rgba(255, 255, 255, .76) !important;
+      color: #526782 !important;
+      font-size: 11px !important;
+      line-height: 1.4 !important;
+    }
+
+    .axp-language-active strong {
+      color: #203b5d !important;
+      font-size: 12px !important;
+    }
+
+    #google_translate_element {
+      display: block !important;
+      min-height: 42px !important;
+    }
+
+    #google_translate_element .goog-te-gadget {
+      font-size: 0 !important;
+      color: transparent !important;
+    }
+
+    #google_translate_element .goog-te-gadget span,
+    #google_translate_element .goog-logo-link {
+      display: none !important;
+    }
+
+    #google_translate_element .goog-te-combo {
+      display: none !important;
+    }
+
+    #google_translate_element .neo-select-shell {
+      display: block !important;
+      width: 100% !important;
+    }
+
+    #google_translate_element .neo-select-trigger {
+      display: flex !important;
+      width: 100% !important;
+      min-height: 42px !important;
+      align-items: center !important;
+      justify-content: space-between !important;
+      gap: 10px !important;
+      padding: 9px 11px !important;
+      border: 1px solid rgba(126, 151, 190, .34) !important;
+      border-radius: 11px !important;
+      background: #fff !important;
+      color: #263d5c !important;
+      box-shadow: 0 3px 10px rgba(50, 80, 130, .045) !important;
+      font-size: 12px !important;
+      font-weight: 700 !important;
+      cursor: pointer !important;
+    }
+
+    #google_translate_element .neo-select-trigger-label {
+      color: #263d5c !important;
+      text-align: left !important;
+    }
+
+    #google_translate_element .neo-select-trigger-arrow {
+      display: inline-grid;
+      place-items: center;
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      background: #eef3ff !important;
+      color: #536bb2 !important;
+      font-size: 12px;
+    }
+
+    .neo-select-native {
+      position: absolute !important;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0 !important;
+      pointer-events: none !important;
+    }
+
+    .neo-select-portal-menu {
+      position: fixed !important;
+      z-index: 2000002 !important;
+      display: flex !important;
+      flex-direction: column !important;
+      gap: 6px !important;
+      padding: 14px !important;
+      max-height: min(64dvh, 620px) !important;
+      overflow-y: auto !important;
+      background: linear-gradient(145deg, #fbfdff, #f1f7ff 55%, #edfffb) !important;
+      border: 1px solid rgba(126, 151, 190, .28) !important;
+      border-radius: 18px 18px 0 0 !important;
+      box-shadow: 0 -18px 50px rgba(25, 48, 88, .18) !important;
+    }
+
+    .neo-select-portal-menu[hidden],
+    .axp-select-backdrop[hidden] {
+      display: none !important;
+    }
+
+    .neo-select-option {
+      min-height: 43px !important;
+      padding: 10px 12px !important;
+      border: 1px solid rgba(126, 151, 190, .2) !important;
+      border-radius: 11px !important;
+      background: #fff !important;
+      color: #263d5c !important;
+      font-size: 13px !important;
+      font-weight: 700 !important;
+      text-align: left !important;
+      cursor: pointer !important;
+    }
+
+    .neo-select-option[aria-selected=true] {
+      border-color: rgba(81, 145, 213, .38) !important;
+      background: #e9f3ff !important;
+      color: #203f68 !important;
+    }
+
+    .axp-select-backdrop {
+      position: fixed !important;
+      inset: 0 !important;
+      z-index: 2000001 !important;
+      background: rgba(17, 31, 56, .42) !important;
+      backdrop-filter: blur(3px) !important;
+    }
+
+    .axp-language > p {
+      margin: 8px 0 0 !important;
+      color: #788aa2 !important;
+      font-size: 10px !important;
+      line-height: 1.5 !important;
+    }
+
+    .goog-te-banner-frame,
+    .goog-te-balloon-frame,
+    body > .skiptranslate {
+      display: none !important;
+    }
+
+    /* AURORA GLASS CARDS & QRIS COMPONENTS */
+    .aurora-glass-card {
+      background: linear-gradient(145deg, rgba(255, 255, 255, .94), rgba(239, 247, 255, .89));
+      border: 1px solid rgba(133, 159, 201, .30);
+      border-radius: 24px;
+      box-shadow: var(--axp-shadow), 0 2px 8px rgba(255, 255, 255, .7) inset;
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+    }
+
+    .aurora-sub-box {
+      background: rgba(246, 250, 255, .88);
+      border: 1px solid rgba(133, 159, 201, .26);
+      border-radius: 16px;
+    }
+
+    .aurora-input {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 13px;
+      border: 1px solid rgba(126, 153, 193, .42);
+      background: rgba(255, 255, 255, .96);
+      color: #192f50;
+      font-size: 13.5px;
+      font-weight: 700;
+      transition: border-color .16s ease, box-shadow .16s ease;
+    }
+
+    .aurora-input:focus {
+      outline: none;
+      border-color: #3b82f6;
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, .16);
+    }
+
+    .aurora-btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 13px 18px;
+      border: 0;
+      border-radius: 14px;
+      background: linear-gradient(110deg, #2563eb, #14969c);
+      color: #fff;
+      font-weight: 850;
+      font-size: 13px;
+      box-shadow: 0 10px 24px rgba(37, 99, 235, .22);
+      cursor: pointer;
+      transition: transform .15s ease, filter .15s ease;
+    }
+
+    .aurora-btn-primary:hover:not(:disabled) {
+      transform: translateY(-1px);
+      filter: brightness(1.03);
+    }
+
+    .aurora-btn-primary:disabled {
+      opacity: .6;
+      cursor: not-allowed;
+    }
+
+    .aurora-btn-mint {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 13px 18px;
+      border: 1px solid rgba(13, 148, 136, .25);
+      border-radius: 14px;
+      background: linear-gradient(110deg, #10b981, #0d9488);
+      color: #fff;
+      font-weight: 850;
+      font-size: 13px;
+      box-shadow: 0 10px 24px rgba(16, 185, 129, .22);
+      cursor: pointer;
+      transition: transform .15s ease, filter .15s ease;
+    }
+
+    .aurora-btn-mint:hover:not(:disabled) {
+      transform: translateY(-1px);
+      filter: brightness(1.03);
+    }
+
+    .aurora-btn-mint:disabled {
+      opacity: .6;
+      cursor: not-allowed;
+    }
+
+    .aurora-btn-cyan {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 16px;
+      border: 1px solid rgba(56, 189, 248, .35);
+      border-radius: 14px;
+      background: linear-gradient(110deg, #e0f5ff, #dcfaf4);
+      color: #0f4c6c;
+      font-weight: 850;
+      font-size: 12.5px;
+      box-shadow: 0 6px 16px rgba(37, 99, 235, .08);
+      cursor: pointer;
+      transition: transform .15s ease, background .15s ease;
+    }
+
+    .aurora-btn-cyan:hover:not(:disabled) {
+      transform: translateY(-1px);
+      background: linear-gradient(110deg, #d2f0ff, #cef6ee);
+    }
+
+    .aurora-btn-danger {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 16px;
+      border: 1px solid rgba(244, 63, 94, .28);
+      border-radius: 14px;
+      background: linear-gradient(110deg, #fff1f3, #ffe4e8);
+      color: #be123c;
+      font-weight: 850;
+      font-size: 12.5px;
+      cursor: pointer;
+      transition: transform .15s ease, background .15s ease;
+    }
+
+    .aurora-btn-danger:hover:not(:disabled) {
+      transform: translateY(-1px);
+      background: #ffe0e5;
+    }
+
+    .expiry-chip {
+      padding: 6px 11px;
+      border-radius: 10px;
+      border: 1px solid rgba(126, 153, 193, .32);
+      background: #fff;
+      color: #344b68;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all .14s ease;
+    }
+
+    .expiry-chip.active,
+    .expiry-chip:hover {
+      background: linear-gradient(100deg, #e6f0ff, #e3fbf5);
+      border-color: #3b82f6;
+      color: #1d4ed8;
+    }
+
+    /* DISCONNECTED STATE PANEL (IDENTIK DASHBOARD) */
+    .merchant-connect-panel {
+      padding: 24px;
+      border: 1px solid rgba(133, 159, 201, .32);
+      border-radius: 24px;
+      background: linear-gradient(145deg, rgba(255, 255, 255, .95), rgba(240, 247, 255, .90));
+      box-shadow: var(--axp-shadow);
+    }
+
+    .connect-icon {
+      display: grid;
+      place-items: center;
+      flex: none;
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      background: #fff2df;
+      color: #d97706;
+      font-size: 22px;
+      font-weight: 900;
+    }
+
+    .merchant-connect-panel ol {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      padding: 0;
+      margin: 20px 0;
+      list-style: none;
+      counter-reset: step;
+    }
+
+    .merchant-connect-panel li {
+      counter-increment: step;
+      background: #f6f9fd;
+      border: 1px solid #e4edf7;
+      border-radius: 15px;
+      padding: 14px;
+      font-size: 12px;
+      color: #192f50;
+    }
+
+    .merchant-connect-panel li:before {
+      content: counter(step);
+      display: grid;
+      place-items: center;
+      width: 24px;
+      height: 24px;
+      border-radius: 8px;
+      background: #e3edff;
+      color: #2563eb;
+      font-weight: 900;
+      margin-bottom: 9px;
+    }
+
+    .merchant-connect-panel li span {
+      display: block;
+      color: #64748b;
+      margin-top: 4px;
+      line-height: 1.5;
+      font-size: 11.5px;
+    }
+
+    /* QRIS INVOICE CARD (SESUAI GAMBAR DENGAN STYLE AURORA) */
+    .qris-aurora-sheet {
+      border-radius: 26px;
+      overflow: hidden;
+      background: linear-gradient(155deg, rgba(255, 255, 255, .97), rgba(241, 248, 255, .94));
+      border: 1px solid rgba(133, 159, 201, .34);
+      box-shadow: 0 22px 54px rgba(32, 60, 108, .13);
+    }
+
+    .qris-sheet-topbar {
+      padding: 14px 20px;
+      background: linear-gradient(100deg, rgba(232, 243, 255, .95), rgba(232, 251, 246, .95));
+      border-bottom: 1px solid rgba(133, 159, 201, .24);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .qris-inner-frame {
+      border-radius: 20px;
+      overflow: hidden;
+      border: 1px solid rgba(133, 159, 201, .32);
+      background: #ffffff;
+      box-shadow: 0 12px 30px rgba(35, 63, 104, .08);
+    }
+
+    .qris-merchant-bar {
+      padding: 12px 16px;
+      background: linear-gradient(125deg, #16325c, #24569e 58%, #138288);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .qris-code-box {
+      padding: 16px;
+      border-radius: 18px;
+      border: 1px solid rgba(133, 159, 201, .32);
+      background: #ffffff;
+      box-shadow: 0 8px 22px rgba(34, 57, 92, .07);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 242px;
+      min-height: 242px;
+    }
+
+    .provider-pill {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 6px;
+      border-radius: 11px;
+      background: #ffffff;
+      border: 1px solid rgba(133, 159, 201, .28);
+      box-shadow: 0 3px 10px rgba(35, 63, 104, .05);
+      font-size: 11px;
+      font-weight: 850;
+      white-space: nowrap;
+    }
+
+    .provider-dot {
+      width: 16px;
+      height: 16px;
+      border-radius: 5px;
+      display: inline-grid;
+      place-items: center;
+      color: #fff;
+      font-size: 9px;
+      font-weight: 900;
+      flex-shrink: 0;
+    }
+
+    /* FOOTER (IDENTIK DASHBOARD) */
+    .gp-footer {
+      display: block !important;
+      width: min(1240px, calc(100% - 32px)) !important;
+      max-width: 1240px !important;
+      margin: 48px auto 96px !important;
+      padding: 0 !important;
+      border: 1px solid rgba(132, 157, 199, .25) !important;
+      border-radius: 23px !important;
+      background: rgba(255, 255, 255, .84) !important;
+      color: #455a75 !important;
+      box-shadow: 0 16px 42px rgba(46, 72, 116, .09) !important;
+      backdrop-filter: blur(18px) !important;
+      overflow: hidden !important;
+    }
+
+    .gp-footer-inner {
+      width: 100% !important;
+      max-width: none !important;
+      margin: 0 !important;
+    }
+
+    .gp-footer-top {
+      display: grid !important;
+      grid-template-columns: minmax(0, 1.7fr) minmax(130px, .65fr) minmax(150px, .8fr) !important;
+      align-items: start !important;
+      gap: 28px !important;
+      padding: 28px 30px 24px !important;
+    }
+
+    .gp-footer-about {
+      min-width: 0 !important;
+    }
+
+    .gp-footer-brand {
+      display: flex !important;
+      align-items: center !important;
+      gap: 10px !important;
+      color: #1e3557 !important;
+      font-size: 17px !important;
+      font-weight: 900 !important;
+    }
+
+    .gp-footer-mark {
+      display: inline-grid !important;
+      place-items: center !important;
+      width: 36px !important;
+      height: 36px !important;
+      border-radius: 12px !important;
+      background: linear-gradient(135deg, #6c8bf0, #43c6c4) !important;
+      color: #fff !important;
+      font-weight: 950 !important;
+      box-shadow: 0 7px 18px rgba(95, 129, 221, .2) !important;
+    }
+
+    .gp-footer p {
+      max-width: 430px !important;
+      margin: 13px 0 14px !important;
+      color: #647791 !important;
+      font-size: 12px !important;
+      line-height: 1.75 !important;
+    }
+
+    .gp-socials {
+      display: flex !important;
+      align-items: center !important;
+      flex-wrap: wrap !important;
+      gap: 8px !important;
+    }
+
+    .gp-socials a {
+      display: grid !important;
+      place-items: center !important;
+      width: 34px !important;
+      height: 34px !important;
+      border: 1px solid rgba(126, 151, 190, .22) !important;
+      border-radius: 11px !important;
+      background: linear-gradient(135deg, #f4f7ff, #eaf8f7) !important;
+      color: #506b9e !important;
+      text-decoration: none !important;
+      transition: transform .15s ease, box-shadow .15s ease;
+    }
+
+    .gp-socials a:hover {
+      background: #ffffff !important;
+      color: #2563eb !important;
+      transform: translateY(-2px);
+      box-shadow: 0 6px 14px rgba(37, 99, 235, 0.14);
+    }
+
+    .gp-socials svg {
+      display: block !important;
+      width: 18px !important;
+      height: 18px !important;
+      fill: currentColor !important;
+      stroke: none !important;
+    }
+
+    .gp-footer-column {
+      display: flex !important;
+      flex-direction: column !important;
+      align-items: flex-start !important;
+      gap: 10px !important;
+      min-width: 0 !important;
+    }
+
+    .gp-footer-column strong {
+      margin: 2px 0 5px !important;
+      color: #263e5e !important;
+      font-size: 10px !important;
+      font-weight: 900 !important;
+      letter-spacing: .12em !important;
+    }
+
+    .gp-footer-column a {
+      display: block !important;
+      color: #60748e !important;
+      font-size: 12px !important;
+      line-height: 1.45 !important;
+      font-weight: 650 !important;
+      text-decoration: none !important;
+      overflow-wrap: anywhere !important;
+    }
+
+    .gp-footer-column a:hover {
+      color: #367eaa !important;
+    }
+
+    .gp-footer-bottom {
+      display: flex !important;
+      align-items: center !important;
+      justify-content: space-between !important;
+      gap: 10px 24px !important;
+      flex-wrap: wrap !important;
+      padding: 15px 30px !important;
+      border-top: 1px solid rgba(132, 157, 199, .18) !important;
+      background: rgba(237, 245, 255, .64) !important;
+      color: #7789a0 !important;
+      font-size: 10px !important;
+      line-height: 1.6 !important;
+    }
+
+    /* LIVE CHAT WHATSAPP STYLE (IDENTIK DASHBOARD) */
+    #axpLiveChat {
+      position: fixed !important;
+      right: 20px !important;
+      bottom: 20px !important;
+      z-index: 9999 !important;
+      color: #243a59 !important;
+      font-family: inherit !important;
+    }
+
+    #axpChatToggle {
+      border: 1px solid rgba(255, 255, 255, .45) !important;
+      border-radius: 999px !important;
+      padding: 13px 18px !important;
+      background: linear-gradient(115deg, #3f9bd0, #776bd4) !important;
+      color: #fff !important;
+      font-weight: 850 !important;
+      font-size: 13px !important;
+      box-shadow: 0 12px 32px rgba(67, 103, 174, .28) !important;
+      cursor: pointer;
+    }
+
+    #axpChatPanel {
+      display: none;
+      position: absolute !important;
+      right: 0 !important;
+      bottom: 64px !important;
+      width: min(370px, calc(100vw - 32px)) !important;
+      height: min(560px, 70vh) !important;
+      border: 1px solid rgba(125, 151, 193, .28) !important;
+      border-radius: 22px !important;
+      background: linear-gradient(150deg, rgba(255, 255, 255, .98), rgba(237, 246, 255, .98)) !important;
+      color: #263d5c !important;
+      box-shadow: 0 24px 65px rgba(28, 49, 87, .22) !important;
+      overflow: hidden !important;
+      backdrop-filter: blur(20px) !important;
+    }
+
+    #axpChatPanel.open {
+      display: flex !important;
+      flex-direction: column !important;
+    }
+
+    .axp-chat-head {
+      display: flex !important;
+      align-items: center !important;
+      justify-content: space-between !important;
+      gap: 10px !important;
+      padding: 14px 16px !important;
+      background: linear-gradient(110deg, #4b9ed1, #8274d9) !important;
+      color: #fff !important;
+      font-weight: 850 !important;
+    }
+
+    .axp-chat-head button {
+      color: #fff !important;
+      background: rgba(255, 255, 255, .18) !important;
+      border: 1px solid rgba(255, 255, 255, .25) !important;
+      border-radius: 9px !important;
+      min-width: 30px;
+      min-height: 30px;
+      cursor: pointer;
+    }
+
+    .axp-chat-body {
+      display: flex !important;
+      flex: 1 !important;
+      flex-direction: column !important;
+      gap: 10px !important;
+      padding: 14px !important;
+      overflow: auto !important;
+      color: #344b68 !important;
+      background: linear-gradient(180deg, rgba(238, 245, 252, .72), rgba(232, 247, 243, .65)) !important;
+    }
+
+    .axp-chat-msg {
+      max-width: 84% !important;
+      padding: 10px 13px !important;
+      border: 1px solid rgba(126, 151, 190, .18) !important;
+      border-radius: 16px 16px 16px 4px !important;
+      background: #fff !important;
+      color: #314966 !important;
+      overflow-wrap: anywhere !important;
+      box-shadow: 0 3px 10px rgba(44, 70, 111, .06) !important;
+      font-size: 13px !important;
+      line-height: 1.5 !important;
+    }
+
+    .axp-chat-msg.mine {
+      align-self: flex-end !important;
+      border-radius: 16px 16px 4px 16px !important;
+      background: linear-gradient(135deg, #00a884, #0d9488) !important;
+      color: #fff !important;
+      border-color: transparent !important;
+    }
+
+    .axp-chat-msg small {
+      display: block !important;
+      margin-top: 4px !important;
+      color: #71839b !important;
+      font-size: 10px !important;
+      text-align: right !important;
+    }
+
+    .axp-chat-msg.mine small {
+      color: rgba(255, 255, 255, .86) !important;
+    }
+
+    .axp-chat-msg img {
+      display: block !important;
+      max-width: 100% !important;
+      max-height: 180px !important;
+      margin-bottom: 6px !important;
+      border-radius: 10px !important;
+    }
+
+    .axp-chat-quick {
+      display: flex !important;
+      flex-wrap: wrap !important;
+      gap: 6px !important;
+      padding: 8px 12px !important;
+      background: rgba(255, 255, 255, .65) !important;
+      border-top: 1px solid rgba(126, 151, 190, .14) !important;
+    }
+
+    .axp-chat-quick button {
+      border: 1px solid rgba(97, 151, 202, .25) !important;
+      border-radius: 20px !important;
+      padding: 5px 10px !important;
+      background: #edf5ff !important;
+      color: #365b80 !important;
+      font-size: 11px !important;
+      font-weight: 700 !important;
+      cursor: pointer;
+    }
+
+    .axp-chat-compose {
+      display: flex !important;
+      align-items: center !important;
+      gap: 8px !important;
+      padding: 9px 11px !important;
+      border-top: 1px solid rgba(126, 151, 190, .2) !important;
+      background: #f0f4f9 !important;
+    }
+
+    .axp-wa-input-pill {
+      display: flex !important;
+      align-items: center !important;
+      flex: 1 !important;
+      min-width: 0 !important;
+      background: #ffffff !important;
+      border: 1px solid rgba(126, 151, 190, .28) !important;
+      border-radius: 9999px !important;
+      padding: 3px 6px 3px 14px !important;
+      box-shadow: 0 2px 6px rgba(24, 45, 80, .05) !important;
+    }
+
+    .axp-wa-input-pill #axpChatText {
+      min-width: 0 !important;
+      flex: 1 !important;
+      border: 0 !important;
+      outline: none !important;
+      box-shadow: none !important;
+      background: transparent !important;
+      padding: 7px 6px 7px 0 !important;
+      font-size: 13px !important;
+      color: #1e3352 !important;
+    }
+
+    .axp-wa-attach-btn {
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      flex: 0 0 34px !important;
+      width: 34px !important;
+      height: 34px !important;
+      border-radius: 50% !important;
+      color: #54656f !important;
+      background: transparent !important;
+      cursor: pointer !important;
+    }
+
+    .axp-wa-attach-btn:hover {
+      background: #eef3f9 !important;
+      color: #00a884 !important;
+    }
+
+    .axp-wa-send-btn {
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      flex: 0 0 42px !important;
+      width: 42px !important;
+      height: 42px !important;
+      padding: 0 !important;
+      border: 0 !important;
+      border-radius: 50% !important;
+      background: linear-gradient(135deg, #00a884, #087653) !important;
+      color: #ffffff !important;
+      box-shadow: 0 4px 12px rgba(0, 168, 132, .32) !important;
+      cursor: pointer !important;
+    }
+
+    .axp-wa-send-btn:disabled {
+      opacity: 0.6 !important;
+      cursor: not-allowed !important;
+    }
+
+    #axpChatPreview {
+      max-height: 84px !important;
+      padding: 6px 12px !important;
+      background: #f0f4f9 !important;
+    }
+
+    #axpChatPreview:empty {
+      display: none !important;
+    }
+
+    #axpChatPreview img {
+      height: 68px !important;
+      border-radius: 10px !important;
+      border: 1px solid rgba(126, 151, 190, .3) !important;
+    }
+
+    @media (max-width: 700px) {
+      .axp-topbar { min-height: 66px !important; padding: 9px 15px !important; }
+      .axp-menu-toggle { flex-basis: 43px !important; width: 43px !important; height: 43px !important; }
+      .axp-sidebar, #axpRightDrawer { width: 50vw !important; max-width: 50% !important; padding-left: 11px !important; padding-right: 11px !important; }
+      .axp-drawer-title { font-size: 12px !important; }
+      .axp-side-link { min-height: 45px !important; gap: 6px !important; padding: 7px 5px !important; font-size: 11px !important; }
+      .axp-nav-icon { flex-basis: 27px !important; width: 27px !important; height: 27px !important; font-size: 15px !important; }
+      .axp-language { padding: 10px !important; }
+      .axp-language-heading .axp-nav-icon { display: none !important; }
+      .axp-language-search { padding: 8px !important; font-size: 10px !important; }
+      .axp-language-active { padding: 8px !important; font-size: 9px !important; }
+      .merchant-connect-panel ol { grid-template-columns: 1fr; }
+      .gp-footer { width: calc(100% - 24px) !important; margin: 34px 12px 88px !important; border-radius: 19px !important; }
+      .gp-footer-top { grid-template-columns: 1fr 1fr !important; gap: 20px 14px !important; padding: 19px !important; }
+      .gp-footer-about { grid-column: 1 / -1 !important; }
+      .gp-footer-column a { font-size: 11px !important; }
+      .gp-footer-bottom { flex-direction: column !important; align-items: flex-start !important; padding: 13px 19px !important; }
+      #axpLiveChat { right: 14px !important; bottom: 14px !important; }
+    }
+  </style>
+<style id="axp-global-ui-fixes">
+  .goog-te-banner-frame,.goog-te-balloon-frame,body>.skiptranslate{display:none!important}
+  body{top:0!important}
+  #google_translate_element{display:block!important;min-height:42px!important}
+  #google_translate_element .goog-te-gadget{font-size:0!important;color:transparent!important}
+  #google_translate_element .goog-te-gadget span,#google_translate_element .goog-logo-link{display:none!important}
+  #google_translate_element select.goog-te-combo,.axp-native-translate-select{display:none!important;visibility:hidden!important;position:absolute!important;width:1px!important;height:1px!important;opacity:0!important;pointer-events:none!important}
+  .axp-language-picker{position:relative;width:100%;min-width:0}
+  .axp-language-trigger{width:100%;min-height:44px;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border:1px solid rgba(126,151,190,.34);border-radius:12px;background:#fff;color:#263d5c;font:800 12px/1.35 inherit;cursor:pointer;box-shadow:0 3px 10px rgba(50,80,130,.05)}
+  .axp-language-trigger-current{display:flex;align-items:center;gap:9px;min-width:0;text-align:left}
+  .axp-language-trigger-flag{font-size:19px;line-height:1}
+  .axp-language-trigger-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .axp-language-trigger>svg{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:2;transition:transform .15s}
+  .axp-language-trigger[aria-expanded=true]>svg{transform:rotate(180deg)}
+  .axp-language-popover{position:absolute;left:0;right:0;top:calc(100% + 8px);z-index:2000005;display:flex;flex-direction:column;gap:9px;padding:11px;border:1px solid rgba(126,151,190,.3);border-radius:15px;background:linear-gradient(145deg,#fbfdff,#f1f7ff 55%,#edfffb);box-shadow:0 16px 44px rgba(25,48,88,.2);max-height:min(62dvh,480px)}
+  .axp-language-popover[hidden]{display:none!important}
+  .axp-language-search{display:block;width:100%;min-height:40px;margin:0;padding:9px 11px;border:1px solid rgba(126,151,190,.34);border-radius:10px;background:#fff;color:#263d5c;font:600 12px inherit;outline:none}
+  .axp-language-search:focus{border-color:#6d9ee5;box-shadow:0 0 0 3px rgba(83,145,224,.13)}
+  .axp-language-options{display:flex;flex-direction:column;gap:5px;overflow:auto;overscroll-behavior:contain}
+  .axp-language-option{width:100%;min-height:39px;display:flex;align-items:center;gap:9px;padding:8px 9px;border:1px solid transparent;border-radius:9px;background:#fff;color:#263d5c;text-align:left;font:650 12px/1.3 inherit;cursor:pointer}
+  .axp-language-option:hover,.axp-language-option[aria-selected=true]{border-color:rgba(81,145,213,.38);background:#e9f3ff}
+  .axp-language-option-flag{width:26px;flex:none;font-size:18px;text-align:center}
+  .axp-language-option-name{flex:1;min-width:0;overflow-wrap:anywhere}
+  .axp-language-option small{color:#8091a8;font-size:9px;font-weight:800;letter-spacing:.06em}
+  .axp-language-empty{margin:5px 3px;padding:12px;color:#74849b;font-size:11px;text-align:center}
+  .swal2-container{z-index:2147483000!important;padding:calc(env(safe-area-inset-top,0px) + 14px) 14px 14px!important}
+  .swal2-container.swal2-top-end,.swal2-container.swal2-top-right{align-items:flex-start!important;justify-content:flex-end!important}
+  .swal2-container.swal2-top-end .swal2-popup,.swal2-container.swal2-top-right .swal2-popup{margin-top:0!important}
+  .swal2-popup{z-index:2147483001!important}
+  .swal2-container .swal2-select,.swal2-container select{appearance:auto!important;position:static!important;opacity:1!important;pointer-events:auto!important}
+  .swal2-container .neo-select-shell{display:contents!important}
+  .swal2-container .neo-select-trigger,.swal2-container .neo-select-portal-menu{display:none!important}
+  .swal2-toast{max-width:min(420px,calc(100vw - 28px))!important;box-shadow:0 12px 32px rgba(18,35,65,.24)!important;border-radius:14px!important}
+  @media(max-width:700px){.axp-language-popover{max-height:min(56dvh,420px)}.swal2-container{padding:calc(env(safe-area-inset-top,0px) + 10px) 10px 10px!important}.swal2-toast{width:auto!important}}
+</style>
+<style id="axp-combined-workspace-style">
+  .axp-workspace-tabs{display:flex;gap:8px;padding-top:22px}
+  .axp-workspace-tab{min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:9px;flex:1;padding:10px 14px;border:1px solid rgba(126,151,190,.28);border-radius:13px;background:rgba(255,255,255,.8);color:#4b6383;font-size:12px;font-weight:850;box-shadow:0 5px 15px rgba(46,73,119,.06);cursor:pointer;transition:.16s}
+  .axp-workspace-tab svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  .axp-workspace-tab.is-active{color:#fff;border-color:#347dc4;background:linear-gradient(110deg,#288fc8,#536ed0);box-shadow:0 8px 20px rgba(50,117,196,.22)}
+  #consoleApiPanel[hidden],#qrisWorkspacePanel[hidden]{display:none!important}
+  #consoleApiPanel .neo-rect{border:1px solid rgba(126,151,190,.27)!important;border-radius:19px!important;background:rgba(255,255,255,.91)!important;box-shadow:0 13px 34px rgba(46,73,119,.09)!important;overflow:hidden!important}
+  #consoleApiPanel .neo-rect>div:first-child{background:linear-gradient(110deg,#eaf6ff,#eff0ff)!important;color:#21395c!important;border-bottom:1px solid rgba(126,151,190,.2)!important}
+  #consoleApiPanel .neo-rect>div:first-child h1,#consoleApiPanel .neo-rect>div:first-child span{color:#263d5c!important}
+  #consoleApiPanel .neo-rect>div:first-child .bg-black{background:#263d5c!important;color:#fff!important}
+  #consoleApiPanel input,#consoleApiPanel select,#consoleApiPanel textarea{border:1px solid rgba(126,151,190,.35)!important;border-radius:10px!important;background:#fff!important;color:#263d5c!important;min-width:0}
+  #consoleApiPanel .neo-btn-rect{border:1px solid rgba(70,119,188,.3)!important;border-radius:12px!important;background:linear-gradient(110deg,#3cadd2,#5e83d9)!important;color:#fff!important;box-shadow:0 7px 18px rgba(58,124,192,.18)!important;min-height:46px}
+  #consoleApiPanel .neo-btn-rect:hover{transform:translateY(-1px);box-shadow:0 10px 20px rgba(58,124,192,.24)!important}
+  #consoleApiPanel pre{border:1px solid rgba(126,151,190,.23)!important;border-radius:12px!important;background:#f5f8fd!important;color:#203a5d!important;white-space:pre-wrap;overflow-wrap:anywhere}
+  #consoleApiPanel .bg-neoBg{background:#f3f7fc!important}
+  #consoleApiPanel .bg-neoGreen,#consoleApiPanel .bg-neoCyan{background:#dff5f4!important;color:#175e66!important}
+  #consoleApiPanel .bg-neoYellow{background:#fff4cf!important;color:#6b5214!important}
+  #consoleApiPanel .text-neoYellow{color:#f4cf67!important}
+  #consoleApiPanel .axp-console-intro{margin-bottom:2px;padding:4px 0 8px}
+  #consoleApiPanel .axp-console-intro>span{color:#248eaa;font-size:10px;font-weight:900;letter-spacing:.16em}
+  #consoleApiPanel .axp-console-intro h1{margin-top:5px;color:#192f50;font-size:clamp(22px,4vw,30px);font-weight:950;letter-spacing:-.03em}
+  #consoleApiPanel .axp-console-intro p{margin-top:5px;color:#64748b;font-size:12px;line-height:1.65}
+  #consoleApiPanel #consoleQrContainer{padding:16px!important;background:#fff!important;border:1px solid #e5eaf2!important;border-radius:16px!important;box-shadow:0 4px 18px rgba(37,64,104,.06)}
+  @media(max-width:700px){.axp-workspace-tabs{padding-left:12px;padding-right:12px}.axp-workspace-tab{font-size:11px;padding:9px 7px}#consoleApiPanel{padding-top:16px}}
+</style>
+<style id="axp-customer-service-refresh">
+  /* Navigasi utama: ikon SVG konsisten di seluruh halaman */
+  .axp-side-link .axp-nav-icon {
+    display: grid !important;
+    place-items: center !important;
+    flex: 0 0 34px !important;
+    width: 34px !important;
+    height: 34px !important;
+    border-radius: 11px !important;
+    background: #edf4ff !important;
+    color: #2457ef !important;
+    font-size: 0 !important;
+  }
+  .axp-side-link .axp-nav-icon svg {
+    display: block !important;
+    width: 19px !important;
+    height: 19px !important;
+    fill: none !important;
+    stroke: currentColor !important;
+    stroke-width: 1.8 !important;
+    stroke-linecap: round !important;
+    stroke-linejoin: round !important;
+  }
+  .axp-side-link:hover .axp-nav-icon,
+  .axp-side-link.is-active .axp-nav-icon {
+    background: #e4edff !important;
+    color: #1748e8 !important;
+  }
+
+  /* Tombol pembuka customer service memakai ikon biru yang diberikan */
+  #axpLiveChat #axpChatToggle {
+    display: grid !important;
+    place-items: center !important;
+    width: 70px !important;
+    height: 70px !important;
+    min-width: 70px !important;
+    min-height: 70px !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    overflow: visible !important;
+    border: 0 !important;
+    border-radius: 50% !important;
+    background: transparent !important;
+    color: transparent !important;
+    box-shadow: none !important;
+    cursor: pointer !important;
+    line-height: 0 !important;
+    transition: transform .2s ease, filter .2s ease !important;
+  }
+  #axpLiveChat #axpChatToggle:hover {
+    transform: translateY(-3px) scale(1.04) !important;
+    filter: drop-shadow(0 9px 16px rgba(37, 83, 245, .24)) !important;
+  }
+  #axpLiveChat #axpChatToggle:focus-visible {
+    outline: 3px solid rgba(37, 83, 245, .3) !important;
+    outline-offset: 4px !important;
+  }
+  #axpLiveChat #axpChatToggle img {
+    display: block !important;
+    width: 70px !important;
+    height: 70px !important;
+    max-width: none !important;
+    object-fit: contain !important;
+    pointer-events: none !important;
+    filter: drop-shadow(0 7px 13px rgba(37, 83, 245, .17)) !important;
+  }
+
+  /* Header chat menampilkan avatar customer service dan status 24/7 */
+  #axpLiveChat .axp-chat-head {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 12px !important;
+    min-height: 76px !important;
+    padding: 13px 16px !important;
+    background: linear-gradient(115deg, #2057f0, #3478ff) !important;
+    color: #fff !important;
+  }
+  #axpLiveChat .axp-chat-brand {
+    display: flex !important;
+    align-items: center !important;
+    gap: 11px !important;
+    min-width: 0 !important;
+  }
+  #axpLiveChat .axp-chat-brand > img {
+    display: block !important;
+    flex: 0 0 46px !important;
+    width: 46px !important;
+    height: 46px !important;
+    padding: 2px !important;
+    border: 2px solid rgba(255,255,255,.85) !important;
+    border-radius: 50% !important;
+    background: #fff !important;
+    object-fit: cover !important;
+    object-position: center !important;
+  }
+  #axpLiveChat .axp-chat-brand-copy {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    gap: 4px !important;
+    min-width: 0 !important;
+    color: #fff !important;
+    line-height: 1.2 !important;
+  }
+  #axpLiveChat .axp-chat-brand-copy strong {
+    display: block !important;
+    color: #fff !important;
+    font-size: 14px !important;
+    font-weight: 850 !important;
+    letter-spacing: -.2px !important;
+  }
+  #axpLiveChat .axp-chat-brand-copy small {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 6px !important;
+    color: rgba(255,255,255,.9) !important;
+    font-size: 11px !important;
+    font-weight: 650 !important;
+  }
+  #axpLiveChat .axp-chat-brand-copy small i {
+    display: inline-block !important;
+    width: 7px !important;
+    height: 7px !important;
+    border-radius: 50% !important;
+    background: #60f0a4 !important;
+    box-shadow: 0 0 0 3px rgba(96,240,164,.17) !important;
+  }
+  #axpLiveChat .axp-chat-head > button {
+    flex: 0 0 32px !important;
+    width: 32px !important;
+    height: 32px !important;
+    min-width: 32px !important;
+    min-height: 32px !important;
+    padding: 0 !important;
+    border: 1px solid rgba(255,255,255,.28) !important;
+    border-radius: 10px !important;
+    background: rgba(255,255,255,.16) !important;
+    color: #fff !important;
+    font-size: 22px !important;
+    line-height: 1 !important;
+    cursor: pointer !important;
+  }
+  #axpLiveChat #axpChatPanel {
+    bottom: 86px !important;
+  }
+  @media (max-width: 520px) {
+    #axpLiveChat #axpChatToggle,
+    #axpLiveChat #axpChatToggle img {
+      width: 62px !important;
+      height: 62px !important;
+      min-width: 62px !important;
+      min-height: 62px !important;
+    }
+    #axpLiveChat #axpChatPanel {
+      right: 0 !important;
+      bottom: 76px !important;
+      width: min(370px, calc(100vw - 24px)) !important;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    #axpLiveChat #axpChatToggle { transition: none !important; }
+  }
+</style>
+
+</head>
+
+<body class="antialiased min-h-screen">
+
+  <!-- HEADER UTAMA: IDENTIK DENGAN DASHBOARD -->
+  <header class="axp-topbar" role="banner">
+    <a class="axp-top-brand" href="/" aria-label="ArulzXD Pay — Beranda">
+      <span class="axp-top-mark" aria-hidden="true">A</span>
+      <span class="axp-top-wordmark">ArulzXD <b>Pay</b></span>
+    </a>
+
+    <button class="axp-menu-toggle" id="axpMenuToggle" type="button" aria-label="Buka menu navigasi" aria-controls="axpRightDrawer" aria-expanded="false">
+      <span></span>
+      <span></span>
+      <span></span>
+    </button>
+  </header>
+
+
+  <div class="axp-workspace-tabs max-w-3xl mx-auto px-4 pt-6" role="tablist" aria-label="Pilih ruang kerja">
+    <button id="tabQrisWorkspace" class="axp-workspace-tab is-active" type="button" role="tab" aria-selected="true" aria-controls="qrisWorkspacePanel">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg><span>QRIS Dinamis</span>
+    </button>
+    <button id="tabConsoleWorkspace" class="axp-workspace-tab" type="button" role="tab" aria-selected="false" aria-controls="consoleApiPanel">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 7-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/></svg><span>API Console</span>
+    </button>
+  </div>
+
+  <main id="qrisWorkspacePanel" class="max-w-3xl mx-auto px-4 py-6 space-y-6" role="tabpanel">
+
+    <!-- PAGE HEADER -->
+    <div class="flex flex-wrap items-start justify-between gap-3">
+      <div>
+        <span class="text-[10px] font-black tracking-[.16em] uppercase text-[#248eaa]">ARULZXD PAY · QRIS GENERATOR</span>
+        <h1 class="text-2xl sm:text-3xl font-black tracking-tight text-[#192f50] mt-1">
+          Buat QRIS <span class="text-[#2563eb]">Dinamis</span>
+        </h1>
+        <p class="text-xs sm:text-sm text-[#64748b] mt-1">
+          Generate kode QRIS instan dengan nominal otomatis, masa berlaku fleksibel, dan verifikasi mutasi real-time.
+        </p>
+      </div>
+
+      <span id="merchantStatusPill" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-white/90 border border-slate-200/80 text-xs font-extrabold text-[#4a607d] shadow-xs">
+        <span id="merchantStatusDot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+        <span id="merchantStatusText">Memuat status...</span>
+      </span>
+    </div>
+
+    <!-- LOADING STATE -->
+    <section id="loadingState" class="aurora-glass-card p-6 text-center space-y-2">
+      <div class="w-9 h-9 mx-auto rounded-full border-4 border-blue-200 border-t-blue-600 animate-spin"></div>
+      <p class="text-xs font-bold text-[#64748b]">Memeriksa koneksi GoPay Merchant (GoBiz)...</p>
+    </section>
+
+    <!-- STATE 1: JIKA BELUM TERKONEKSI KE GOPAY MERCHANT (GOBIZ) -->
+    <section id="disconnectedState" class="hidden merchant-connect-panel">
+      <div class="flex items-start gap-3.5">
+        <span class="connect-icon">↗</span>
+        <div>
+          <b class="text-base font-black text-[#192f50]">Belum Terhubung ke GoPay Merchant (GoBiz)</b>
+          <p class="text-xs text-[#64748b] mt-1 leading-relaxed">
+            Fitur pembuatan invoice QRIS dinamis hanya tersedia setelah akun GoBiz dan QRIS Statis Anda terhubung.
+          </p>
+        </div>
+      </div>
+
+      <ol>
+        <li>
+          <b>Hubungkan GoBiz</b>
+          <span>Masuk menggunakan Email &amp; Password, OTP HP, atau Token GoBiz di halaman Project.</span>
+        </li>
+        <li>
+          <b>Simpan QRIS Statis</b>
+          <span>Upload gambar QRIS GoPay Merchant atau tempel payload string QRIS statis Anda.</span>
+        </li>
+        <li>
+          <b>Buat Invoice QRIS</b>
+          <span>Setelah terhubung, Anda dapat membuat QRIS dinamis dengan masa kadaluarsa kustom.</span>
+        </li>
+      </ol>
+
+      <div class="flex flex-col sm:flex-row gap-2.5">
+        <a href="/dashboard#merchantConnectForm" class="aurora-btn-primary flex-1 text-center no-underline">
+          Hubungkan Akun GoBiz Sekarang <span>→</span>
+        </a>
+        <a href="/profile" class="aurora-btn-cyan text-center no-underline">
+          Pengaturan QRIS di Profile
+        </a>
+      </div>
+    </section>
+
+    <!-- STATE 2: JIKA SUDAH TERKONEKSI (FORM + HASIL QRIS SESUAI GAMBAR) -->
+    <div id="connectedWorkspace" class="hidden space-y-6">
+
+      <!-- INFO MERCHANT TERHUBUNG -->
+      <section class="rounded-2xl p-4 sm:p-5 text-white shadow-lg flex flex-wrap items-center justify-between gap-3"
+        style="background: linear-gradient(125deg, #075b4d, #087e78 58%, #2563a8);">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-11 h-11 rounded-xl bg-white/15 border border-white/25 grid place-items-center text-xl shrink-0">▦</div>
+          <div class="min-w-0">
+            <p class="text-[10px] font-extrabold uppercase tracking-wider text-white/75">MERCHANT TERHUBUNG</p>
+            <p id="connectedMerchantName" class="font-cyber font-extrabold text-base sm:text-lg truncate">-</p>
+            <p id="connectedMerchantPhone" class="font-mono text-xs text-white/80">-</p>
+          </div>
+        </div>
+        <span class="px-3 py-1.5 rounded-full bg-emerald-200/25 border border-white/25 text-[11px] font-black tracking-wide">
+          ● AKUN AKTIF
+        </span>
+      </section>
+
+      <!-- FORM PEMBUATAN INVOICE QRIS (DENGAN EDIT KADALUARSA) -->
+      <section class="aurora-glass-card p-5 sm:p-6">
+        <div class="flex items-center justify-between gap-2 pb-4 mb-4 border-b border-slate-200/70">
+          <div>
+            <h2 class="font-cyber font-extrabold text-base text-[#192f50]">Parameter Invoice QRIS</h2>
+            <p class="text-xs text-[#64748b]">Atur nominal, ID referensi, dan batas waktu kadaluarsa QRIS.</p>
+          </div>
+          <span class="px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-[10px] font-black uppercase">
+            0 FEE · REAL-TIME
+          </span>
+        </div>
+
+        <form id="invoiceForm" class="space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-extrabold text-[#344b68] mb-1.5" for="amount">
+                Nominal Invoice (Rp)
+              </label>
+              <input class="aurora-input font-mono" id="amount" max="100000000" min="100" required step="1" type="number" value="10000" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-extrabold text-[#344b68] mb-1.5" for="reference">
+                Reference ID (Opsional)
+              </label>
+              <input class="aurora-input font-mono" id="reference" maxlength="100" placeholder="ORDER-001" type="text" />
+            </div>
+          </div>
+
+          <!-- EDIT KADALUARSA -->
+          <div>
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+              <label class="block text-xs font-extrabold text-[#344b68]" for="expiryMinutes">
+                Masa Berlaku / Kadaluarsa (Menit)
+              </label>
+              <div class="flex items-center gap-1.5">
+                <button type="button" class="expiry-chip" data-min="5">5 mnt</button>
+                <button type="button" class="expiry-chip active" data-min="15">15 mnt</button>
+                <button type="button" class="expiry-chip" data-min="30">30 mnt</button>
+                <button type="button" class="expiry-chip" data-min="60">60 mnt</button>
+              </div>
+            </div>
+            <input class="aurora-input font-mono" id="expiryMinutes" max="1440" min="1" required step="1" type="number" value="15" />
+            <p class="text-[11px] text-[#64748b] mt-1">
+              Dapat diedit bebas antara <strong>1 hingga 1.440 menit</strong> (24 jam).
+            </p>
+          </div>
+
+          <button id="btnGenerateQris" class="aurora-btn-primary w-full py-3.5 text-sm" type="submit">
+            <svg class="inline-block w-4 h-4 mr-1" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h6l-1 8 11-13h-6l-1-7Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg> Buat Invoice QRIS Dinamis
+          </button>
+        </form>
+      </section>
+
+      <!-- HASIL INVOICE QRIS (SESUAI GAMBAR 1 & 2 DALAM STYLE AURORA GRADIENT) -->
+      <section id="invoiceResult" class="hidden qris-aurora-sheet">
+        <!-- Top Header Bar -->
+        <div class="qris-sheet-topbar">
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-rose-400"></span>
+            <span class="w-2.5 h-2.5 rounded-full bg-sky-400"></span>
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+            <span class="font-cyber font-extrabold text-xs uppercase tracking-wider text-[#192f50] ml-1">
+              INVOICE // QRIS DINAMIS
+            </span>
+          </div>
+
+          <button id="btnCloseInvoiceCard" type="button" aria-label="Tutup kartu invoice"
+            class="w-8 h-8 rounded-xl bg-white border border-slate-200 text-[#344b68] font-black text-sm grid place-items-center hover:bg-slate-50 cursor-pointer">
+            <svg viewBox="0 0 24 24" aria-hidden="true" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg>
+          </button>
+        </div>
+
+        <div class="p-4 sm:p-6 space-y-4">
+          <!-- Invoice ID & Status Box -->
+          <div class="aurora-sub-box p-3.5 sm:p-4 flex items-center justify-between gap-3">
+            <div class="min-w-0">
+              <p class="text-[10px] font-extrabold uppercase tracking-wider text-[#64748b]">INVOICE ID</p>
+              <p id="resInvoiceId" class="font-mono font-extrabold text-xs sm:text-sm text-[#192f50] truncate mt-0.5">-</p>
+              <p id="resExpiryText" class="text-[11px] font-semibold text-[#5c708b] mt-1">Berlaku s/d -</p>
+            </div>
+            <div class="text-right shrink-0">
+              <p class="text-[10px] font-extrabold uppercase tracking-wider text-[#64748b]">STATUS</p>
+              <span id="resStatusBadge" class="inline-block mt-1 px-3 py-1 rounded-full bg-amber-100 text-amber-800 border border-amber-200 font-cyber font-extrabold text-xs uppercase">
+                PENDING
+              </span>
+            </div>
+          </div>
+
+          <!-- Inner QRIS Card -->
+          <div class="qris-inner-frame">
+            <div class="qris-merchant-bar">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="px-2 py-0.5 rounded-md bg-white/20 border border-white/30 font-cyber font-extrabold text-[11px] tracking-wider">
+                  QRIS
+                </span>
+                <span id="resMerchantName" class="font-cyber font-extrabold text-xs sm:text-sm uppercase truncate">
+                  ARULZXD PAY
+                </span>
+              </div>
+              <span id="resFeeBadge" class="px-2.5 py-1 rounded-full bg-emerald-300/25 border border-emerald-200/40 font-mono font-extrabold text-[10px] shrink-0">
+                BEBAS FEE • RP 0
+              </span>
+            </div>
+
+            <div class="p-5 sm:p-6 flex flex-col items-center justify-center bg-gradient-to-b from-white to-[#f6faff]">
+              <div id="resQrContainer" class="qris-code-box"></div>
+              <p class="text-xs font-bold text-center text-[#405671] mt-3.5 max-w-xs">
+                Scan QRIS di atas dengan GoPay / DANA / OVO / ShopeePay / Mobile Banking
+              </p>
+            </div>
+
+            <div class="px-4 py-3.5 bg-gradient-to-r from-[#eef5ff] to-[#eafbf7] border-t border-dashed border-slate-300 flex items-center justify-between gap-3">
+              <div>
+                <span class="block text-[10px] font-black uppercase tracking-wider text-[#405671]">TOTAL PEMBAYARAN</span>
+                <span id="resAmountBreakdown" class="block text-[11px] font-semibold text-[#5c708b] mt-0.5">
+                  Nominal: Rp 0 • Fee: Rp 0
+                </span>
+              </div>
+
+              <div class="flex items-center gap-2">
+                <span id="resTotalAmount" class="font-cyber font-extrabold text-xl sm:text-2xl text-[#0b6e66]">
+                  Rp 0
+                </span>
+                <button id="btnCopyTotal" type="button" title="Salin Nominal"
+                  class="w-8 h-8 rounded-xl bg-white border border-slate-200/90 text-[#1d4ed8] grid place-items-center shadow-xs hover:bg-blue-50 cursor-pointer">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <rect height="13" rx="2" width="13" x="9" y="9"></rect>
+                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                  </svg>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Simpan Gambar QRIS Button -->
+          <button id="btnDownloadQris" type="button" class="aurora-btn-cyan w-full py-3 uppercase tracking-wide">
+            ⬇ Simpan Gambar QRIS
+          </button>
+
+          <!-- QRIS STRING (EMVCO) -->
+          <div class="aurora-sub-box p-3.5 space-y-2">
+            <label class="block text-[11px] font-black uppercase tracking-wider text-[#344b68]" for="qrisString">
+              QRIS STRING (EMVCO)
+            </label>
+            <div class="flex items-center gap-2">
+              <input id="qrisString" type="text" readonly
+                class="flex-1 min-w-0 px-3 py-2.5 rounded-xl bg-white border border-slate-200/90 font-mono text-xs font-semibold text-[#192f50]" />
+              <button id="copyQris" type="button" title="Salin QRIS String"
+                class="w-10 h-10 shrink-0 rounded-xl bg-white border border-slate-200/90 text-[#1d4ed8] grid place-items-center shadow-xs hover:bg-blue-50 cursor-pointer">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <rect height="13" rx="2" width="13" x="9" y="9"></rect>
+                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- E-WALLET & MOBILE BANKING YANG DIDUKUNG -->
+          <div class="aurora-sub-box p-3.5 space-y-2.5">
+            <p class="text-center text-[10px] font-black uppercase tracking-wider text-[#405671]">
+              E-WALLET &amp; MOBILE BANKING YANG DIDUKUNG
+            </p>
+            <div class="grid grid-cols-5 gap-1.5 sm:gap-2">
+              <div class="provider-pill text-[#118EEA]"><span class="provider-dot bg-[#118EEA]">D</span>DANA</div>
+              <div class="provider-pill text-[#4C3494]"><span class="provider-dot bg-[#4C3494]">O</span>OVO</div>
+              <div class="provider-pill text-[#0088A8]"><span class="provider-dot bg-[#00AED6]">G</span>GOPAY</div>
+              <div class="provider-pill text-[#EE4D2D]"><span class="provider-dot bg-[#EE4D2D]">S</span>SHOPEE</div>
+              <div class="provider-pill text-[#E82529]"><span class="provider-dot bg-[#E82529]">L</span>LINKAJA</div>
+              <div class="provider-pill text-[#EA580C]"><span class="provider-dot bg-[#FF6B00]">SB</span>SEABANK</div>
+              <div class="provider-pill text-[#0060AF]"><span class="provider-dot bg-[#0060AF]">B</span>BCA</div>
+              <div class="provider-pill text-[#00529C]"><span class="provider-dot bg-[#00529C]">B</span>BRI</div>
+              <div class="provider-pill text-[#003D79]"><span class="provider-dot bg-[#003D79]">M</span>MANDIRI</div>
+              <div class="provider-pill text-[#006677]"><span class="provider-dot bg-[#006677]">46</span>BNI</div>
+            </div>
+          </div>
+
+          <!-- ACTION BUTTONS: CEK STATUS & BATALKAN TRANSAKSI -->
+          <div id="invoiceActionButtons" class="space-y-2.5 pt-1">
+            <button id="btnCheckInvoiceStatus" type="button" class="aurora-btn-mint w-full py-3.5 text-sm">
+              ↻ Cek Status Pembayaran
+            </button>
+            <button id="btnCancelInvoice" type="button" class="aurora-btn-danger w-full py-3 text-xs">
+              <svg viewBox="0 0 24 24" aria-hidden="true" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg> Batalkan Transaksi
+            </button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+<main id="consoleApiPanel" class="max-w-6xl mx-auto px-4 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6" role="tabpanel" hidden>
+
+    <div class="lg:col-span-12 axp-console-intro">
+      <span>ARULZXD PAY · API PLAYGROUND</span>
+      <h1>Interactive API Console</h1>
+      <p>Uji endpoint QRIS, lihat respons JSON, dan pratinjau invoice dalam satu workspace.</p>
+    </div>
+
+    <!-- PANEL KIRI: REQUEST BUILDER -->
+    <section class="lg:col-span-6 neo-rect bg-white overflow-hidden">
+      <div class="bg-neoCyan border-b-[3px] border-black px-5 py-3 flex items-center justify-between">
+        <h1 class="font-cyber font-extrabold text-sm uppercase">Interactive API Playground</h1>
+        <span class="bg-black text-neoYellow font-mono text-[10px] font-extrabold px-2 py-0.5 rounded-md">LIVE ENV</span>
+      </div>
+
+      <div class="p-5 space-y-4">
+        <div>
+          <label class="block text-xs font-extrabold uppercase mb-1">X-API-KEY (Terisi Otomatis)</label>
+          <input
+            id="consoleApiKey"
+            type="text"
+            placeholder="axp_live_..."
+            class="w-full px-3 py-2.5 bg-neoBg border font-mono text-xs font-bold"
+          />
+        </div>
+
+        <div>
+          <label class="block text-xs font-extrabold uppercase mb-1">Pilih Endpoint</label>
+          <select
+            id="endpointSelect"
+            onchange="onEndpointChange()"
+            class="w-full px-3 py-2.5 bg-neoYellow border font-mono text-xs font-extrabold"
+          >
+            <option value="create">POST /api/v1/qris/create — Buat Invoice QRIS Dinamis</option>
+            <option value="invoice">GET /api/v1/qris/invoice/:invoiceId — Cek Status &amp; Mutasi GoPay</option>
+            <option value="cancel">POST /api/v1/qris/invoice/:invoiceId/cancel — Batalkan Invoice</option>
+            <option value="decode">POST /api/v1/qris/decode — Decode Payload QRIS</option>
+          </select>
+        </div>
+
+        <div id="invoiceIdGroup" class="hidden">
+          <label class="block text-xs font-extrabold uppercase mb-1">Invoice ID</label>
+          <input
+            id="consoleInvoiceId"
+            type="text"
+            placeholder="INV-1796281920-XXXX"
+            class="w-full px-3 py-2.5 bg-neoBg border font-mono text-xs font-bold"
+          />
+        </div>
+
+        <div id="bodyGroup">
+          <label class="block text-xs font-extrabold uppercase mb-1">JSON Request Body</label>
+          <textarea
+            id="consoleBody"
+            rows="6"
+            class="w-full p-3 bg-neoBg border font-mono text-xs font-bold"
+          >{
+  "amount": 10000,
+  "reference_id": "ORDER-TEST-01",
+  "unique_code": false,
+  "expiry_minutes": 15
+}</textarea>
+        </div>
+
+        <button
+          type="button"
+          onclick="executeConsoleRequest()"
+          class="w-full neo-btn-rect bg-neoGreen py-3.5 font-cyber font-extrabold text-sm uppercase"
+        >
+          Kirim Request Sekarang
+        </button>
+      </div>
+    </section>
+
+    <!-- PANEL KANAN: RESPONSE & QRIS PREVIEW -->
+    <section class="lg:col-span-6 neo-rect bg-white overflow-hidden">
+      <div class="bg-black text-white px-5 py-3 flex items-center justify-between">
+        <span class="font-mono text-xs font-extrabold text-neoYellow">JSON RESPONSE</span>
+        <span id="consoleStatusTag" class="bg-neoBg text-black font-mono text-[10px] font-extrabold px-2 py-0.5 rounded-md">IDLE</span>
+      </div>
+
+      <div class="p-5 space-y-4">
+        <pre
+          id="consoleResponseOutput"
+          class="p-4 bg-neoBg border font-mono text-xs font-bold overflow-x-auto max-h-64 leading-relaxed rounded-xl"
+        >// Klik "Kirim Request Sekarang" untuk melihat respon server...</pre>
+
+        <!-- KARTU QRIS PREVIEW -->
+        <div id="consoleQrBox" class="hidden space-y-3">
+          <div class="bg-white border p-3 rounded-xl flex items-center justify-between">
+            <div>
+              <p class="text-[10px] font-extrabold text-slate-500 uppercase">INVOICE ID</p>
+              <p id="consoleModalOrderId" class="font-mono font-extrabold text-xs text-black">-</p>
+            </div>
+            <div class="text-right">
+              <p class="text-[10px] font-extrabold text-slate-500 uppercase">STATUS MUTASI</p>
+              <span id="livePaymentBadge" class="inline-block bg-neoYellow border px-2 py-0.5 rounded-md font-mono text-[10px] font-extrabold">AUTO-CEK 10s...</span>
+            </div>
+          </div>
+
+          <div class="bg-white border rounded-2xl overflow-hidden">
+            <div class="bg-black text-white px-4 py-2.5 flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <span class="bg-neoYellow text-black font-cyber font-black text-[11px] px-2 py-0.5 rounded tracking-wider">QRIS</span>
+                <span id="consoleMerchantName" class="text-[11px] font-cyber font-black tracking-wide uppercase text-white">ARULZXD PAY</span>
+              </div>
+              <span id="consoleCardBadge" class="text-[10px] font-mono font-extrabold bg-neoGreen text-black px-2 py-0.5 rounded">BEBAS FEE • RP 0</span>
+            </div>
+
+            <div class="p-5 flex flex-col items-center justify-center bg-white">
+              <div id="consoleQrContainer" class="p-4 bg-white border rounded-xl inline-flex items-center justify-center"></div>
+              <p class="text-[11px] font-extrabold text-center text-slate-700 mt-3">
+                Scan QRIS di atas dengan GoPay / DANA / OVO / ShopeePay / Mobile Banking
+              </p>
+            </div>
+
+            <div class="bg-neoBg border-t border-dashed px-4 py-2.5 flex items-center justify-between">
+              <div>
+                <span class="text-[11px] font-black uppercase text-slate-700 block">TOTAL PEMBAYARAN</span>
+                <span id="consoleSubAmountInfo" class="text-[10px] font-bold text-slate-600">Nominal: Rp 0 • Fee: Rp 0</span>
+              </div>
+
+              <div class="flex items-center gap-2">
+                <span id="consoleAmountDisplay" class="font-cyber font-black text-lg text-black">Rp 0</span>
+                <button
+                  type="button"
+                  onclick="copyConsoleAmount()"
+                  title="Salin Nominal"
+                  class="w-7 h-7 bg-neoYellow border rounded-lg flex items-center justify-center text-xs cursor-pointer"
+                >
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                    <rect x="9" y="9" width="13" height="13"></rect>
+                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                  </svg>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            onclick="downloadConsoleQr()"
+            class="w-full neo-btn-rect bg-neoCyan text-black font-cyber font-extrabold text-xs py-3 gap-2 uppercase"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="7 10 12 15 17 10"></polyline>
+              <line x1="12" y1="15" x2="12" y2="3"></line>
+            </svg>
+            SIMPAN GAMBAR QRIS
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- RIGHT DRAWER NAVIGATION (IDENTIK DENGAN DASHBOARD) -->
+  <button class="axp-sidebar-scrim" id="axpDrawerScrim" type="button" aria-label="Tutup menu navigasi" tabindex="-1"></button>
+  <aside class="axp-sidebar" id="axpRightDrawer" aria-label="Menu navigasi utama" aria-hidden="true">
+    <div class="axp-drawer-top">
+      <div class="axp-drawer-title">
+        <span class="axp-top-mark" aria-hidden="true">A</span>
+        <span>Menu <b>ArulzXD Pay</b></span>
+      </div>
+      <button class="axp-drawer-close" id="axpDrawerClose" type="button" aria-label="Tutup menu">×</button>
+    </div>
+
+    <nav class="axp-drawer-nav" aria-label="Navigasi utama">
+      <a class="axp-side-link" data-route="/" href="/">
+        <span class="axp-nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></span>
+        <span>Beranda</span>
+        <span class="axp-nav-arrow">›</span>
+      </a>
+      <a class="axp-side-link" data-route="/consoleqris" href="/consoleqris#qris">
+        <span class="axp-nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg></span>
+        <span>QRIS &amp; API Console</span>
+        <span class="axp-nav-arrow">›</span>
+      </a>
+      <a class="axp-side-link" data-route="/dashboard" href="/dashboard">
+        <span class="axp-nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M8 4v5m8-5v5M7 13h3m4 0h3M7 16h3"/></svg></span>
+        <span>Project</span>
+        <span class="axp-nav-arrow">›</span>
+      </a>
+      <a class="axp-side-link" data-route="/docs" href="/docs">
+        <span class="axp-nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M10 13l-2 2 2 2m4-4 2 2-2 2"/></svg></span>
+        <span>Dokumentasi API</span>
+        <span class="axp-nav-arrow">›</span>
+      </a>
+      <a class="axp-side-link" data-route="/plans" href="/plans">
+        <span class="axp-nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.6 13.4 11 3H4v7l9.6 9.6a2 2 0 0 0 2.8 0l4.2-4.2a2 2 0 0 0 0-2.8Z"/><circle cx="7.5" cy="7.5" r="1"/></svg></span>
+        <span>Harga</span>
+        <span class="axp-nav-arrow">›</span>
+      </a>
+      <a class="axp-side-link" data-route="/profile" href="/profile">
+        <span class="axp-nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span>
+        <span>Profil/Akun</span>
+        <span class="axp-nav-arrow">›</span>
+      </a>
+    </nav>
+
+    <section class="axp-language" aria-label="Pemilih bahasa">
+      <div class="axp-language-heading">
+        <span class="axp-nav-icon">文</span>
+        <span><b>Bahasa</b><small>Language preference</small></span>
+      </div>
+      <div id="google_translate_element"><span class="text-xs text-[#71809a]">Memuat pilihan bahasa…</span></div>
+      <p>Terjemahan tersedia untuk bahasa yang didukung Google Translate.</p>
+    </section>
+
+    <div class="axp-drawer-bottom">
+      <span class="axp-online-dot"></span> ArulzXD Pay · Merchant Workspace
+    </div>
+  </aside>
+
+  <!-- FOOTER (IDENTIK DENGAN DASHBOARD) -->
+  <footer class="gp-footer">
+    <div class="gp-footer-inner">
+      <div class="gp-footer-top">
+        <div class="gp-footer-about">
+          <div class="gp-footer-brand">
+            <span class="gp-footer-mark">A</span> ArulzXD Pay
+          </div>
+          <p>Layanan pembayaran QRIS dan pengelolaan transaksi untuk kebutuhan integrasi bisnis. Kelola koneksi merchant, invoice, dan API dalam satu workspace.</p>
+          <div class="gp-socials" aria-label="Media sosial ArulzXD Pay">
+            <a href="https://www.tiktok.com/@arulzxd8" aria-label="TikTok" target="_blank" rel="noopener noreferrer">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z"/>
+              </svg>
+            </a>
+            <a href="https://www.instagram.com/arulzz.xd" aria-label="Instagram" target="_blank" rel="noopener noreferrer">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/>
+              </svg>
+            </a>
+            <a href="https://t.me/arulzxd" aria-label="Telegram" target="_blank" rel="noopener noreferrer">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/>
+              </svg>
+            </a>
+            <a href="https://www.youtube.com/@arulzxd" aria-label="YouTube" target="_blank" rel="noopener noreferrer">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/>
+              </svg>
+            </a>
+            <a href="https://wa.me/6285122629940" aria-label="WhatsApp" target="_blank" rel="noopener noreferrer">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.1.824zm-3.423-14.416c-6.627 0-12 5.373-12 12s5.373 12 12 12 12-5.373 12-12-5.373-12-12-12zm.029 18.88c-1.161 0-2.305-.292-3.318-.844l-3.677.964.984-3.595c-.607-1.052-.927-2.246-.926-3.468.001-3.825 3.113-6.937 6.937-6.937 1.856.001 3.598.723 4.907 2.034 1.31 1.311 2.031 3.054 2.03 4.908-.001 3.825-3.113 6.938-6.937 6.938z"/>
+              </svg>
+            </a>
+          </div>
+        </div>
+
+        <div class="gp-footer-column">
+          <strong>NAVIGASI</strong>
+          <a href="/dashboard">Project</a>
+          <a href="/plans">Harga</a>
+          <a href="/consoleqris">QRIS</a>
+          <a href="/docs">Dokumentasi API</a>
+          <a href="/profile">Profil</a>
+        </div>
+
+        <div class="gp-footer-column">
+          <strong>INFORMASI</strong>
+          <a href="/privacy">Kebijakan Privasi</a>
+          <a href="/terms">Syarat &amp; Ketentuan</a>
+          <a href="/transactions">Riwayat Transaksi</a>
+          <a href="/payout">Payout</a>
+        </div>
+      </div>
+
+      <div class="gp-footer-bottom">
+        <span>© <span class="gp-year"></span> ArulzXD Pay. Hak cipta dilindungi.</span>
+        <span>Pembayaran diproses melalui koneksi merchant yang terhubung.</span>
+      </div>
+    </div>
+  </footer>
+
+<script>
+    const BODY_TEMPLATES = {
+      create: JSON.stringify({
+        amount: 10000,
+        reference_id: 'ORDER-TEST-01',
+        unique_code: false,
+        expiry_minutes: 15
+      }, null, 2),
+      decode: JSON.stringify({
+        qris_string: '000201010211...'
+      }, null, 2)
+    };
+
+    let liveWatcherTimer = null;
+    let isWatcherChecking = false;
+    let activeConsoleQrData = null;
+    let cachedMerchantName = 'ARULZXD PAY';
+
+    function formatRupiah(num) {
+      return 'Rp ' + Number(num || 0).toLocaleString('id-ID');
+    }
+
+    function renderCrispQris(containerEl, qrisText, displaySize = 220) {
+  if (!containerEl) return;
+  containerEl.innerHTML = '';
+  if (!qrisText) return;
+
+  // Pastikan latar belakang quiet-zone putih murni & padding cukup
+  containerEl.style.background = '#ffffff';
+  containerEl.style.padding = '24px';
+  containerEl.style.borderRadius = '16px';
+  containerEl.style.display = 'inline-flex';
+  containerEl.style.alignItems = 'center';
+  containerEl.style.justifyContent = 'center';
+
+  const cleanPayload = String(qrisText).trim().replace(/\s+/g, '');
+  new QRCode(containerEl, {
+    text: cleanPayload,
+    width: displaySize,
+    height: displaySize,
+    colorDark: '#000000',
+    colorLight: '#ffffff',
+    correctLevel: QRCode.CorrectLevel.M
+  });
+}
+
+    function copyConsoleAmount() {
+      if (!activeConsoleQrData) return;
+      const total = activeConsoleQrData.total_amount || activeConsoleQrData.amount || 0;
+      navigator.clipboard.writeText(String(total));
+
+      Swal.fire({
+        toast: true,
+        position: 'top-end',
+        icon: 'success',
+        title: 'Nominal disalin!',
+        showConfirmButton: false,
+        timer: 1400
+      });
+    }
+
+    function generateNeoQrisPosterPng({ qrSourceEl, orderId, totalAmount, baseAmount, feeAmount, badgeLabel, brandTitle, footerUrl }) {
+      if (!qrSourceEl) return;
+
+      const W = 1440;
+      const H = 2020;
+      const canvas = document.createElement('canvas');
+      canvas.width = W;
+      canvas.height = H;
+      const ctx = canvas.getContext('2d', { alpha: false });
+
+      function drawNeoRect(x, y, w, h, fill, shadow = 14, border = 7) {
+        if (shadow > 0) {
+          ctx.fillStyle = '#000000';
+          ctx.fillRect(x + shadow, y + shadow, w, h);
+        }
+        ctx.fillStyle = fill;
+        ctx.fillRect(x, y, w, h);
+        if (border > 0) {
+          ctx.lineWidth = border;
+          ctx.strokeStyle = '#000000';
+          ctx.strokeRect(x, y, w, h);
+        }
+      }
+
+      function drawProviderBadge(key, x, y, w, h) {
+        drawNeoRect(x, y, w, h, '#FFFFFF', 5, 3.5);
+
+        const iconSize = 36;
+        const iconX = x + 12;
+        const iconY = y + (h - iconSize) / 2;
+        const textX = iconX + iconSize + 10;
+        const textCenterY = y + h / 2 + 6;
+
+        ctx.save();
+        ctx.textAlign = 'left';
+
+        switch (key) {
+          case 'DANA': {
+            ctx.fillStyle = '#118EEA';
+            ctx.fillRect(iconX, iconY, iconSize, iconSize);
+            ctx.strokeStyle = '#000000';
+            ctx.lineWidth = 2;
+            ctx.strokeRect(iconX, iconY, iconSize, iconSize);
+            ctx.fillStyle = '#FFFFFF';
+            ctx.beginPath();
+            ctx.moveTo(iconX + 5, iconY + 14);
+            ctx.quadraticCurveTo(iconX + 18, iconY + 9, iconX + 31, iconY + 14);
+            ctx.lineTo(iconX + 31, iconY + 23);
+            ctx.quadraticCurveTo(iconX + 18, iconY + 18, iconX + 5, iconY + 23);
+            ctx.closePath();
+            ctx.fill();
+
+            ctx.fillStyle = '#118EEA';
+            ctx.font = '900 18px "Space Grotesk", sans-serif';
+            ctx.fillText('DANA', textX, textCenterY);
+            break;
+          }
+          case 'OVO': {
+            ctx.fillStyle = '#4C3494';
+            ctx.fillRect(iconX, iconY, iconSize, iconSize);
+            ctx.strokeStyle = '#000000';
+            ctx.lineWidth = 2;
+            ctx.strokeRect(iconX, iconY, iconSize, iconSize);
+            ctx.strokeStyle = '#FFFFFF';
+            ctx.lineWidth = 4;
+            ctx.beginPath();
+            ctx.arc(iconX + iconSize / 2, iconY + iconSize / 2, 9, 0, Math.PI * 2);
+            ctx.stroke();
+
+            ctx.fillStyle = '#4C3494';
+            ctx.font = '900 19px "Space Grotesk", sans-serif';
+            ctx.fillText('OVO', textX, textCenterY);
+            break;
+          }
+          case 'GOPAY': {
+            ctx.fillStyle = '#00AED6';
+            ctx.fillRect(iconX, iconY, iconSize, iconSize);
+            ctx.strokeStyle = '#000000';
+            ctx.lineWidth = 2;
+            ctx.strokeRect(iconX, iconY, iconSize, iconSize);
+            ctx.fillStyle = '#FFFFFF';
+            ctx.beginPath();
+            ctx.arc(iconX + iconSize / 2, iconY + iconSize / 2, 10, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#00AED6';
+            ctx.beginPath();
+            ctx.arc(iconX + iconSize / 2, iconY + iconSize / 2, 4.5, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = '#0088A8';
+            ctx.font = '900 17px "Space Grotesk", sans-serif';
+            ctx.fillText('gopay', textX, textCenterY);
+            break;
+          }
+          case 'SHOPEEPAY': {
+            ctx.fillStyle = '#EE4D2D';
+            ctx.fillRect(iconX, iconY, iconSize, iconSize);
+            ctx.strokeStyle = '#000000';
+            ctx.lineWidth = 2;
+            ctx.strokeRect(iconX, iconY, iconSize, iconSize);
+            ctx.strokeStyle = '#FFFFFF';
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.arc(iconX + 18, iconY + 11, 5, Math.PI, 0);
+            ctx.stroke();
+            ctx.fillStyle = '#FFFFFF';
+            ctx.fillRect(iconX + 9, iconY + 11, 18, 18);
+            ctx.fillStyle = '#EE4D2D';
+            ctx.font = '900 14px "Space Grotesk", sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('S', iconX + 18, iconY + 25);
+            ctx.textAlign = 'left';
+
+            ctx.fillStyle = '#EE4D2D';
+            ctx.font = '900 14.5px "Space Grotesk", sans-serif';
+            ctx.fillText('ShopeePay', textX - 2, textCenterY - 1);
+            break;
+          }
+          case 'LINKAJA': {
+            ctx.fillStyle = '#E82529';
+            ctx.fillRect(iconX, iconY, iconSize, iconSize);
+            ctx.strokeStyle = '#000000';
+            ctx.lineWidth = 2;
+            ctx.strokeRect(iconX, iconY, iconSize, iconSize);
+            ctx.fillStyle = '#FFFFFF';
+            ctx.font = '900 12px "Space Grotesk", sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('Link', iconX + 18, iconY + 16);
+            ctx.fillStyle = '#FFDF4F';
+            ctx.fillText('Aja!', iconX + 18, iconY + 29);
+            ctx.textAlign = 'left';
+
+            ctx.fillStyle = '#E82529';
+            ctx.font = '900 17px "Space Grotesk", sans-serif';
+            ctx.fillText('LinkAja', textX, textCenterY);
+            break;
+          }
+          case 'SEABANK': {
+            ctx.fillStyle = '#FF6B00';
+            ctx.fillRect(iconX, iconY, iconSize, iconSize);
+            ctx.strokeStyle = '#000000';
+            ctx.lineWidth = 2;
+            ctx.strokeRect(iconX, iconY, iconSize, iconSize);
+            ctx.strokeStyle = '#FFFFFF';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.moveTo(iconX + 6, iconY + 15);
+            ctx.quadraticCurveTo(iconX + 13, iconY + 9, iconX + 18, iconY + 15);
+            ctx.quadraticCurveTo(iconX + 23, iconY + 21, iconX + 30, iconY + 15);
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.moveTo(iconX + 6, iconY + 24);
+            ctx.quadraticCurveTo(iconX + 13, iconY + 18, iconX + 18, iconY + 24);
+            ctx.quadraticCurveTo(iconX + 23, iconY + 30, iconX + 30, iconY + 24);
+            ctx.stroke();
+
+            ctx.fillStyle = '#EA580C';
+            ctx.font = '900 15.5px "Space Grotesk", sans-serif';
+            ctx.fillText('SeaBank', textX - 1, textCenterY);
+            break;
+          }
+          case 'BCA': {
+            ctx.fillStyle = '#0060AF';
+            ctx.fillRect(iconX, iconY, iconSize, iconSize);
+            ctx.strokeStyle = '#000000';
+            ctx.lineWidth = 2;
+            ctx.strokeRect(iconX, iconY, iconSize, iconSize);
+            ctx.strokeStyle = '#FFFFFF';
+            ctx.lineWidth = 2.8;
+            ctx.beginPath();
+            ctx.arc(iconX + 14, iconY + 18, 6, 0.4, Math.PI * 1.85);
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.arc(iconX + 23, iconY + 18, 6, Math.PI * 1.15, Math.PI * 0.6, true);
+            ctx.stroke();
+
+            ctx.fillStyle = '#0060AF';
+            ctx.font = '900 19px "Space Grotesk", sans-serif';
+            ctx.fillText('BCA', textX + 2, textCenterY);
+            break;
+          }
+          case 'BRI': {
+            ctx.fillStyle = '#00529C';
+            ctx.fillRect(iconX, iconY, iconSize, iconSize);
+            ctx.strokeStyle = '#000000';
+            ctx.lineWidth = 2;
+            ctx.strokeRect(iconX, iconY, iconSize, iconSize);
+            ctx.strokeStyle = '#FFFFFF';
+            ctx.lineWidth = 2.5;
+            ctx.strokeRect(iconX + 7, iconY + 7, 22, 22);
+            ctx.fillStyle = '#FFFFFF';
+            ctx.font = '900 12px "Space Grotesk", sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('BRI', iconX + 18, iconY + 22);
+            ctx.textAlign = 'left';
+
+            ctx.fillStyle = '#00529C';
+            ctx.font = '900 19px "Space Grotesk", sans-serif';
+            ctx.fillText('BRI', textX + 2, textCenterY);
+            break;
+          }
+          case 'MANDIRI': {
+            ctx.fillStyle = '#003D79';
+            ctx.fillRect(iconX, iconY, iconSize, iconSize);
+            ctx.strokeStyle = '#000000';
+            ctx.lineWidth = 2;
+            ctx.strokeRect(iconX, iconY, iconSize, iconSize);
+            ctx.fillStyle = '#FFB81C';
+            ctx.beginPath();
+            ctx.moveTo(iconX + 5, iconY + 22);
+            ctx.quadraticCurveTo(iconX + 18, iconY + 10, iconX + 31, iconY + 15);
+            ctx.lineTo(iconX + 31, iconY + 21);
+            ctx.quadraticCurveTo(iconX + 18, iconY + 17, iconX + 5, iconY + 28);
+            ctx.closePath();
+            ctx.fill();
+
+            ctx.fillStyle = '#003D79';
+            ctx.font = '900 16.5px "Space Grotesk", sans-serif';
+            ctx.fillText('mandiri', textX, textCenterY);
+            break;
+          }
+          case 'BNI': {
+            ctx.fillStyle = '#006677';
+            ctx.fillRect(iconX, iconY, iconSize, iconSize);
+            ctx.strokeStyle = '#000000';
+            ctx.lineWidth = 2;
+            ctx.strokeRect(iconX, iconY, iconSize, iconSize);
+            ctx.fillStyle = '#F15A22';
+            ctx.beginPath();
+            ctx.moveTo(iconX + 18, iconY + 6);
+            ctx.lineTo(iconX + 30, iconY + 28);
+            ctx.lineTo(iconX + 6, iconY + 28);
+            ctx.closePath();
+            ctx.fill();
+            ctx.fillStyle = '#FFFFFF';
+            ctx.font = '900 11px "Space Grotesk", sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('46', iconX + 18, iconY + 25);
+            ctx.textAlign = 'left';
+
+            ctx.fillStyle = '#006677';
+            ctx.font = '900 19px "Space Grotesk", sans-serif';
+            ctx.fillText('BNI', textX + 2, textCenterY);
+            break;
+          }
+        }
+        ctx.restore();
+      }
+
+      ctx.fillStyle = '#FAF9F2';
+      ctx.fillRect(0, 0, W, H);
+
+      ctx.strokeStyle = 'rgba(0, 0, 0, 0.06)';
+      ctx.lineWidth = 2;
+      for (let gx = 0; gx <= W; gx += 48) {
+        ctx.beginPath();
+        ctx.moveTo(gx, 0);
+        ctx.lineTo(gx, H);
+        ctx.stroke();
+      }
+      for (let gy = 0; gy <= H; gy += 48) {
+        ctx.beginPath();
+        ctx.moveTo(0, gy);
+        ctx.lineTo(W, gy);
+        ctx.stroke();
+      }
+
+      ctx.fillStyle = '#1AE5FF';
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(320, 0);
+      ctx.lineTo(0, 320);
+      ctx.closePath();
+      ctx.fill();
+      ctx.lineWidth = 7;
+      ctx.strokeStyle = '#000000';
+      ctx.stroke();
+
+      ctx.fillStyle = '#FF4D6D';
+      ctx.beginPath();
+      ctx.moveTo(W, H);
+      ctx.lineTo(W - 320, H);
+      ctx.lineTo(W, H - 320);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      const cardX = 68;
+      const cardY = 64;
+      const cardW = W - 136;
+      const cardH = H - 128;
+      drawNeoRect(cardX, cardY, cardW, cardH, '#FFFFFF', 20, 8);
+
+      const headerH = 205;
+      drawNeoRect(cardX, cardY, cardW, headerH, '#FFDF4F', 0, 8);
+
+      drawNeoRect(cardX + 38, cardY + 32, 26, 26, '#FF4D6D', 0, 4);
+      drawNeoRect(cardX + 76, cardY + 32, 26, 26, '#1AE5FF', 0, 4);
+      drawNeoRect(cardX + 114, cardY + 32, 26, 26, '#2CE875', 0, 4);
+
+      drawNeoRect(cardX + cardW - 340, cardY + 24, 302, 48, '#1AE5FF', 6, 4);
+      ctx.fillStyle = '#000000';
+      ctx.font = '900 22px "Space Grotesk", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(badgeLabel || 'GOPAY QRIS • 0 FEE', cardX + cardW - 189, cardY + 56);
+
+      ctx.fillStyle = '#000000';
+      ctx.font = '900 46px "Space Grotesk", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(brandTitle || 'QRIS PEMBAYARAN - ARULZXD PAY', W / 2, cardY + 136);
+
+      ctx.font = '800 20px "Plus Jakarta Sans", sans-serif';
+      ctx.fillStyle = '#1E293B';
+      ctx.fillText('GERBANG PEMBAYARAN DIGITAL OTOMATIS • BEBAS BIAYA ADMIN', W / 2, cardY + 178);
+
+      const metaY = cardY + headerH + 36;
+      drawNeoRect(cardX + 46, metaY, cardW - 92, 114, '#FAF9F2', 10, 5);
+
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#475569';
+      ctx.font = '800 20px "Plus Jakarta Sans", sans-serif';
+      ctx.fillText('NOMOR INVOICE / ORDER ID', cardX + 76, metaY + 42);
+
+      ctx.fillStyle = '#000000';
+      ctx.font = '900 32px monospace';
+      ctx.fillText(orderId, cardX + 76, metaY + 88);
+
+      drawNeoRect(cardX + cardW - 306, metaY + 26, 232, 62, '#000000', 0, 0);
+      ctx.fillStyle = '#FFDF4F';
+      ctx.font = '900 24px "Space Grotesk", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('QRIS NASIONAL', cardX + cardW - 190, metaY + 65);
+
+      const qrFrameW = 730;
+      const qrFrameH = 730;
+      const qrFrameX = (W - qrFrameW) / 2;
+      const qrFrameY = metaY + 150;
+      drawNeoRect(qrFrameX, qrFrameY, qrFrameW, qrFrameH, '#FFFFFF', 16, 8);
+
+      drawNeoRect((W - 280) / 2, qrFrameY - 22, 280, 42, '#FFDF4F', 4, 4);
+      ctx.fillStyle = '#000000';
+      ctx.font = '900 18px "Space Grotesk", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('SCAN & PAY QRIS', W / 2, qrFrameY + 5);
+
+      const bLen = 54;
+      ctx.strokeStyle = '#FF4D6D';
+      ctx.lineWidth = 10;
+      ctx.beginPath();
+      ctx.moveTo(qrFrameX + 26, qrFrameY + 34 + bLen);
+      ctx.lineTo(qrFrameX + 26, qrFrameY + 34);
+      ctx.lineTo(qrFrameX + 26 + bLen, qrFrameY + 34);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(qrFrameX + qrFrameW - 26 - bLen, qrFrameY + 34);
+      ctx.lineTo(qrFrameX + qrFrameW - 26, qrFrameY + 34);
+      ctx.lineTo(qrFrameX + qrFrameW - 26, qrFrameY + 34 + bLen);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(qrFrameX + 26, qrFrameY + qrFrameH - 26 - bLen);
+      ctx.lineTo(qrFrameX + 26, qrFrameY + qrFrameH - 26);
+      ctx.lineTo(qrFrameX + 26 + bLen, qrFrameY + qrFrameH - 26);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(qrFrameX + qrFrameW - 26 - bLen, qrFrameY + qrFrameH - 26);
+      ctx.lineTo(qrFrameX + qrFrameW - 26, qrFrameY + qrFrameH - 26);
+      ctx.lineTo(qrFrameX + qrFrameW - 26, qrFrameY + qrFrameH - 26 - bLen);
+      ctx.stroke();
+
+      ctx.imageSmoothingEnabled = false;
+      const qrDrawSize = 600;
+      const qrDrawX = (W - qrDrawSize) / 2;
+      const qrDrawY = qrFrameY + (qrFrameH - qrDrawSize) / 2 + 6;
+      ctx.drawImage(qrSourceEl, qrDrawX, qrDrawY, qrDrawSize, qrDrawSize);
+      ctx.imageSmoothingEnabled = true;
+
+      const payBoxY = qrFrameY + qrFrameH + 44;
+      const payBoxH = 240;
+      drawNeoRect(cardX + 46, payBoxY, cardW - 92, payBoxH, '#2CE875', 12, 6);
+
+      ctx.fillStyle = '#000000';
+      ctx.fillRect(cardX + 46, payBoxY, cardW - 92, 52);
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = '900 22px "Space Grotesk", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('RINCIAN NOMINAL PEMBAYARAN', W / 2, payBoxY + 34);
+
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#000000';
+      ctx.font = '800 25px "Plus Jakarta Sans", sans-serif';
+      ctx.fillText(`Nominal Pokok: ${formatRupiah(baseAmount)}`, cardX + 80, payBoxY + 102);
+
+      ctx.textAlign = 'right';
+      ctx.fillText(`Biaya Admin / Fee: ${formatRupiah(feeAmount)}`, cardX + cardW - 80, payBoxY + 102);
+
+      ctx.strokeStyle = '#000000';
+      ctx.lineWidth = 4;
+      ctx.setLineDash([14, 10]);
+      ctx.beginPath();
+      ctx.moveTo(cardX + 74, payBoxY + 130);
+      ctx.lineTo(cardX + cardW - 74, payBoxY + 130);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      ctx.textAlign = 'left';
+      ctx.font = '900 32px "Space Grotesk", sans-serif';
+      ctx.fillText('TOTAL BAYAR:', cardX + 80, payBoxY + 198);
+
+      ctx.textAlign = 'right';
+      ctx.font = '900 54px "Space Grotesk", sans-serif';
+      ctx.fillText(formatRupiah(totalAmount), cardX + cardW - 80, payBoxY + 204);
+
+      const supportBoxY = payBoxY + payBoxH + 38;
+      const supportBoxH = 250;
+      drawNeoRect(cardX + 46, supportBoxY, cardW - 92, supportBoxH, '#FAF9F2', 12, 6);
+
+      ctx.fillStyle = '#000000';
+      ctx.fillRect(cardX + 46, supportBoxY, cardW - 92, 48);
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#FFDF4F';
+      ctx.font = '900 20px "Space Grotesk", sans-serif';
+      ctx.fillText('MENDUKUNG SEMUA E-WALLET & MOBILE BANKING', W / 2, supportBoxY + 31);
+
+      const row1 = ['DANA', 'OVO', 'GOPAY', 'SHOPEEPAY', 'LINKAJA'];
+      const row2 = ['SEABANK', 'BCA', 'BRI', 'MANDIRI', 'BNI'];
+
+      function drawLogoRow(items, yPos) {
+        const pillW = 216;
+        const pillH = 66;
+        const gap = 18;
+        const totalRowW = items.length * pillW + (items.length - 1) * gap;
+        let startX = (W - totalRowW) / 2;
+
+        items.forEach((key) => {
+          drawProviderBadge(key, startX, yPos, pillW, pillH);
+          startX += pillW + gap;
+        });
+      }
+
+      drawLogoRow(row1, supportBoxY + 68);
+      drawLogoRow(row2, supportBoxY + 154);
+
+      const footerBarH = 74;
+      const footerBarY = cardY + cardH - footerBarH;
+      ctx.fillStyle = '#000000';
+      ctx.fillRect(cardX, footerBarY, cardW, footerBarH);
+
+      ctx.fillStyle = '#FFDF4F';
+      ctx.font = '800 22px monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText(footerUrl || `${window.location.origin}   •   Pembayaran QRIS Otomatis 24 Jam`, W / 2, footerBarY + 45);
+
+      canvas.toBlob((blob) => {
+        if (!blob) return;
+        const blobUrl = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = blobUrl;
+        link.download = `QRIS-ARULZXD-PAY-${orderId}.png`;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+
+        setTimeout(() => {
+          URL.revokeObjectURL(blobUrl);
+          canvas.width = 0;
+          canvas.height = 0;
+        }, 1500);
+      }, 'image/png');
+    }
+
+    function downloadConsoleQr() {
+      const qrCanvas = document.querySelector('#consoleQrContainer canvas');
+      const qrImg = document.querySelector('#consoleQrContainer img');
+      const source = qrCanvas || qrImg;
+      if (!source || !activeConsoleQrData) return;
+
+      const orderId = activeConsoleQrData.invoice_id || activeConsoleQrData.invoiceId || 'QRIS-PAY';
+      const totalAmount = Number(activeConsoleQrData.total_amount || activeConsoleQrData.amount || 0);
+      const baseAmount = Number(activeConsoleQrData.amount || totalAmount);
+      const feeOrUnique = Number(activeConsoleQrData.unique_code ?? Math.max(0, totalAmount - baseAmount));
+
+      generateNeoQrisPosterPng({
+        qrSourceEl: source,
+        orderId,
+        totalAmount,
+        baseAmount,
+        feeAmount: feeOrUnique,
+        badgeLabel: 'GOPAY QRIS • 0 FEE',
+        brandTitle: 'QRIS PEMBAYARAN - ARULZXD PAY'
+      });
+    }
+
+    function stopLiveWatcher() {
+      if (liveWatcherTimer) {
+        clearInterval(liveWatcherTimer);
+        liveWatcherTimer = null;
+      }
+      isWatcherChecking = false;
+    }
+
+    function startLivePaymentWatcher(apiKey, invoiceId) {
+      stopLiveWatcher();
+      const badgeEl = document.getElementById('livePaymentBadge');
+      const outEl = document.getElementById('consoleResponseOutput');
+      const tagEl = document.getElementById('consoleStatusTag');
+
+      badgeEl.textContent = 'AUTO-CEK 10s...';
+      badgeEl.className = 'inline-block bg-neoYellow border px-2 py-0.5 rounded-md font-mono text-[10px] font-extrabold';
+
+      liveWatcherTimer = setInterval(async () => {
+        if (isWatcherChecking) return;
+        isWatcherChecking = true;
+
+        try {
+          const res = await fetch(`/api/v1/qris/invoice/${encodeURIComponent(invoiceId)}`, {
+            headers: {
+              'x-api-key': apiKey,
+              'x-background-poll': '1'
+            }
+          });
+          const json = await res.json();
+
+          if (json?.data?.status === 'paid') {
+            stopLiveWatcher();
+            badgeEl.textContent = 'LUNAS / PAID!';
+            badgeEl.className = 'inline-block bg-neoGreen border px-2 py-0.5 rounded-md font-mono text-[10px] font-extrabold';
+            tagEl.innerText = 'PAID • AUTO DETECTED';
+            tagEl.className = 'font-mono text-[10px] font-extrabold px-2 py-0.5 rounded-md bg-neoGreen text-black';
+            outEl.textContent = JSON.stringify(json, null, 2);
+          } else if (json?.data?.status === 'expired') {
+            stopLiveWatcher();
+            badgeEl.textContent = 'EXPIRED';
+            badgeEl.className = 'inline-block bg-neoPink text-white border px-2 py-0.5 rounded-md font-mono text-[10px] font-extrabold';
+          }
+        } catch {} finally {
+          isWatcherChecking = false;
+        }
+      }, 10000);
+    }
+
+    function onEndpointChange() {
+      const val = document.getElementById('endpointSelect').value;
+      document.getElementById('invoiceIdGroup').classList.toggle('hidden', val !== 'invoice' && val !== 'cancel');
+      document.getElementById('bodyGroup').classList.toggle('hidden', val === 'invoice' || val === 'cancel');
+
+      if (BODY_TEMPLATES[val]) {
+        document.getElementById('consoleBody').value = BODY_TEMPLATES[val];
+      }
+    }
+
+    async function executeConsoleRequest() {
+      const apiKey = document.getElementById('consoleApiKey').value.trim();
+      const mode = document.getElementById('endpointSelect').value;
+      const outEl = document.getElementById('consoleResponseOutput');
+      const tagEl = document.getElementById('consoleStatusTag');
+      const qrBox = document.getElementById('consoleQrBox');
+      const qrContainer = document.getElementById('consoleQrContainer');
+
+      let url = '/api/v1/qris/create';
+      let opts = {
+        headers: {
+          'Content-Type': 'application/json',
+          'x-api-key': apiKey
+        }
+      };
+
+      if (mode === 'create' || mode === 'decode') {
+        url = mode === 'create' ? '/api/v1/qris/create' : '/api/v1/qris/decode';
+        opts.method = 'POST';
+        const rawJson = document.getElementById('consoleBody').value;
+
+        try {
+          JSON.parse(rawJson);
+        } catch (e) {
+          tagEl.innerText = 'INVALID JSON';
+          tagEl.className = 'font-mono text-[10px] font-extrabold px-2 py-0.5 rounded-md bg-neoPink text-white';
+          outEl.textContent = 'Format JSON Request Body tidak valid: ' + e.message;
+          return;
+        }
+        opts.body = rawJson;
+      } else {
+        const inv = document.getElementById('consoleInvoiceId').value.trim();
+        if (!inv) {
+          outEl.textContent = 'Invoice ID wajib diisi.';
+          return;
+        }
+        url = `/api/v1/qris/invoice/${encodeURIComponent(inv)}` + (mode === 'cancel' ? '/cancel' : '');
+        opts.method = mode === 'cancel' ? 'POST' : 'GET';
+      }
+
+      let res, ms, json;
+      try {
+        const t0 = performance.now();
+        res = await fetch(url, opts);
+        ms = Math.round(performance.now() - t0);
+        json = await res.json().catch(() => ({
+          status: false,
+          message: 'Non-JSON response from server'
+        }));
+      } catch (err) {
+        tagEl.innerText = 'NETWORK ERROR';
+        tagEl.className = 'font-mono text-[10px] font-extrabold px-2 py-0.5 rounded-md bg-neoPink text-white';
+        outEl.textContent = err.message;
+        return;
+      }
+
+      tagEl.innerText = `HTTP ${res.status} • ${ms}ms`;
+      tagEl.className = `font-mono text-[10px] font-extrabold px-2 py-0.5 rounded-md ${res.ok ? 'bg-neoGreen text-black' : 'bg-neoPink text-white'}`;
+      outEl.textContent = JSON.stringify(json, null, 2);
+
+      const payloadData = json?.data || json;
+      if (payloadData?.invoice_id) {
+        document.getElementById('consoleInvoiceId').value = payloadData.invoice_id;
+      }
+
+      if (payloadData?.qris_string) {
+        activeConsoleQrData = payloadData;
+        qrBox.classList.remove('hidden');
+
+        const invId = payloadData.invoice_id || payloadData.invoiceId || '-';
+        const mName = payloadData.merchant_name || cachedMerchantName || 'ARULZXD PAY';
+        const totalAmt = Number(payloadData.total_amount || payloadData.amount || 0);
+        const baseAmt = Number(payloadData.amount || totalAmt);
+        const uniqueAmt = Number(payloadData.unique_code ?? Math.max(0, totalAmt - baseAmt));
+
+        document.getElementById('consoleModalOrderId').innerText = invId;
+        document.getElementById('consoleMerchantName').innerText = mName;
+        document.getElementById('consoleCardBadge').innerText = uniqueAmt > 0 ? `+KODE UNIK RP ${uniqueAmt}` : 'BEBAS FEE • RP 0';
+        document.getElementById('consoleSubAmountInfo').innerText = uniqueAmt > 0
+          ? `Nominal: ${formatRupiah(baseAmt)} • Kode Unik: ${formatRupiah(uniqueAmt)}`
+          : `Nominal: ${formatRupiah(baseAmt)} • Fee: Rp 0`;
+        document.getElementById('consoleAmountDisplay').innerText = formatRupiah(totalAmt);
+
+        renderCrispQris(qrContainer, payloadData.qris_string, 240);
+
+        if (mode !== 'extract' && apiKey) {
+          fetch('/api/v1/qris/extract', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'x-api-key': apiKey,
+              'x-background-poll': '1'
+            },
+            body: JSON.stringify({
+              qris_string: payloadData.qris_string,
+              invoice_id: invId !== '-' ? invId : undefined
+            })
+          }).catch(() => {});
+        }
+
+        if (payloadData.status === 'pending' && invId !== '-') {
+          startLivePaymentWatcher(apiKey, invId);
+        } else {
+          stopLiveWatcher();
+          const badgeEl = document.getElementById('livePaymentBadge');
+          badgeEl.textContent = String(payloadData.status || 'READY').toUpperCase();
+          badgeEl.className = payloadData.status === 'paid'
+            ? 'inline-block bg-neoGreen border px-2 py-0.5 rounded-md font-mono text-[10px] font-extrabold'
+            : 'inline-block bg-neoCyan border px-2 py-0.5 rounded-md font-mono text-[10px] font-extrabold';
+        }
+      } else {
+        activeConsoleQrData = null;
+        stopLiveWatcher();
+        qrBox.classList.add('hidden');
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', async () => {
+      try {
+        const res = await fetch('/api/dashboard/me');
+        if (res.ok) {
+          const data = await res.json();
+          if (data.user?.apiKey) {
+            document.getElementById('consoleApiKey').value = data.user.apiKey;
+          }
+          if (data.user?.gopayMerchant?.merchantName) {
+            cachedMerchantName = data.user.gopayMerchant.merchantName;
+          }
+        }
+      } catch {}
+    });
+  </script>
+
+  <script>
+    const formatRp = (n) => 'Rp ' + Number(n || 0).toLocaleString('id-ID');
+    let apiKey = '';
+    let merchantInfo = null;
+    let currentInvoice = null;
+    let statusPollInterval = null;
+
+    function toast(icon, title) {
+      Swal.fire({
+        toast: true,
+        position: 'top-end',
+        icon,
+        title,
+        showConfirmButton: false,
+        timer: 1800
+      });
+    }
+
+    function renderCrispQris(containerEl, qrisText, displaySize = 280) {
+      if (!containerEl) return;
+      containerEl.innerHTML = '';
+      if (!qrisText) return;
+      const cleanPayload = String(qrisText).replace(/^\uFEFF/, '').trim().replace(/[\r\n\t\u200B-\u200D\u2060\s]/g, '');
+      containerEl.style.background = '#ffffff';
+      containerEl.style.padding = '24px';
+      containerEl.style.borderRadius = '16px';
+      containerEl.style.display = 'inline-flex';
+      containerEl.style.alignItems = 'center';
+      containerEl.style.justifyContent = 'center';
+      new QRCode(containerEl, {
+        text: cleanPayload,
+        width: displaySize,
+        height: displaySize,
+        colorDark: '#000000',
+        colorLight: '#ffffff',
+        correctLevel: QRCode.CorrectLevel.M
+      });
+    }
+
+    // Export Poster QRIS PNG (Aurora Theme)
+    function downloadAuroraQrisPosterPng() {
+      const qrCanvas = document.querySelector('#resQrContainer canvas');
+      const qrImg = document.querySelector('#resQrContainer img');
+      if ((!qrCanvas && !qrImg) || !currentInvoice) return;
+
+      // Buat QR resolusi tinggi 600x600 dari payload asli tanpa downscale pecah
+      const tempWrap = document.createElement('div');
+      tempWrap.style.cssText = 'display:inline-flex;padding:24px;background:#fff;';
+      new QRCode(tempWrap, {
+        text: String(currentInvoice.qris_string || '').trim().replace(/\s+/g, ''),
+        width: 600,
+        height: 600,
+        colorDark: '#000000',
+        colorLight: '#ffffff',
+        correctLevel: QRCode.CorrectLevel.M
+      });
+      const highResQrSource = tempWrap.querySelector('canvas') || qrCanvas || qrImg;
+
+      const W = 1200;
+      const H = 1680;
+      const canvas = document.createElement('canvas');
+      canvas.width = W;
+      canvas.height = H;
+      const ctx = canvas.getContext('2d', { alpha: false });
+
+      const bgGrad = ctx.createLinearGradient(0, 0, W, H);
+      bgGrad.addColorStop(0, '#eaf6ff');
+      bgGrad.addColorStop(0.5, '#f3efff');
+      bgGrad.addColorStop(1, '#e8fbf7');
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(0, 0, W, H);
+
+      // Card container
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.roundRect(64, 64, W - 128, H - 128, 44);
+      ctx.fill();
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = '#cfe0f5';
+      ctx.stroke();
+
+      // Header gradient
+      const headGrad = ctx.createLinearGradient(64, 64, W - 64, 260);
+      headGrad.addColorStop(0, '#16325c');
+      headGrad.addColorStop(0.6, '#24569e');
+      headGrad.addColorStop(1, '#138288');
+      ctx.fillStyle = headGrad;
+      ctx.beginPath();
+      ctx.roundRect(64, 64, W - 128, 210, [44, 44, 0, 0]);
+      ctx.fill();
+
+      ctx.fillStyle = '#ffffff';
+      ctx.textAlign = 'center';
+      ctx.font = '800 42px "Plus Jakarta Sans", sans-serif';
+      ctx.fillText(currentInvoice.merchant_name || 'ARULZXD PAY', W / 2, 155);
+      ctx.font = '700 22px "Plus Jakarta Sans", sans-serif';
+      ctx.fillStyle = '#cbe7ff';
+      ctx.fillText('PEMBAYARAN QRIS OTOMATIS • BEBAS FEE', W / 2, 205);
+
+      // Invoice ID
+      ctx.fillStyle = '#64748b';
+      ctx.font = '800 20px "Plus Jakarta Sans", sans-serif';
+      ctx.fillText('INVOICE ID', W / 2, 340);
+      ctx.fillStyle = '#192f50';
+      ctx.font = '800 30px monospace';
+      ctx.fillText(currentInvoice.invoice_id || '-', W / 2, 385);
+
+      // QR Frame
+      const qrBoxSize = 640;
+      const qrBoxX = (W - qrBoxSize) / 2;
+      const qrBoxY = 435;
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.roundRect(qrBoxX, qrBoxY, qrBoxSize, qrBoxSize, 32);
+      ctx.fill();
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = '#cbdcf2';
+      ctx.stroke();
+
+      ctx.imageSmoothingEnabled = false;
+      ctx.drawImage(highResQrSource, qrBoxX + 45, qrBoxY + 45, qrBoxSize - 90, qrBoxSize - 90);
+      ctx.imageSmoothingEnabled = true;
+
+      // Total Box
+      ctx.fillStyle = '#eef7ff';
+      ctx.beginPath();
+      ctx.roundRect(120, 1130, W - 240, 210, 28);
+      ctx.fill();
+      ctx.strokeStyle = '#c4daf5';
+      ctx.stroke();
+
+      ctx.fillStyle = '#405671';
+      ctx.font = '800 24px "Plus Jakarta Sans", sans-serif';
+      ctx.fillText('TOTAL PEMBAYARAN', W / 2, 1190);
+
+      ctx.fillStyle = '#0b6e66';
+      ctx.font = '900 58px "Plus Jakarta Sans", sans-serif';
+      ctx.fillText(formatRp(currentInvoice.total_amount), W / 2, 1265);
+
+      ctx.fillStyle = '#64748b';
+      ctx.font = '700 20px "Plus Jakarta Sans", sans-serif';
+      ctx.fillText(`Berlaku sampai: ${new Date(currentInvoice.expired_at).toLocaleString('id-ID')} WIB`, W / 2, 1312);
+
+      // Footer
+      ctx.fillStyle = '#64748b';
+      ctx.font = '700 22px "Plus Jakarta Sans", sans-serif';
+      ctx.fillText('Mendukung GoPay, DANA, OVO, ShopeePay, LinkAja, SeaBank, BCA, BRI, Mandiri, BNI', W / 2, 1430);
+      ctx.fillStyle = '#2563eb';
+      ctx.font = '800 22px monospace';
+      ctx.fillText(window.location.origin, W / 2, 1510);
+
+      canvas.toBlob((blob) => {
+        if (!blob) return;
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `QRIS-${currentInvoice.invoice_id || 'ARULZXD'}.png`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1200);
+      }, 'image/png');
+    }
+
+    function updateStatusPill(isConnected, merchantName = '') {
+      const dot = document.getElementById('merchantStatusDot');
+      const txt = document.getElementById('merchantStatusText');
+      if (isConnected) {
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-500';
+        txt.textContent = `Terhubung · ${merchantName}`;
+      } else {
+        dot.className = 'w-2 h-2 rounded-full bg-amber-500';
+        txt.textContent = 'Belum Terhubung';
+      }
+    }
+
+    function updateInvoiceStatusUi(status) {
+      const badge = document.getElementById('resStatusBadge');
+      const actions = document.getElementById('invoiceActionButtons');
+      const upper = String(status || 'pending').toUpperCase();
+      badge.textContent = upper;
+
+      if (upper === 'PAID') {
+        badge.className = 'inline-block mt-1 px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200 font-cyber font-extrabold text-xs uppercase';
+        actions.classList.add('hidden');
+        stopAutoPoll();
+      } else if (upper === 'CANCELLED' || upper === 'EXPIRED') {
+        badge.className = 'inline-block mt-1 px-3 py-1 rounded-full bg-rose-100 text-rose-700 border border-rose-200 font-cyber font-extrabold text-xs uppercase';
+        actions.classList.add('hidden');
+        stopAutoPoll();
+      } else {
+        badge.className = 'inline-block mt-1 px-3 py-1 rounded-full bg-amber-100 text-amber-800 border border-amber-200 font-cyber font-extrabold text-xs uppercase';
+        actions.classList.remove('hidden');
+      }
+    }
+
+    function renderInvoiceResult(data) {
+      currentInvoice = data;
+      const card = document.getElementById('invoiceResult');
+      card.classList.remove('hidden');
+
+      document.getElementById('resInvoiceId').textContent = data.invoice_id || '-';
+      document.getElementById('resExpiryText').textContent =
+        'Berlaku s/d: ' + new Date(data.expired_at).toLocaleString('id-ID', {
+          day: '2-digit', month: 'short', year: 'numeric',
+          hour: '2-digit', minute: '2-digit', second: '2-digit'
+        }) + ' WIB';
+
+      document.getElementById('resMerchantName').textContent =
+        (data.merchant_name || merchantInfo?.merchantName || 'ARULZXD PAY').toUpperCase();
+
+      const baseAmt = Number(data.amount || 0);
+      const totalAmt = Number(data.total_amount || baseAmt);
+      const uniqueAmt = Number(data.unique_code || 0);
+      const feeAmt = Number(data.fee_amount || 0);
+
+      document.getElementById('resFeeBadge').textContent =
+        feeAmt > 0 ? `FEE ${formatRp(feeAmt)}` : 'BEBAS FEE • RP 0';
+      document.getElementById('resAmountBreakdown').textContent =
+        `Nominal: ${formatRp(baseAmt)}${uniqueAmt > 0 ? ` + Unik Rp ${uniqueAmt}` : ''} • Fee: ${formatRp(feeAmt)}`;
+      document.getElementById('resTotalAmount').textContent = formatRp(totalAmt);
+      document.getElementById('qrisString').value = data.qris_string || '';
+
+      renderCrispQris(document.getElementById('resQrContainer'), data.qris_string, 210);
+      updateInvoiceStatusUi(data.status || 'pending');
+      card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    async function checkInvoiceStatus(manual = false) {
+      if (!currentInvoice?.invoice_id) return;
+      const btn = document.getElementById('btnCheckInvoiceStatus');
+      if (manual && btn) {
+        btn.disabled = true;
+        btn.textContent = 'Memeriksa mutasi...';
+      }
+
+      try {
+        const res = await fetch(`/api/dashboard/transactions/${encodeURIComponent(currentInvoice.invoice_id)}/check`, {
+          method: 'POST'
+        });
+        const json = await res.json();
+        if (json.status && json.transaction) {
+          currentInvoice.status = json.transaction.status;
+          updateInvoiceStatusUi(json.transaction.status);
+          if (json.transaction.status === 'paid') {
+            Swal.fire({
+              icon: 'success',
+              title: 'Pembayaran Lunas!',
+              text: `Invoice ${currentInvoice.invoice_id} telah dibayar.`
+            });
+          } else if (manual) {
+            toast('info', json.message || 'Status masih PENDING');
+          }
+        }
+      } catch {
+        if (manual) toast('error', 'Gagal memeriksa status');
+      } finally {
+        if (manual && btn) {
+          btn.disabled = false;
+          btn.textContent = '↻ Cek Status Pembayaran';
+        }
+      }
+    }
+
+    function startAutoPoll() {
+      stopAutoPoll();
+      statusPollInterval = setInterval(() => {
+        if (currentInvoice?.status === 'pending') {
+          checkInvoiceStatus(false);
+        } else {
+          stopAutoPoll();
+        }
+      }, 6000);
+    }
+
+    function stopAutoPoll() {
+      if (statusPollInterval) {
+        clearInterval(statusPollInterval);
+        statusPollInterval = null;
+      }
+    }
+
+    // Load status koneksi merchant
+    fetch('/api/dashboard/me')
+      .then((r) => {
+        if (r.status === 401) {
+          location.href = '/login';
+          return null;
+        }
+        return r.json();
+      })
+      .then((d) => {
+        if (!d) return;
+        document.getElementById('loadingState').classList.add('hidden');
+        const g = d.user?.gopayMerchant || {};
+        apiKey = d.user?.apiKey || '';
+        merchantInfo = g;
+
+        if (g.isConnected) {
+          updateStatusPill(true, g.merchantName || 'GoBiz Merchant');
+          document.getElementById('connectedMerchantName').textContent = g.merchantName || 'GoPay Merchant';
+          document.getElementById('connectedMerchantPhone').textContent = `${g.phoneNumber || '-'} · ID: ${g.merchantId || '-'}`;
+          document.getElementById('connectedWorkspace').classList.remove('hidden');
+        } else {
+          updateStatusPill(false);
+          document.getElementById('disconnectedState').classList.remove('hidden');
+        }
+      })
+      .catch(() => {
+        document.getElementById('loadingState').classList.add('hidden');
+        updateStatusPill(false);
+        document.getElementById('disconnectedState').classList.remove('hidden');
+      });
+
+    // Preset chip masa berlaku / kadaluarsa
+    const expiryInput = document.getElementById('expiryMinutes');
+    document.querySelectorAll('.expiry-chip').forEach((chip) => {
+      chip.addEventListener('click', () => {
+        document.querySelectorAll('.expiry-chip').forEach((c) => c.classList.remove('active'));
+        chip.classList.add('active');
+        expiryInput.value = chip.dataset.min;
+      });
+    });
+
+    expiryInput?.addEventListener('input', () => {
+      const val = String(expiryInput.value);
+      document.querySelectorAll('.expiry-chip').forEach((c) => {
+        c.classList.toggle('active', c.dataset.min === val);
+      });
+    });
+
+    // Submit form pembuatan QRIS
+    document.getElementById('invoiceForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById('btnGenerateQris');
+      const expiryMinutes = Math.max(1, Math.min(1440, Math.round(Number(expiryInput.value) || 15)));
+      btn.disabled = true;
+      btn.textContent = 'Membuat QRIS Dinamis...';
+
+      try {
+        const r = await fetch('/api/v1/qris/create', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-API-Key': apiKey
+          },
+          body: JSON.stringify({
+            amount: Number(document.getElementById('amount').value),
+            reference_id: document.getElementById('reference').value.trim(),
+            expiry_minutes: expiryMinutes,
+            unique_code: true
+          })
+        });
+        const d = await r.json();
+        if (!r.ok || !d.status) throw new Error(d.message || 'Invoice gagal dibuat.');
+
+        renderInvoiceResult(d);
+        startAutoPoll();
+        toast('success', 'Invoice QRIS berhasil dibuat!');
+      } catch (err) {
+        Swal.fire({ icon: 'error', title: 'Gagal Membuat QRIS', text: err.message });
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '<svg class="inline-block w-4 h-4 mr-1" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h6l-1 8 11-13h-6l-1-7Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg> Buat Invoice QRIS Dinamis';
+      }
+    });
+
+    document.getElementById('btnCopyTotal').addEventListener('click', () => {
+      if (!currentInvoice) return;
+      navigator.clipboard.writeText(String(currentInvoice.total_amount || currentInvoice.amount || 0));
+      toast('success', 'Total nominal disalin!');
+    });
+
+    document.getElementById('copyQris').addEventListener('click', () => {
+      const val = document.getElementById('qrisString').value;
+      if (!val) return;
+      navigator.clipboard.writeText(val);
+      toast('success', 'QRIS String EMVCo disalin!');
+    });
+
+    document.getElementById('btnDownloadQris').addEventListener('click', downloadAuroraQrisPosterPng);
+    document.getElementById('btnCheckInvoiceStatus').addEventListener('click', () => checkInvoiceStatus(true));
+
+    document.getElementById('btnCancelInvoice').addEventListener('click', async () => {
+      if (!currentInvoice?.invoice_id) return;
+      const confirm = await Swal.fire({
+        icon: 'warning',
+        title: 'Batalkan Transaksi?',
+        text: `Invoice ${currentInvoice.invoice_id} akan dibatalkan dan tidak dapat dibayar lagi.`,
+        showCancelButton: true,
+        confirmButtonText: 'Ya, Batalkan',
+        cancelButtonText: 'Kembali'
+      });
+      if (!confirm.isConfirmed) return;
+
+      const btn = document.getElementById('btnCancelInvoice');
+      btn.disabled = true;
+      try {
+        const res = await fetch(`/api/transactions/${encodeURIComponent(currentInvoice.invoice_id)}/cancel`, {
+          method: 'POST'
+        });
+        const json = await res.json();
+        if (!res.ok || !json.status) throw new Error(json.message || 'Gagal membatalkan transaksi.');
+        currentInvoice.status = 'cancelled';
+        updateInvoiceStatusUi('cancelled');
+        toast('success', 'Transaksi dibatalkan');
+      } catch (err) {
+        Swal.fire({ icon: 'error', title: 'Gagal', text: err.message });
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    document.getElementById('btnCloseInvoiceCard').addEventListener('click', () => {
+      stopAutoPoll();
+      document.getElementById('invoiceResult').classList.add('hidden');
+    });
+  </script>
+
+  <!-- CUSTOM SELECT & NAVIGATION & TRANSLATE & LIVE CHAT (IDENTIK DASHBOARD) -->
+  <script id="arulzxd-custom-select">
+    (() => {
+      const activeInstances = new Set();
+      function closeAll(except = null) {
+        activeInstances.forEach((inst) => { if (inst !== except) inst.close(); });
+      }
+      function enhance(select) {
+        if (!select || select.dataset.neoEnhanced === '1' || select.multiple || select.size > 1 || select.classList.contains('goog-te-combo') || select.closest('.swal2-container')) return;
+        select.dataset.neoEnhanced = '1';
+
+        const shell = document.createElement('div');
+        shell.className = 'neo-select-shell';
+        select.parentNode.insertBefore(shell, select);
+        shell.appendChild(select);
+        select.classList.add('neo-select-native');
+
+        const trigger = document.createElement('button');
+        trigger.type = 'button';
+        trigger.className = 'neo-select-trigger';
+        trigger.setAttribute('aria-haspopup', 'listbox');
+        trigger.setAttribute('aria-expanded', 'false');
+
+        const label = document.createElement('span');
+        label.className = 'neo-select-trigger-label';
+        const arrow = document.createElement('span');
+        arrow.className = 'neo-select-trigger-arrow';
+        arrow.textContent = '▾';
+        trigger.append(label, arrow);
+
+        const menu = document.createElement('div');
+        menu.className = 'neo-select-portal-menu';
+        menu.hidden = true;
+        menu.setAttribute('role', 'listbox');
+
+        const backdrop = document.createElement('div');
+        backdrop.className = 'axp-select-backdrop';
+        backdrop.hidden = true;
+        backdrop.addEventListener('click', () => close());
+        document.body.appendChild(backdrop);
+        document.body.appendChild(menu);
+        shell.appendChild(trigger);
+
+        let isOpen = false;
+        function open() {
+          if (select.disabled || isOpen) return;
+          closeAll(instance);
+          isOpen = true;
+          menu.hidden = false;
+          backdrop.hidden = false;
+          menu.style.left = '0px';
+          menu.style.right = '0px';
+          menu.style.bottom = '0px';
+          menu.style.width = '100vw';
+          trigger.setAttribute('aria-expanded', 'true');
+        }
+        function close() {
+          if (!isOpen) return;
+          isOpen = false;
+          menu.hidden = true;
+          backdrop.hidden = true;
+          trigger.setAttribute('aria-expanded', 'false');
+        }
+        function refresh() {
+          const selectedOpt = select.selectedOptions[0];
+          label.textContent = selectedOpt?.textContent?.trim() || 'Pilih bahasa';
+          menu.replaceChildren();
+          Array.from(select.options).forEach((opt, idx) => {
+            if (opt.hidden) return;
+            const item = document.createElement('button');
+            item.type = 'button';
+            item.className = 'neo-select-option';
+            item.textContent = opt.textContent.trim();
+            item.setAttribute('aria-selected', String(opt.selected));
+            item.addEventListener('click', (e) => {
+              e.stopPropagation();
+              select.selectedIndex = idx;
+              select.dispatchEvent(new Event('change', { bubbles: true }));
+              refresh();
+              close();
+            });
+            menu.appendChild(item);
+          });
+        }
+        trigger.addEventListener('click', (e) => {
+          e.stopPropagation();
+          isOpen ? close() : open();
+        });
+        select.addEventListener('change', refresh);
+        new MutationObserver(refresh).observe(select, { childList: true, subtree: true, attributes: true });
+        const instance = { close };
+        activeInstances.add(instance);
+        refresh();
+      }
+      document.querySelectorAll('select').forEach(enhance);
+      new MutationObserver((records) => {
+        records.forEach((r) => r.addedNodes.forEach((n) => {
+          if (n.nodeType !== 1) return;
+          if (n.matches?.('select')) enhance(n);
+          n.querySelectorAll?.('select').forEach(enhance);
+        }));
+      }).observe(document.documentElement, { childList: true, subtree: true });
+    })();
+  </script>
+
+  <script id="axp-inline-navigation">
+    (() => {
+      const body = document.body;
+      const toggle = document.getElementById('axpMenuToggle');
+      const drawer = document.getElementById('axpRightDrawer');
+      const closeButton = document.getElementById('axpDrawerClose');
+      const scrim = document.getElementById('axpDrawerScrim');
+      if (!toggle || !drawer || !closeButton || !scrim) return;
+
+      const openDrawer = () => {
+        body.classList.add('axp-sidebar-open');
+        toggle.setAttribute('aria-expanded', 'true');
+        drawer.setAttribute('aria-hidden', 'false');
+        document.documentElement.classList.add('axp-menu-lock');
+      };
+      const closeDrawer = () => {
+        body.classList.remove('axp-sidebar-open');
+        toggle.setAttribute('aria-expanded', 'false');
+        drawer.setAttribute('aria-hidden', 'true');
+        document.documentElement.classList.remove('axp-menu-lock');
+      };
+      toggle.addEventListener('click', openDrawer);
+      closeButton.addEventListener('click', closeDrawer);
+      scrim.addEventListener('click', closeDrawer);
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && body.classList.contains('axp-sidebar-open')) closeDrawer();
+      });
+
+      const currentPath = (location.pathname.replace(/\/$/, '') || '/').toLowerCase();
+      drawer.querySelectorAll('[data-route]').forEach((link) => {
+        if (link.getAttribute('data-route') === currentPath) {
+          link.classList.add('is-active');
+          link.setAttribute('aria-current', 'page');
+        }
+      });
+
+      document.querySelectorAll('.gp-year').forEach((el) => { el.textContent = String(new Date().getFullYear()); });
+
+      const hasTranslatePreference = document.cookie.split(';').some((p) => p.trim().startsWith('googtrans='));
+      if (!hasTranslatePreference) document.cookie = 'googtrans=/id/id; path=/; SameSite=Lax';
+
+      window.axpGoogleTranslateInit = () => {
+        if (!window.google?.translate?.TranslateElement) return;
+        const host = document.getElementById('google_translate_element');
+        if (!host || host.dataset.ready === '1') return;
+        host.dataset.ready = '1';
+        host.innerHTML = '';
+        new google.translate.TranslateElement({ pageLanguage: 'id', autoDisplay: false }, 'google_translate_element');
+      };
+      const s = document.createElement('script');
+      s.src = 'https://translate.google.com/translate_a/element.js?cb=axpGoogleTranslateInit';
+      s.async = true;
+      document.head.appendChild(s);
+    })();
+  </script>
+
+  <script id="neo-language-search">
+(() => {
+  const countryByLanguage = {
+    af:'ZA', sq:'AL', am:'ET', ar:'SA', hy:'AM', az:'AZ', eu:'ES', be:'BY', bn:'BD', bs:'BA', bg:'BG',
+    ca:'ES', ceb:'PH', ny:'MW', zh:'CN', 'zh-cn':'CN', 'zh-tw':'TW', co:'FR', hr:'HR', cs:'CZ', da:'DK',
+    nl:'NL', en:'US', 'en-us':'US', 'en-gb':'GB', eo:'EU', et:'EE', fi:'FI', fr:'FR', fy:'NL', gl:'ES',
+    ka:'GE', de:'DE', el:'GR', gu:'IN', ht:'HT', ha:'NG', haw:'US', iw:'IL', he:'IL', hi:'IN', hmn:'VN',
+    hu:'HU', is:'IS', ig:'NG', id:'ID', ga:'IE', it:'IT', ja:'JP', jv:'ID', jw:'ID', kn:'IN', kk:'KZ', km:'KH',
+    rw:'RW', ko:'KR', ku:'TR', ky:'KG', lo:'LA', la:'VA', lv:'LV', lt:'LT', lb:'LU', mk:'MK', mg:'MG',
+    ms:'MY', ml:'IN', mt:'MT', mi:'NZ', mr:'IN', mn:'MN', my:'MM', ne:'NP', no:'NO', or:'IN', ps:'AF',
+    fa:'IR', pl:'PL', pt:'PT', 'pt-br':'BR', pa:'IN', ro:'RO', ru:'RU', sm:'WS', gd:'GB', sr:'RS',
+    st:'LS', sn:'ZW', sd:'PK', si:'LK', sk:'SK', sl:'SI', so:'SO', es:'ES', su:'ID', sw:'TZ', sv:'SE',
+    tl:'PH', fil:'PH', tg:'TJ', ta:'IN', tt:'RU', te:'IN', th:'TH', tr:'TR', tk:'TM', uk:'UA', ur:'PK',
+    uz:'UZ', vi:'VN', cy:'GB', xh:'ZA', yi:'IL', yo:'NG', zu:'ZA'
+  };
+  const knownNames = {
+    id:'Indonesia', en:'English', ar:'العربية', bn:'বাংলা', bg:'Български', ca:'Català', zh:'中文',
+    hr:'Hrvatski', cs:'Čeština', da:'Dansk', nl:'Nederlands', et:'Eesti', fi:'Suomi', fr:'Français',
+    de:'Deutsch', el:'Ελληνικά', gu:'ગુજરાતી', he:'עברית', hi:'हिन्दी', hu:'Magyar', is:'Íslenska',
+    it:'Italiano', ja:'日本語', jv:'Basa Jawa', ko:'한국어', ms:'Bahasa Melayu', mr:'मराठी', ne:'नेपाली',
+    no:'Norsk', fa:'فارسی', pl:'Polski', pt:'Português', ro:'Română', ru:'Русский', sk:'Slovenčina',
+    es:'Español', sv:'Svenska', sw:'Kiswahili', ta:'தமிழ்', te:'తెలుగు', th:'ไทย', tr:'Türkçe',
+    uk:'Українська', ur:'اردو', vi:'Tiếng Việt', fil:'Filipino'
+  };
+  const flagFor = (code) => {
+    const clean = String(code || '').toLowerCase();
+    const parts = clean.split('-');
+    let country = parts.length > 1 && /^[a-z]{2}$/i.test(parts[parts.length - 1])
+      ? parts[parts.length - 1].toUpperCase()
+      : (countryByLanguage[clean] || countryByLanguage[parts[0]] || '');
+    if (!/^[A-Z]{2}$/.test(country) || country === 'EU') return country === 'EU' ? '🇪🇺' : '🇺🇳';
+    return String.fromCodePoint(...[...country].map(c => 127397 + c.charCodeAt(0)));
+  };
+  const cleanCode = (v) => String(v || '').toLowerCase().replace('_','-');
+  const languageName = (opt) => {
+    const code=cleanCode(opt?.value);
+    return (opt?.textContent || knownNames[code] || knownNames[code.split('-')[0]] || code || 'Indonesia').trim();
+  };
+  function init() {
+    const host=document.getElementById('google_translate_element');
+    if (!host || host.dataset.axpSingleLanguage==='1') return;
+    host.dataset.axpSingleLanguage='1';
+    const wrap=document.createElement('div'); wrap.className='axp-language-picker';
+    const trigger=document.createElement('button'); trigger.type='button'; trigger.className='axp-language-trigger';
+    trigger.setAttribute('aria-haspopup','dialog'); trigger.setAttribute('aria-expanded','false');
+    trigger.innerHTML='<span class="axp-language-trigger-current"><span class="axp-language-trigger-flag">🇮🇩</span><span class="axp-language-trigger-name">Indonesia</span></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
+    const panel=document.createElement('div'); panel.className='axp-language-popover'; panel.hidden=true;
+    const search=document.createElement('input'); search.type='search'; search.className='axp-language-search';
+    search.placeholder='Cari bahasa atau negara…'; search.setAttribute('aria-label','Cari bahasa atau negara');
+    const list=document.createElement('div'); list.className='axp-language-options'; list.setAttribute('role','listbox');
+    panel.append(search,list); wrap.append(trigger,panel);
+    host.replaceChildren(wrap);
+    let select=null;
+    let currentCode='';
+    const renderCurrent=()=>{
+      const opt=select?.options?.[select.selectedIndex];
+      const code=cleanCode(select?.value || currentCode || 'id');
+      const name= code==='id' || code==='' ? 'Indonesia' : languageName(opt) || knownNames[code] || knownNames[code.split('-')[0]] || code.toUpperCase();
+      trigger.querySelector('.axp-language-trigger-flag').textContent=flagFor(code || 'id');
+      trigger.querySelector('.axp-language-trigger-name').textContent=name;
+      localStorage.setItem('axp-language',code || 'id');
+      document.cookie=`googtrans=/id/${code || 'id'}; path=/; SameSite=Lax`;
+    };
+    const apply=(code)=>{
+      if(!select) return;
+      const val=code==='id'?'':code;
+      const opt=[...select.options].find(o=>cleanCode(o.value)===cleanCode(val));
+      if(!opt) return;
+      select.value=opt.value;
+      select.dispatchEvent(new Event('change',{bubbles:true}));
+      currentCode=code;
+      renderCurrent(); close();
+    };
+    const renderOptions=()=>{
+      list.replaceChildren();
+      if(!select) return;
+      const options=[...select.options].filter(o=>o.value!==undefined);
+      const query=search.value.trim().toLocaleLowerCase();
+      let shown=0;
+      options.forEach(opt=>{
+        const code=cleanCode(opt.value || 'id');
+        const name=opt.value ? languageName(opt) : 'Indonesia';
+        const flag=flagFor(code || 'id');
+        const hay=`${name} ${code} ${flag}`.toLocaleLowerCase();
+        if(query && !hay.includes(query)) return;
+        const btn=document.createElement('button'); btn.type='button'; btn.className='axp-language-option';
+        btn.setAttribute('role','option'); btn.setAttribute('aria-selected',String(cleanCode(select.value)===cleanCode(opt.value)));
+        const fl=document.createElement('span'); fl.className='axp-language-option-flag'; fl.textContent=flag;
+        const nm=document.createElement('span'); nm.className='axp-language-option-name'; nm.textContent=name;
+        const cd=document.createElement('small'); cd.textContent=(code || 'id').toUpperCase();
+        btn.append(fl,nm,cd); btn.addEventListener('click',()=>apply(code || 'id')); list.append(btn); shown++;
+      });
+      if(!shown){ const empty=document.createElement('p'); empty.className='axp-language-empty'; empty.textContent='Bahasa tidak ditemukan'; list.append(empty); }
+    };
+    const open=()=>{panel.hidden=false;trigger.setAttribute('aria-expanded','true');renderOptions();search.value='';search.focus({preventScroll:true});};
+    function close(){panel.hidden=true;trigger.setAttribute('aria-expanded','false');}
+    trigger.addEventListener('click',()=>panel.hidden?open():close());
+    search.addEventListener('input',renderOptions);
+    document.addEventListener('click',e=>{if(!wrap.contains(e.target))close();});
+    document.addEventListener('keydown',e=>{if(e.key==='Escape')close();});
+    const attach=()=>{
+      const found=host.querySelector('select.goog-te-combo') || document.querySelector('select.goog-te-combo');
+      if(!found) return false;
+      select=found; select.classList.add('axp-native-translate-select');
+      select.addEventListener('change',()=>{renderCurrent();renderOptions();});
+      const saved=localStorage.getItem('axp-language') || 'id';
+      const wanted=saved==='id'?'':saved;
+      if([...select.options].some(o=>cleanCode(o.value)===cleanCode(wanted)) && cleanCode(select.value)!==cleanCode(wanted)){
+        select.value=wanted; select.dispatchEvent(new Event('change',{bubbles:true}));
+      }
+      renderCurrent(); renderOptions();
+      return true;
+    };
+    if(!attach()){
+      const observer=new MutationObserver(()=>{if(attach())observer.disconnect();});
+      observer.observe(document.documentElement,{childList:true,subtree:true});
+      setTimeout(()=>observer.disconnect(),30000);
+    }
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init,{once:true}); else init();
+})();
+</script>
+
+  <!-- LIVE CHAT CUSTOMER SERVICE (WHATSAPP STYLE IDENTIK DASHBOARD) -->
+  <script id="neo-aurora-chat">
+    (() => {
+      if (document.getElementById('axpLiveChat')) return;
+      const root = document.createElement('div');
+      root.id = 'axpLiveChat';
+      root.innerHTML = `
+        <div id="axpChatPanel" aria-label="Live Customer Service">
+          <div class="axp-chat-head">
+            <div class="axp-chat-brand">
+              <img src="/assets/axp-customer-service-avatar.png" alt="Customer Service" width="44" height="44" loading="eager">
+              <span class="axp-chat-brand-copy">
+                <strong>Live Customer Service</strong>
+                <small><i aria-hidden="true"></i> Online 24/7 Jam</small>
+              </span>
+            </div>
+            <button id="axpChatClose" type="button" aria-label="Tutup chat">×</button>
+          </div>
+          <div class="axp-chat-body" id="axpChatMessages">
+            <p style="color:#64748b;font-size:13px">Halo! Ada yang bisa kami bantu?</p>
+          </div>
+          <div class="axp-chat-quick" id="axpChatQuick">
+            <button type="button">Tanya Paket Kuota API</button>
+            <button type="button">Kendala Koneksi GoBiz</button>
+            <button type="button">Cara Setup Webhook</button>
+            <button type="button">Hubungi Admin</button>
+          </div>
+          <div id="axpChatPreview"></div>
+          <div class="axp-chat-compose">
+            <div class="axp-wa-input-pill">
+              <input id="axpChatText" type="text" placeholder="Ketik pesan..." maxlength="4000" />
+              <label class="axp-wa-attach-btn" title="Kirim foto">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"></path>
+                </svg>
+                <input id="axpChatFile" type="file" accept="image/png,image/jpeg,image/webp" hidden />
+              </label>
+            </div>
+            <button id="axpChatSend" type="button" class="axp-wa-send-btn" aria-label="Kirim pesan" title="Kirim">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="22" y1="2" x2="11" y2="13"></line>
+                <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+              </svg>
+            </button>
+          </div>
+        </div>
+        <button id="axpChatToggle" type="button" aria-label="Buka Live Customer Service" title="Live Customer Service">
+          <img src="/assets/axp-customer-service-button.png" alt="" width="68" height="68" loading="eager">
+        </button>
+      `;
+      document.body.appendChild(root);
+
+      const panel = root.querySelector('#axpChatPanel');
+      const body = root.querySelector('#axpChatMessages');
+      const input = root.querySelector('#axpChatText');
+      const file = root.querySelector('#axpChatFile');
+      const preview = root.querySelector('#axpChatPreview');
+      let picked = null, last = '';
+
+      const fmt = (d) => new Intl.DateTimeFormat('id-ID', {
+        day: '2-digit', month: 'short', year: 'numeric',
+        hour: '2-digit', minute: '2-digit', second: '2-digit',
+        hour12: false, timeZone: 'Asia/Jakarta'
+      }).format(new Date(d)) + ' WIB';
+
+      const esc = (s) => String(s || '').replace(/[&<>"']/g, (c) => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[c]));
+
+      async function load() {
+        try {
+          const r = await fetch('/api/chat', { credentials: 'same-origin' });
+          if (r.status === 401) {
+            body.innerHTML = '<p style="font-size:13px">Silakan <a href="/login" style="color:#2563eb;font-weight:700">login</a> untuk menghubungi CS.</p>';
+            return;
+          }
+          const j = await r.json();
+          const msgs = j.messages || [];
+          const sig = msgs.map((m) => m._id).join(',');
+          if (sig === last) return;
+          last = sig;
+          body.innerHTML = msgs.map((m) => `
+            <div class="axp-chat-msg ${m.senderRole === 'user' ? 'mine' : ''}">
+              ${m.imageUrl ? `<img src="${m.imageUrl}" alt="Foto pesan">` : ''}
+              ${esc(m.text)}
+              <small>${m.senderRole === 'admin' ? 'Customer Service' : 'Anda'} · ${fmt(m.createdAt)}</small>
+            </div>
+          `).join('') || '<p style="color:#64748b;font-size:13px">Mulai percakapan dengan memilih pertanyaan atau mengetik pesan.</p>';
+          body.scrollTop = body.scrollHeight;
+        } catch {}
+      }
+
+      async function send() {
+        if (!input.value.trim() && !picked) return;
+        const fd = new FormData();
+        fd.append('text', input.value);
+        if (picked) fd.append('image', picked);
+        const b = root.querySelector('#axpChatSend');
+        b.disabled = true;
+        try {
+          const r = await fetch('/api/chat/messages', { method: 'POST', body: fd, credentials: 'same-origin' });
+          const j = await r.json();
+          if (!r.ok) throw Error(j.message || 'Pesan gagal dikirim');
+          input.value = '';
+          picked = null;
+          file.value = '';
+          preview.innerHTML = '';
+          last = '';
+          await load();
+        } catch (e) {
+          alert(e.message);
+        } finally {
+          b.disabled = false;
+        }
+      }
+
+      root.querySelector('#axpChatToggle').onclick = () => {
+        panel.classList.toggle('open');
+        if (panel.classList.contains('open')) load();
+      };
+      root.querySelector('#axpChatClose').onclick = () => panel.classList.remove('open');
+      root.querySelector('#axpChatSend').onclick = send;
+      input.addEventListener('keydown', (e) => { if (e.key === 'Enter') send(); });
+      root.querySelector('#axpChatQuick').onclick = (e) => {
+        if (e.target.tagName === 'BUTTON') {
+          input.value = e.target.textContent;
+          send();
+        }
+      };
+      file.onchange = () => {
+        picked = file.files[0] || null;
+        preview.innerHTML = picked ? `<img src="${URL.createObjectURL(picked)}" alt="Preview foto">` : '';
+      };
+      setInterval(() => { if (panel.classList.contains('open')) load(); }, 4000);
+    })();
+  </script>
+  <script id="axp-combined-workspace-tabs">
+    (() => {
+      const qrisPanel=document.getElementById('qrisWorkspacePanel');
+      const consolePanel=document.getElementById('consoleApiPanel');
+      const qrisTab=document.getElementById('tabQrisWorkspace');
+      const consoleTab=document.getElementById('tabConsoleWorkspace');
+      if(!qrisPanel||!consolePanel||!qrisTab||!consoleTab)return;
+      const show=(which)=>{
+        const isQris=which==='qris';
+        qrisPanel.hidden=!isQris; consolePanel.hidden=isQris;
+        qrisTab.classList.toggle('is-active',isQris); consoleTab.classList.toggle('is-active',!isQris);
+        qrisTab.setAttribute('aria-selected',String(isQris)); consoleTab.setAttribute('aria-selected',String(!isQris));
+        history.replaceState(null,'',isQris?'/consoleqris#qris':'/consoleqris#console');
+        if(!isQris){window.dispatchEvent(new Event('resize'));}
+      };
+      qrisTab.addEventListener('click',()=>show('qris'));
+      consoleTab.addEventListener('click',()=>show('console'));
+      if(location.hash==='#console')show('console');
+    })();
+  </script>
+</body>
+
+</html>
