@@ -1,499 +1,2416 @@
 <!DOCTYPE html>
+<html lang="id">
 
-<html lang="id"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/><title>QRIS Merchant · ArulzXD Pay</title><style>
-:root{font-family:Inter,system-ui,sans-serif;color:#171717;background:#f5f1e5}*{box-sizing:border-box}body{margin:0;padding:20px 16px 100px}main{max-width:900px;margin:auto}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0 auto 20px;max-width:900px}.brand{font-weight:1000;font-size:20px}.panel{background:white;border:3px solid #171717;box-shadow:5px 5px 0 #171717;border-radius:12px;margin:14px 0;overflow:hidden}.head{padding:14px 18px;background:#ffdf4f;border-bottom:3px solid #171717;font-weight:1000;text-transform:uppercase}.content{padding:18px}.btn{display:inline-block;padding:11px 14px;background:#c5f0dc;border:3px solid #171717;box-shadow:3px 3px 0 #171717;color:#171717;font-weight:900;text-decoration:none;cursor:pointer;border-radius:6px}.muted{color:#68645b;font-size:13px}.item{padding:13px 0;border-bottom:1px solid #ddd;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}.item:last-child{border:0}input,select{width:100%;padding:12px;border:3px solid #171717;border-radius:6px;margin:5px 0 12px;font-weight:700}.nav{position:fixed;bottom:12px;left:12px;right:12px;margin:auto;max-width:650px;display:flex;justify-content:space-around;gap:5px;padding:12px;background:#fff;border:3px solid #171717;box-shadow:4px 4px 0 #171717;border-radius:14px}.nav a{color:#171717;font-size:12px;font-weight:900;text-decoration:none;text-align:center}
-</style><style id="arulzxd-neo-refresh">
-.neo-select-shell{position:relative;display:block;width:100%;min-width:0}
-.neo-select-shell.is-open{z-index:60}
-.neo-select-native{position:absolute!important;inset:0;width:100%;height:100%;opacity:0!important;pointer-events:none!important}
-.neo-select-trigger{width:100%;min-height:44px;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 13px;background:#fff;border:3px solid #171717;box-shadow:3px 3px 0 #171717;border-radius:7px;font-weight:900;text-align:left;cursor:pointer;transition:transform .1s,box-shadow .1s,background-color .12s;color:#171717}
-.neo-select-trigger:hover:not(:disabled){background:#fffdf5;transform:translate(-1px,-1px);box-shadow:4px 4px 0 #171717}
-.neo-select-shell.is-open .neo-select-trigger{background:#ffdf4f;transform:translate(1px,1px);box-shadow:2px 2px 0 #171717}
-.neo-select-trigger:disabled{opacity:.6;cursor:not-allowed}
-.neo-select-trigger-label{flex:1 1 auto;min-width:0;white-space:normal;word-break:break-word;line-height:1.35}
-.neo-select-trigger-arrow{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;background:#171717;color:#ffdf4f;border-radius:4px;font-size:12px;line-height:1;transition:transform .16s ease}
-.neo-select-shell.is-open .neo-select-trigger-arrow{transform:rotate(180deg)}
-.neo-select-portal-menu{position:fixed;z-index:99999;box-sizing:border-box;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;background:#fff;border:3px solid #171717;box-shadow:6px 6px 0 #171717;border-radius:9px;padding:6px;display:flex;flex-direction:column;gap:4px}
-.neo-select-portal-menu[hidden]{display:none!important}
-.neo-select-group-label{padding:6px 10px 3px;font-size:10px;font-weight:900;text-transform:uppercase;letter-spacing:.05em;color:#525252}
-.neo-select-option{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;padding:10px 11px;text-align:left;font-weight:800;font-size:13px;line-height:1.35;white-space:normal;word-break:break-word;border:2px solid transparent;border-radius:6px;background:transparent;color:#171717;cursor:pointer;transition:background-color .1s,border-color .1s}
-.neo-select-option[aria-selected="true"]{background:#ffdf4f;border-color:#171717;font-weight:900}
-.neo-select-option[aria-selected="true"]::after{content:"✓";font-weight:900;flex-shrink:0}
-.neo-select-option:hover:not(:disabled),.neo-select-option:focus-visible:not(:disabled){background:#c8f2e2;border-color:#171717;outline:none}
-.neo-select-option:disabled{opacity:.45;cursor:not-allowed}
-@media(max-width:640px){.neo-select-trigger{padding:9px 11px;font-size:12px}.neo-select-option{padding:9px 10px;font-size:12px}}
-</style>
-<style id="arulzxd-smooth-ui">
-html{scroll-behavior:smooth}
-body{animation:axpPageIn .22s ease-out}
-@keyframes axpPageIn{from{opacity:.88;transform:translateY(3px)}to{opacity:1;transform:translateY(0)}}
-button,a,[role="button"],input,select,textarea{transition:background-color .16s ease,color .16s ease,border-color .16s ease,box-shadow .16s ease,transform .16s ease}
-button:not(:disabled):active,[role="button"]:active{transform:translateY(1px)}
-.neo-rect,.neo-box,.panel,.card,.stat-card{transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease}
-input:focus,select:focus,textarea:focus{outline:2px solid #087653;outline-offset:2px}
-button:focus-visible,a:focus-visible{outline:3px solid #087653;outline-offset:3px}
-@media(hover:hover){.neo-rect:hover,.neo-box:hover,.panel:hover,.card:hover,.stat-card:hover{transform:translateY(-2px)}}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}body{animation:none}*,*::before,*::after{transition:none!important;animation:none!important}}
-</style>
-<style id="axp-aurora-self-contained">/* ArulzXD Pay Aurora UI */
-:root{--aurora-ink:#14223f;--aurora-green:#00a86b;--aurora-mint:#baf5dc;--aurora-surface:rgba(255,255,255,.82);--aurora-muted:#68758a}
-html{scroll-behavior:smooth}body{background:radial-gradient(ellipse at 8% 4%,rgba(115,245,197,.22),transparent 36%),radial-gradient(ellipse at 92% 18%,rgba(139,151,255,.20),transparent 34%),linear-gradient(145deg,#f7f9ff 0%,#f2f6ff 48%,#f7fffb 100%)!important;color:#17243d!important}
-body:before{content:"";position:fixed;inset:-20%;z-index:-1;pointer-events:none;background:conic-gradient(from 110deg at 50% 50%,rgba(0,168,107,.08),rgba(130,112,255,.09),rgba(78,196,255,.08),rgba(0,168,107,.08));filter:blur(55px);animation:auroraDrift 18s ease-in-out infinite alternate}
-@keyframes auroraDrift{from{transform:translate3d(-2%,1%,0) rotate(-5deg)}to{transform:translate3d(2%,-1%,0) rotate(8deg)}}
-.axp-header{max-width:1180px;margin:0 auto;padding:22px 22px 8px;display:flex;justify-content:space-between;align-items:center;gap:16px}.axp-brand{font-size:19px;font-weight:950;color:#182b4c;text-decoration:none}.axp-brand b{color:#00a86b}.axp-eyebrow{font-size:10px;letter-spacing:.15em;font-weight:900;color:#07875b}.axp-main{max-width:1180px;margin:0 auto;padding:22px 22px 130px}.axp-hero{padding:28px 0 18px}.axp-hero h1{font-size:clamp(27px,5vw,46px);line-height:1.08;max-width:760px;color:#152746;margin:10px 0}.axp-hero p,.muted{color:#68758a;line-height:1.65}.axp-panel,.surface,.doc-content .surface,.panel{background:rgba(255,255,255,.82)!important;border:1px solid rgba(176,194,220,.55)!important;border-radius:24px!important;box-shadow:0 14px 42px rgba(37,64,108,.07)!important;backdrop-filter:blur(18px);padding:22px;margin:18px 0}.axp-panel-head{display:flex;justify-content:space-between;align-items:center;gap:12px}.plan-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}.plan-card{padding:22px;border-radius:23px;background:rgba(255,255,255,.88);border:1px solid rgba(172,193,222,.6);box-shadow:0 12px 32px rgba(42,70,110,.07);display:flex;flex-direction:column;min-height:340px}.plan-card.featured{border:1px solid rgba(0,168,107,.48);box-shadow:0 18px 42px rgba(0,168,107,.12)}.plan-card h2{font-size:20px;margin:0 0 8px;color:#172b4b}.plan-card p{color:#6d7b90;font-size:13px;line-height:1.6;min-height:62px}.plan-price{font-size:30px;font-weight:950;color:#00a86b;margin-top:10px}.plan-card ul{padding-left:18px;color:#4e5e74;font-size:13px;line-height:1.9;flex:1}.plan-card .axp-btn{width:100%;margin-top:14px}.axp-btn{border:0;border-radius:14px;background:linear-gradient(110deg,#00a86b,#35c99b);color:#fff;padding:12px 17px;font-weight:850;box-shadow:0 8px 18px rgba(0,168,107,.2);cursor:pointer}.axp-btn:disabled{opacity:.5;cursor:not-allowed}.axp-btn.secondary{background:#eaf0fb;color:#30425f;box-shadow:none}.axp-btn.danger{background:#fff0f0;color:#b52d3c;box-shadow:none}.checkout-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px;align-items:center}.checkout-qr{width:min(300px,100%);border-radius:18px;padding:12px;background:white;box-shadow:0 8px 24px rgba(20,40,70,.1)}.checkout-total{font-size:32px;font-weight:950;color:#00a86b}.status-pill{display:inline-block;padding:8px 12px;border-radius:99px;background:#fff5d9;color:#936a00;font-weight:800;font-size:12px}.status-pill.success{background:#e4f9ef;color:#087653}.order-row{padding:13px 0;border-bottom:1px solid #e7edf5;font-size:13px;font-weight:750;color:#40516b}.axp-footer{max-width:1180px;margin:28px auto 120px;padding:24px;display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap;border:1px solid rgba(176,194,220,.55);border-radius:22px;background:rgba(255,255,255,.78);box-shadow:0 10px 32px rgba(37,64,108,.06)}.axp-footer p{color:#718097;font-size:12px}.footer-links{display:flex;gap:14px;flex-wrap:wrap}.footer-links a{color:#07875b;font-size:12px;font-weight:800;text-decoration:none}
-body{padding-bottom:115px!important}
-@media(max-width:620px){.axp-header{padding:17px 16px 4px}.axp-main{padding:15px 14px 125px}.axp-footer{margin:20px 12px 115px;padding:18px}.checkout-layout{grid-template-columns:1fr}}
+<head>
+  <meta charset="utf-8" />
+  <meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport" />
+  <title>QRIS Merchant — ArulzXD Pay</title>
 
-/* Project analytics and merchant cards */
-.neo-rect,.neo-box,.stat-card,.merchant-connected-card{border-radius:22px!important;border:1px solid rgba(173,194,222,.58)!important;box-shadow:0 12px 32px rgba(35,63,104,.075)!important;overflow:hidden}
-.neo-rect.bg-neoCyan,.neo-rect.bg-neoYellow,.neo-rect.bg-neoGreen{background:linear-gradient(135deg,rgba(255,255,255,.96),rgba(222,250,239,.9))!important;color:#172b4b!important}
-.neo-rect.bg-white{background:rgba(255,255,255,.86)!important}
-#dailyChartContainer{border:1px solid rgba(170,190,220,.55)!important;border-radius:18px!important;background:linear-gradient(135deg,#eef5ff,#eafff5)!important}
-#dailyChartContainer>div{border-radius:9px 9px 4px 4px!important;background:linear-gradient(180deg,#4bd6a2,#008e65)!important;box-shadow:0 4px 12px rgba(0,168,107,.18);animation:chartRise .8s ease both;transform-origin:bottom}
-@keyframes chartRise{from{transform:scaleY(.35);opacity:.45}to{transform:scaleY(1);opacity:1}}
-#statQuotaBar{background:linear-gradient(90deg,#00a86b,#65e5bd)!important;border-radius:99px}
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 
+  <link href="https://fonts.googleapis.com" rel="preconnect" />
+  <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect" />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800;900&family=Space+Grotesk:wght@700;800&display=swap" rel="stylesheet" />
+  <meta content="#eaf6ff" name="theme-color" />
 
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+            cyber: ['"Space Grotesk"', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          }
+        }
+      }
+    }
+  </script>
 
-
-
-/* Aurora Gradient — self-contained page theme */
-:root{--ax-ink:#12213b;--ax-muted:#64748b;--ax-glass:rgba(255,255,255,.82);--ax-line:rgba(148,163,184,.22);--ax-blue:#2563eb;--ax-teal:#0d9488}
-html{scroll-behavior:smooth}
-body{font-family:'Plus Jakarta Sans',system-ui,sans-serif!important;color:#14213d!important;background:linear-gradient(125deg,#edf5ff,#f5f2ff 42%,#e9fbf7,#f7f9ff)!important;background-size:300% 300%!important;animation:auroraFlow 24s ease-in-out infinite!important;min-height:100vh;overflow-x:hidden}
-@keyframes auroraFlow{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
-body:before{content:"";position:fixed;inset:-20%;z-index:-1;pointer-events:none;background:radial-gradient(ellipse at 15% 20%,rgba(91,150,255,.22),transparent 38%),radial-gradient(ellipse at 85% 15%,rgba(164,116,255,.19),transparent 35%),radial-gradient(ellipse at 55% 85%,rgba(45,212,191,.17),transparent 38%);filter:blur(28px);animation:auroraGlow 18s ease-in-out infinite alternate}
-@keyframes auroraGlow{from{transform:translate3d(-2%,0,0) scale(1)}to{transform:translate3d(2%,2%,0) scale(1.08)}}
-header{background:rgba(255,255,255,.82)!important;border:0!important;border-bottom:1px solid rgba(148,163,184,.22)!important;box-shadow:0 8px 30px rgba(34,57,92,.06)!important;backdrop-filter:blur(18px)}
-.neo-rect,.neo-box{border:1px solid rgba(148,163,184,.22)!important;border-radius:20px!important;box-shadow:0 14px 40px rgba(34,57,92,.08)!important}
-.neo-btn-rect{border:1px solid rgba(37,99,235,.2)!important;border-radius:14px!important;box-shadow:0 8px 20px rgba(37,99,235,.12)!important}
-.bg-neoYellow{background:#e9f1ff!important}.bg-neoCyan{background:#e6f7ff!important}.bg-neoGreen{background:#dcf8ef!important}
-.text-black{color:#14213d!important}
-.axp-menu-toggle{position:absolute;right:max(18px,calc((100vw - 1152px)/2));top:50%;transform:translateY(-50%);z-index:1001;width:46px;height:46px;border:1px solid #dce5f1;border-radius:14px;background:#fff;color:#14213d;display:grid;place-content:center;gap:5px;box-shadow:0 6px 18px #1e3a5f12;cursor:pointer}
-.axp-menu-toggle span{display:block;width:19px;height:2px;border-radius:2px;background:currentColor}
-.axp-sidebar{position:fixed!important;inset:0 0 0 auto!important;width:min(390px,88vw)!important;height:100vh!important;height:100dvh!important;z-index:1200!important;transform:translateX(105%)!important;transition:transform .32s cubic-bezier(.2,.8,.2,1)!important;background:rgba(255,255,255,.97)!important;backdrop-filter:blur(24px);overflow-y:auto!important;padding:26px 22px 36px!important;box-shadow:-24px 0 70px rgba(20,40,75,.18)!important;border-left:1px solid #e5edf7}
-body.axp-sidebar-open .axp-sidebar{transform:translateX(0)!important}
-.axp-sidebar-scrim{position:fixed!important;inset:0!important;z-index:1190!important;background:rgba(10,24,48,.42)!important;opacity:0;visibility:hidden;transition:.25s!important}
-body.axp-sidebar-open .axp-sidebar-scrim{opacity:1;visibility:visible}
-.axp-sidebar .axp-drawer-close{position:absolute;right:18px;top:18px;width:42px;height:42px;border:1px solid #e1e8f1;border-radius:13px;background:#f5f8fc;font-size:25px;line-height:1;cursor:pointer}
-.axp-side-brand{display:flex!important;margin:20px 55px 30px 0!important;color:#172b4d!important}
-.axp-side-group{margin:18px 0!important}.axp-side-heading{font-size:10px!important;letter-spacing:.14em;color:#8a9ab1!important;font-weight:800!important}
-.axp-side-link{border-radius:12px!important;padding:12px!important;color:#334766!important}.axp-side-link.is-active{background:#eaf2ff!important;color:#205bd6!important}
-.axp-side-link svg{stroke:currentColor!important}
-.axp-language{margin-top:24px;padding:17px;border:1px solid #e5edf7;border-radius:16px;background:#f8fbff}
-.axp-language select{width:100%;padding:11px;border:1px solid #d9e3ef;border-radius:10px;background:white;color:#1e3150}
-.goog-te-banner-frame,.goog-te-banner-frame.skiptranslate,.goog-te-gadget-icon,.goog-te-gadget-simple{display:none!important}
-body{top:0!important}.skiptranslate{display:none!important}
-.gp-footer{position:relative!important;margin-top:70px!important;background:rgba(255,255,255,.76)!important;border-top:1px solid #e1eaf4!important;color:#52627a!important}
-.gp-footer a{color:#52627a!important}.gp-footer-brand{color:#172b4d!important}
-@media(max-width:640px){body{padding-bottom:0!important}.axp-menu-toggle{right:16px}.gp-footer{margin-top:42px!important}}
-</style><style id="axp-standalone-shell">
-/* Standalone Aurora shell: header brand-left, menu button-right, right-side full-height drawer. */
-:root{--axp-shell-ink:#162541;--axp-shell-muted:#71809a;--axp-shell-line:rgba(135,157,194,.24);--axp-shell-violet:#7568e8;--axp-shell-cyan:#40bed0}
-html,body{min-height:100%;overflow-x:hidden}body{padding-left:0!important;padding-top:0!important;padding-bottom:0!important}
-.axp-topbar{position:sticky!important;top:0!important;z-index:1000!important;width:100%!important;min-height:72px!important;display:flex!important;align-items:center!important;justify-content:space-between!important;gap:16px!important;padding:12px clamp(16px,4vw,42px)!important;margin:0!important;background:rgba(249,252,255,.82)!important;border:0!important;border-bottom:1px solid var(--axp-shell-line)!important;box-shadow:0 8px 30px rgba(28,49,83,.07)!important;backdrop-filter:blur(20px)!important;-webkit-backdrop-filter:blur(20px)!important}
-.axp-top-brand{display:inline-flex!important;align-items:center!important;gap:11px!important;min-width:0!important;text-decoration:none!important;color:var(--axp-shell-ink)!important;font-size:19px!important;font-weight:900!important;letter-spacing:-.04em!important;margin:0!important;padding:0!important}
-.axp-top-mark{display:grid;place-items:center;flex:0 0 40px;width:40px;height:40px;border-radius:13px;background:linear-gradient(135deg,#7165e9,#3bbdce);color:#fff;font-size:21px;font-weight:950;box-shadow:0 8px 20px rgba(91,105,214,.24)}
-.axp-top-wordmark b{color:#238f9e!important}
-.axp-menu-toggle{position:absolute!important;left:auto!important;right:clamp(16px,4vw,42px)!important;top:50%!important;transform:translateY(-50%)!important;z-index:1001!important;width:46px!important;height:46px!important;min-width:46px!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:5px!important;margin:0!important;padding:0!important;border:1px solid rgba(125,145,184,.28)!important;border-radius:14px!important;background:rgba(255,255,255,.94)!important;color:#263958!important;box-shadow:0 7px 20px rgba(30,55,92,.10)!important;cursor:pointer!important}
-.axp-menu-toggle span{display:block!important;width:19px!important;height:2px!important;border-radius:4px!important;background:currentColor!important;transition:transform .2s,opacity .2s!important}
-.axp-sidebar{position:fixed!important;inset:0 0 0 auto!important;left:auto!important;right:0!important;top:0!important;bottom:0!important;width:min(410px,100vw)!important;max-width:100vw!important;height:100vh!important;height:100dvh!important;max-height:100vh!important;z-index:100000!important;display:flex!important;flex-direction:column!important;gap:0!important;overflow-y:auto!important;overscroll-behavior:contain!important;padding:22px 22px calc(24px + env(safe-area-inset-bottom))!important;margin:0!important;border:0!important;border-left:1px solid rgba(134,153,188,.24)!important;border-radius:0!important;background:rgba(249,252,255,.985)!important;box-shadow:-24px 0 70px rgba(15,34,67,.22)!important;backdrop-filter:blur(26px)!important;-webkit-backdrop-filter:blur(26px)!important;transform:translate3d(105%,0,0)!important;visibility:hidden!important;transition:transform .32s cubic-bezier(.2,.8,.2,1),visibility .32s!important}
-body.axp-sidebar-open .axp-sidebar{transform:translate3d(0,0,0)!important;visibility:visible!important}
-.axp-sidebar-scrim{position:fixed!important;inset:0!important;z-index:99990!important;display:block!important;width:100vw!important;height:100vh!important;height:100dvh!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:rgba(11,24,48,.43)!important;opacity:0!important;visibility:hidden!important;pointer-events:none!important;transition:opacity .25s,visibility .25s!important;cursor:pointer!important}
-body.axp-sidebar-open .axp-sidebar-scrim{opacity:1!important;visibility:visible!important;pointer-events:auto!important}
-.axp-menu-lock{overflow:hidden!important}
-.axp-drawer-top{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:3px 0 24px;border-bottom:1px solid var(--axp-shell-line)}
-.axp-drawer-title{display:flex;align-items:center;gap:11px;color:var(--axp-shell-ink);font-size:15px;font-weight:850}.axp-drawer-title b{display:block;color:#238f9e;font-size:11px;letter-spacing:.08em;text-transform:uppercase;margin-top:3px}
-.axp-sidebar .axp-drawer-close{position:relative!important;inset:auto!important;flex:0 0 42px!important;width:42px!important;height:42px!important;display:grid!important;place-items:center!important;margin:0!important;padding:0!important;border:1px solid var(--axp-shell-line)!important;border-radius:13px!important;background:#fff!important;color:#243653!important;font-size:27px!important;line-height:1!important;cursor:pointer!important;box-shadow:0 5px 15px rgba(30,55,92,.06)!important}
-.axp-drawer-nav{display:grid;gap:7px;padding:22px 0 18px}.axp-side-link{display:flex!important;align-items:center!important;gap:13px!important;min-height:52px!important;margin:0!important;padding:10px 13px!important;border:1px solid transparent!important;border-radius:14px!important;text-decoration:none!important;color:#41516e!important;font-size:14px!important;font-weight:750!important;transition:background .2s,border-color .2s,transform .2s!important}.axp-side-link:hover,.axp-side-link.is-active{background:linear-gradient(100deg,rgba(118,103,234,.12),rgba(53,188,205,.10))!important;border-color:rgba(112,115,221,.16)!important;color:#3f4cb5!important;transform:translateX(-2px)!important}
-.axp-nav-icon{display:grid;place-items:center;flex:0 0 34px;width:34px;height:34px;border-radius:11px;background:#edf2ff;color:#5d5bd1;font-size:20px;font-weight:850}.axp-nav-arrow{margin-left:auto;color:#98a5ba;font-size:23px;font-weight:400}
-.axp-language{margin-top:8px!important;padding:17px!important;border:1px solid var(--axp-shell-line)!important;border-radius:17px!important;background:linear-gradient(135deg,rgba(239,245,255,.9),rgba(239,253,250,.92))!important}
-.axp-language-heading{display:flex;align-items:center;gap:11px;margin-bottom:13px;color:var(--axp-shell-ink)}.axp-language-heading .axp-nav-icon{background:#fff}.axp-language-heading b{display:block;font-size:13px}.axp-language-heading small{display:block;color:var(--axp-shell-muted);font-size:10px;margin-top:2px}.axp-language p{margin:9px 0 0!important;color:var(--axp-shell-muted)!important;font-size:10px!important;line-height:1.5!important}.axp-translate-loading{display:block;color:var(--axp-shell-muted);font-size:12px;padding:10px 0}
-#google_translate_element{min-height:38px;display:block!important}#google_translate_element.skiptranslate{display:block!important}#google_translate_element .skiptranslate{display:block!important}#google_translate_element .goog-te-gadget{font-family:inherit!important;font-size:0!important;color:transparent!important}#google_translate_element .goog-te-gadget span,#google_translate_element .goog-logo-link{display:none!important}#google_translate_element .goog-te-combo{display:block!important;width:100%!important;max-width:100%!important;height:42px!important;margin:0!important;padding:0 12px!important;border:1px solid #d8e2f0!important;border-radius:11px!important;background:#fff!important;color:#263958!important;font:600 13px/1.4 system-ui,sans-serif!important;outline:none!important}
-.goog-te-banner-frame,.goog-te-banner-frame.skiptranslate,.goog-te-balloon-frame{display:none!important}body>.skiptranslate{display:none!important}body{top:0!important}.goog-tooltip,.goog-tooltip:hover{display:none!important}.goog-text-highlight{background:transparent!important;box-shadow:none!important}
-.axp-drawer-bottom{display:flex;align-items:center;gap:9px;margin-top:auto;padding-top:22px;color:#8996aa;font-size:10px;font-weight:750}.axp-online-dot{width:8px;height:8px;border-radius:50%;background:#27bf91;box-shadow:0 0 0 4px rgba(39,191,145,.12)}
-.gp-footer{max-width:1280px!important;margin:54px auto 24px!important;padding:26px 28px 18px!important;border:1px solid rgba(128,146,190,.2)!important;border-radius:22px!important;background:rgba(249,251,255,.78)!important;box-shadow:0 15px 40px rgba(47,61,112,.07)!important;backdrop-filter:blur(18px)!important;color:#536079!important}.gp-footer a{color:#536079!important}.gp-footer .gp-socials svg{width:16px;height:16px}.gp-footer .gp-year{display:inline}
-.axp-footer,.doc-foot{margin-left:auto!important;margin-right:auto!important}
-body .axp-main,body main{padding-bottom:38px!important}
-@media(max-width:640px){.axp-topbar{min-height:66px!important;padding:10px 16px!important}.axp-top-mark{width:37px;height:37px;flex-basis:37px}.axp-menu-toggle{right:16px!important;width:43px!important;height:43px!important;min-width:43px!important}.axp-sidebar{width:100vw!important;padding:17px 18px calc(20px + env(safe-area-inset-bottom))!important}.gp-footer{margin:38px 12px 18px!important;padding:19px!important}.gp-footer-top{grid-template-columns:1fr 1fr!important;gap:20px!important}.gp-footer-bottom{flex-direction:column!important;gap:8px!important}}
-@media(prefers-reduced-motion:reduce){.axp-sidebar,.axp-sidebar-scrim{transition:none!important}}
-</style>
-<style id="axp-final-aurora-fixes">
-
-/* Aurora full-screen drawer + pinned header + mobile bottom-sheet select */
-html{scroll-padding-top:82px}
-body{overflow-x:hidden}
-.axp-topbar{position:sticky!important;position:-webkit-sticky!important;top:0!important;z-index:9000!important;isolation:isolate!important}
-.axp-menu-toggle{z-index:9001!important}
-.axp-sidebar{position:fixed!important;inset:0!important;left:0!important;right:0!important;top:0!important;bottom:0!important;width:100vw!important;max-width:100vw!important;height:100vh!important;height:100dvh!important;max-height:100dvh!important;min-height:100vh!important;z-index:1000000!important;border:0!important;border-radius:0!important;padding:calc(18px + env(safe-area-inset-top)) clamp(18px,5vw,56px) calc(24px + env(safe-area-inset-bottom))!important;overflow-y:auto!important;overscroll-behavior:contain!important;transform:translate3d(105%,0,0)!important;visibility:hidden!important}
-body.axp-sidebar-open .axp-sidebar{transform:translate3d(0,0,0)!important;visibility:visible!important}
-.axp-sidebar-scrim{z-index:999990!important;height:100vh!important;height:100dvh!important}
-.axp-sidebar .axp-drawer-top{position:sticky!important;top:0!important;z-index:2!important;padding:8px 0 20px!important;background:rgba(249,252,255,.96)!important;backdrop-filter:blur(18px)!important}
-.axp-sidebar .axp-drawer-close{z-index:3!important}
-.axp-drawer-nav{width:min(720px,100%)!important;margin-inline:auto!important}
-.axp-language{width:min(720px,100%)!important;margin-inline:auto!important}
-.axp-sidebar .axp-side-link{min-height:58px!important;font-size:15px!important}
-.neo-select-shell{position:relative!important;z-index:auto}
-.neo-select-native{position:absolute!important;opacity:0!important;pointer-events:none!important}
-.neo-select-portal-menu{position:fixed!important;left:0!important;right:0!important;top:auto!important;bottom:0!important;width:100vw!important;max-width:100vw!important;max-height:min(64dvh,680px)!important;height:auto!important;z-index:2000000!important;overflow-y:auto!important;overscroll-behavior:contain!important;padding:62px 14px calc(18px + env(safe-area-inset-bottom))!important;display:flex!important;flex-direction:column!important;gap:9px!important;background:linear-gradient(145deg,#fbfdff 0%,#f1f7ff 48%,#edfffb 100%)!important;border:3px solid #e6b800!important;border-bottom:0!important;border-radius:24px 24px 0 0!important;box-shadow:0 -18px 60px rgba(17,35,68,.24)!important;transform:translateY(0)!important}
-.neo-select-portal-menu[hidden]{display:none!important}
-.neo-select-portal-menu:before{content:"";position:sticky;top:-62px;z-index:3;display:block;flex:0 0 4px;width:58px;height:4px;margin:-45px auto 28px;border-radius:99px;background:#c8cbd0}
-.neo-select-option{min-height:58px!important;flex:0 0 auto!important;padding:13px 18px!important;border:1px solid rgba(130,150,180,.28)!important;border-radius:14px!important;background:rgba(255,255,255,.82)!important;color:#18243a!important;font-size:15px!important;font-weight:650!important;box-shadow:0 3px 12px rgba(20,45,80,.045)!important}
-.neo-select-option[aria-selected="true"]{background:linear-gradient(110deg,#f3c400,#e6ae00)!important;border:1px solid #d6a600!important;color:#fff!important;font-weight:850!important}
-.neo-select-option:hover:not(:disabled),.neo-select-option:focus-visible:not(:disabled){background:linear-gradient(110deg,#e9f8ff,#e7fff6)!important;border-color:#54b9b0!important;outline:none!important}
-.neo-select-group-label{position:sticky;top:0;z-index:2;padding:9px 12px!important;border-radius:9px;background:rgba(242,247,255,.95)!important;color:#52708c!important}
-.axp-select-backdrop{position:fixed;inset:0;z-index:1999990;background:rgba(8,18,35,.48);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px)}
-.axp-select-backdrop[hidden]{display:none!important}
-.axp-select-sheet-head{position:sticky;top:-62px;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:12px;margin:-45px -2px 10px;padding:0 0 12px;background:linear-gradient(145deg,#fbfdff,#f1f7ff 60%,#edfffb);border-bottom:1px solid rgba(120,145,180,.2)}
-.axp-select-sheet-title{font-size:13px;letter-spacing:.12em;font-weight:900;color:#237c91}
-.axp-select-sheet-close{width:38px;height:38px;border:0;border-radius:12px;background:transparent;color:#65758b;font-size:27px;line-height:1;cursor:pointer}
-@media(min-width:700px){.neo-select-portal-menu{width:min(560px,calc(100vw - 32px))!important;left:50%!important;right:auto!important;transform:translateX(-50%)!important;max-height:min(70dvh,720px)!important;border:2px solid #e6b800!important;border-radius:24px!important;bottom:50%!important;top:auto!important;translate:0 50%!important;padding:62px 18px 18px!important}.axp-select-sheet-head{margin:-45px 0 10px}}
-@media(prefers-reduced-motion:reduce){.axp-sidebar{transition:none!important}}
-
-</style>
-</head><body><header class="axp-topbar" role="banner">
-  <a class="axp-top-brand" href="/" aria-label="ArulzXD Pay — Beranda">
-    <span class="axp-top-mark" aria-hidden="true">A</span>
-    <span class="axp-top-wordmark">ArulzXD <b>Pay</b></span>
-  </a>
-  <button class="axp-menu-toggle" id="axpMenuToggle" type="button" aria-label="Buka menu navigasi" aria-controls="axpRightDrawer" aria-expanded="false">
-    <span></span><span></span><span></span>
-  </button>
-</header><main><section class="panel"><div class="head">QRIS Merchant</div><div class="content"><div id="status">Memuat status merchant…</div>
-<form id="invoiceForm" style="display:none;margin-top:18px">
-<label for="amount"><strong>Nominal invoice (Rp)</strong></label><input id="amount" max="100000000" min="100" required="" step="1" type="number" value="10000"/>
-<label for="reference"><strong>Reference ID (opsional)</strong></label><input id="reference" maxlength="100" placeholder="ORDER-001"/>
-<button class="btn" type="submit">Buat Invoice QRIS · 15 Menit</button>
-</form>
-<div id="invoiceResult" style="display:none;margin-top:18px;border-top:3px dashed #171717;padding-top:16px">
-<strong id="invoiceTotal"></strong><p class="muted" id="invoiceExpiry"></p><label><strong>QRIS String</strong></label><textarea id="qrisString" readonly="" rows="5" style="width:100%;padding:10px;border:3px solid #171717;font-size:11px;word-break:break-all"></textarea>
-<button class="btn" id="copyQris" type="button">Salin QRIS</button></div>
-<p class="muted" style="margin-top:18px">Untuk menghubungkan merchant atau upload gambar QRIS, buka halaman Profile.</p><a class="btn" href="/profile">Pengaturan QRIS di Profile</a></div></section></main><script>
-let apiKey='';
-fetch('/api/dashboard/me').then(r=>{if(r.status===401)location.href='/login';return r.json()}).then(d=>{
- const g=d.user.gopayMerchant;apiKey=d.user.apiKey||'';
- document.getElementById('status').textContent=g.isConnected?'Terhubung · '+g.merchantName+' · '+g.phoneNumber:'Belum ada akun GoPay Merchant terhubung.';
- if(g.isConnected)document.getElementById('invoiceForm').style.display='block';
-}).catch(()=>document.getElementById('status').textContent='Gagal memuat status.');
-document.getElementById('invoiceForm').addEventListener('submit',async e=>{
- e.preventDefault();const btn=e.submitter;btn.disabled=true;
- try{
-  const r=await fetch('/api/v1/qris/create',{method:'POST',headers:{'Content-Type':'application/json','X-API-Key':apiKey},body:JSON.stringify({amount:Number(document.getElementById('amount').value),reference_id:document.getElementById('reference').value,unique_code:true})});
-  const d=await r.json();if(!r.ok||!d.status)throw new Error(d.message||'Invoice gagal dibuat.');
-  document.getElementById('invoiceResult').style.display='block';
-  document.getElementById('invoiceTotal').textContent='Total bayar: Rp '+Number(d.total_amount).toLocaleString('id-ID');
-  document.getElementById('invoiceExpiry').textContent='Berlaku sampai: '+new Date(d.expired_at).toLocaleString('id-ID');
-  document.getElementById('qrisString').value=d.qris_string;
- }catch(err){alert(err.message)}finally{btn.disabled=false}
-});
-document.getElementById('copyQris').onclick=()=>navigator.clipboard.writeText(document.getElementById('qrisString').value);
-</script><script id="arulzxd-custom-select">
-(() => {
-  const activeInstances = new Set();
-
-  function closeAll(exceptInstance = null) {
-    activeInstances.forEach((inst) => {
-      if (inst !== exceptInstance) inst.close();
-    });
-  }
-
-  function enhance(select) {
-    if (!select || select.dataset.neoEnhanced === '1' || select.multiple || select.size > 1) return;
-    select.dataset.neoEnhanced = '1';
-
-    const shell = document.createElement('div');
-    shell.className = 'neo-select-shell';
-    select.parentNode.insertBefore(shell, select);
-    shell.appendChild(select);
-    select.classList.add('neo-select-native');
-
-    const trigger = document.createElement('button');
-    trigger.type = 'button';
-    trigger.className = 'neo-select-trigger';
-    trigger.setAttribute('aria-haspopup', 'listbox');
-    trigger.setAttribute('aria-expanded', 'false');
-
-    const label = document.createElement('span');
-    label.className = 'neo-select-trigger-label';
-    const arrow = document.createElement('span');
-    arrow.className = 'neo-select-trigger-arrow';
-    arrow.textContent = '▾';
-    arrow.setAttribute('aria-hidden', 'true');
-    trigger.append(label, arrow);
-
-    const menu = document.createElement('div');
-    menu.className = 'neo-select-portal-menu';
-    menu.hidden = true;
-    menu.setAttribute('role', 'listbox');
-    const backdrop = document.createElement('div');
-    backdrop.className = 'axp-select-backdrop'; backdrop.hidden = true;
-    backdrop.addEventListener('click', () => close()); document.body.appendChild(backdrop);
-    const sheetHead = document.createElement('div'); sheetHead.className = 'axp-select-sheet-head';
-    const sheetTitle = document.createElement('span'); sheetTitle.className = 'axp-select-sheet-title';
-    sheetTitle.textContent = 'PILIH ' + (select.getAttribute('aria-label') || select.name || 'OPSI').toUpperCase();
-    const sheetClose = document.createElement('button'); sheetClose.type = 'button';
-    sheetClose.className = 'axp-select-sheet-close'; sheetClose.setAttribute('aria-label', 'Tutup pilihan');
-    sheetClose.textContent = '×'; sheetClose.addEventListener('click', () => close());
-    sheetHead.append(sheetTitle, sheetClose); menu.appendChild(sheetHead); document.body.appendChild(menu);
-
-    shell.appendChild(trigger);
-
-    let isOpen = false;
-
-    function positionMenu() {
-      if (!isOpen) return;
-      menu.style.left = '0px'; menu.style.right = '0px'; menu.style.bottom = '0px';
-      menu.style.top = 'auto'; menu.style.width = '100vw'; menu.style.maxHeight = 'min(64dvh, 680px)';
+  <style id="axp-aurora-theme">
+    :root {
+      color-scheme: light;
+      --axp-ink: #192f50;
+      --axp-body: #344b68;
+      --axp-muted: #687d98;
+      --axp-line: rgba(121, 151, 193, .25);
+      --axp-shadow: 0 15px 40px rgba(46, 73, 119, .10);
+      --axp-shell-ink: #162541;
+      --axp-shell-muted: #71809a;
+      --axp-shell-line: rgba(135, 157, 194, .24);
     }
 
-    function open() {
-      if (select.disabled || isOpen) return;
-      closeAll(instance);
-      isOpen = true;
-      shell.classList.add('is-open');
-      menu.hidden = false;
-      backdrop.hidden = false; document.body.classList.add('axp-select-open');
-      trigger.setAttribute('aria-expanded', 'true');
-      positionMenu();
-      const selectedBtn = menu.querySelector('.neo-select-option[aria-selected="true"]');
-      if (selectedBtn) {
-        selectedBtn.scrollIntoView({ block: 'nearest' });
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      max-width: 100%;
+      overflow-x: clip;
+      scroll-behavior: smooth;
+      scroll-padding-top: 86px;
+    }
+
+    body {
+      position: relative;
+      isolation: isolate;
+      margin: 0;
+      max-width: 100%;
+      min-height: 100vh;
+      padding: 0 0 1px 0 !important;
+      overflow-x: clip;
+      color: var(--axp-body) !important;
+      background: linear-gradient(132deg, #eaf6ff 0%, #f3efff 43%, #e8fbf7 76%, #f5f9ff 100%) !important;
+      background-attachment: fixed !important;
+      font-family: "Plus Jakarta Sans", Inter, system-ui, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      animation: axpPageIn .22s ease-out;
+    }
+
+    @keyframes axpPageIn {
+      from { opacity: .88; transform: translateY(3px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    body:before {
+      content: "";
+      position: fixed;
+      z-index: -1;
+      inset: -18%;
+      pointer-events: none;
+      background:
+        radial-gradient(ellipse at 12% 18%, rgba(78, 183, 255, .28), transparent 36%),
+        radial-gradient(ellipse at 84% 14%, rgba(169, 126, 255, .25), transparent 34%),
+        radial-gradient(ellipse at 56% 84%, rgba(75, 218, 185, .24), transparent 38%),
+        conic-gradient(from 135deg at 48% 52%, rgba(94, 187, 255, .08), rgba(167, 131, 255, .1), rgba(77, 218, 188, .1), rgba(94, 187, 255, .08));
+      filter: blur(42px);
+      animation: axpAuroraFlow 25s ease-in-out infinite alternate;
+    }
+
+    @keyframes axpAuroraFlow {
+      0% { transform: translate3d(-1.5%, 1%, 0) rotate(-3deg) scale(.98); }
+      100% { transform: translate3d(1.5%, -1%, 0) rotate(5deg) scale(1.04); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      body:before, body { animation: none !important; }
+      html { scroll-behavior: auto; }
+    }
+
+    /* TOPBAR HEADER (IDENTIK DASHBOARD) */
+    .axp-topbar {
+      position: sticky !important;
+      top: 0 !important;
+      z-index: 9000 !important;
+      width: 100% !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: space-between !important;
+      gap: 16px !important;
+      min-height: 78px !important;
+      padding: 12px clamp(16px, 3vw, 32px) !important;
+      margin: 0 !important;
+      background: rgba(255, 255, 255, .82) !important;
+      border: 0 !important;
+      border-bottom: 1px solid rgba(130, 155, 196, .22) !important;
+      box-shadow: 0 8px 26px rgba(44, 67, 111, .07) !important;
+      backdrop-filter: blur(20px) !important;
+      -webkit-backdrop-filter: blur(20px) !important;
+    }
+
+    .axp-top-brand {
+      display: inline-flex !important;
+      align-items: center !important;
+      gap: 11px !important;
+      min-width: 0 !important;
+      text-decoration: none !important;
+      color: #1c3151 !important;
+      font-size: 19px !important;
+      font-weight: 900 !important;
+      letter-spacing: -.04em !important;
+    }
+
+    .axp-top-mark {
+      display: grid;
+      place-items: center;
+      flex: 0 0 40px;
+      width: 40px;
+      height: 40px;
+      border-radius: 13px;
+      background: linear-gradient(135deg, #7165e9, #3bbdce);
+      color: #fff;
+      font-size: 21px;
+      font-weight: 950;
+      box-shadow: 0 8px 20px rgba(91, 105, 214, .24);
+    }
+
+    .axp-top-wordmark b {
+      color: #248eaa !important;
+    }
+
+    .axp-menu-toggle {
+      position: relative !important;
+      inset: auto 0 auto auto !important;
+      transform: none !important;
+      z-index: 9002 !important;
+      flex: 0 0 46px !important;
+      width: 46px !important;
+      height: 46px !important;
+      min-width: 46px !important;
+      margin-left: auto !important;
+      border: 1px solid rgba(124, 150, 192, .3) !important;
+      border-radius: 15px !important;
+      background: #fff !important;
+      color: #263c5a !important;
+      box-shadow: 0 7px 20px rgba(40, 65, 109, .1) !important;
+      display: flex !important;
+      flex-direction: column !important;
+      align-items: center !important;
+      justify-content: center !important;
+      gap: 5px !important;
+      cursor: pointer !important;
+    }
+
+    .axp-menu-toggle span {
+      display: block !important;
+      width: 19px !important;
+      height: 2px !important;
+      border-radius: 4px !important;
+      background: currentColor !important;
+    }
+
+    /* RIGHT DRAWER NAVIGATION (IDENTIK DASHBOARD) */
+    .axp-sidebar,
+    #axpRightDrawer {
+      position: fixed !important;
+      inset: 0 0 0 auto !important;
+      left: auto !important;
+      right: 0 !important;
+      top: 0 !important;
+      bottom: 0 !important;
+      width: 50vw !important;
+      max-width: 50% !important;
+      min-width: 0 !important;
+      height: 100vh !important;
+      height: 100dvh !important;
+      max-height: 100dvh !important;
+      z-index: 1000001 !important;
+      display: flex !important;
+      flex-direction: column !important;
+      gap: 0 !important;
+      margin: 0 !important;
+      padding: calc(18px + env(safe-area-inset-top)) clamp(13px, 2.2vw, 25px) calc(20px + env(safe-area-inset-bottom)) !important;
+      overflow-x: hidden !important;
+      overflow-y: auto !important;
+      overscroll-behavior: contain !important;
+      border: 0 !important;
+      border-left: 1px solid rgba(128, 151, 194, .28) !important;
+      border-radius: 0 !important;
+      background: linear-gradient(155deg, rgba(250, 253, 255, .985), rgba(241, 247, 255, .985) 52%, rgba(235, 252, 249, .985)) !important;
+      box-shadow: -22px 0 66px rgba(20, 38, 73, .2) !important;
+      backdrop-filter: blur(24px) !important;
+      transform: translate3d(105%, 0, 0) !important;
+      visibility: hidden !important;
+      transition: transform .3s cubic-bezier(.2, .8, .2, 1), visibility .3s !important;
+    }
+
+    body.axp-sidebar-open .axp-sidebar,
+    body.axp-sidebar-open #axpRightDrawer {
+      transform: translate3d(0, 0, 0) !important;
+      visibility: visible !important;
+    }
+
+    .axp-sidebar-scrim,
+    #axpDrawerScrim {
+      position: fixed !important;
+      inset: 0 !important;
+      z-index: 1000000 !important;
+      display: block !important;
+      width: 100vw !important;
+      height: 100vh !important;
+      height: 100dvh !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      border: 0 !important;
+      border-radius: 0 !important;
+      background: rgba(17, 31, 56, .42) !important;
+      backdrop-filter: blur(3px) !important;
+      opacity: 0 !important;
+      visibility: hidden !important;
+      pointer-events: none !important;
+      transition: opacity .24s, visibility .24s !important;
+    }
+
+    body.axp-sidebar-open .axp-sidebar-scrim,
+    body.axp-sidebar-open #axpDrawerScrim {
+      opacity: 1 !important;
+      visibility: visible !important;
+      pointer-events: auto !important;
+    }
+
+    .axp-menu-lock {
+      overflow: hidden !important;
+    }
+
+    .axp-drawer-top {
+      display: flex !important;
+      align-items: center !important;
+      justify-content: space-between !important;
+      gap: 10px !important;
+      padding: 3px 0 18px !important;
+      border-bottom: 1px solid rgba(126, 151, 190, .22) !important;
+    }
+
+    .axp-drawer-title {
+      display: flex !important;
+      align-items: center !important;
+      gap: 9px !important;
+      min-width: 0;
+      color: #223957 !important;
+      font-size: 14px !important;
+      font-weight: 850 !important;
+    }
+
+    .axp-drawer-title b {
+      display: block;
+      margin-top: 3px;
+      color: #288da4 !important;
+      font-size: 10px !important;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+
+    .axp-sidebar .axp-drawer-close {
+      position: relative !important;
+      inset: auto !important;
+      flex: 0 0 38px !important;
+      width: 38px !important;
+      height: 38px !important;
+      display: grid !important;
+      place-items: center !important;
+      padding: 0 !important;
+      border: 1px solid rgba(125, 149, 188, .25) !important;
+      border-radius: 12px !important;
+      background: #fff !important;
+      color: #344963 !important;
+      font-size: 24px !important;
+      line-height: 1 !important;
+      cursor: pointer !important;
+      box-shadow: 0 4px 14px rgba(40, 65, 110, .07) !important;
+    }
+
+    .axp-drawer-nav {
+      display: grid !important;
+      gap: 6px !important;
+      width: 100% !important;
+      margin: 0 !important;
+      padding: 18px 0 14px !important;
+    }
+
+    .axp-side-link {
+      display: flex !important;
+      align-items: center !important;
+      gap: 9px !important;
+      width: 100% !important;
+      min-width: 0 !important;
+      min-height: 48px !important;
+      margin: 0 !important;
+      padding: 8px 9px !important;
+      border: 1px solid transparent !important;
+      border-radius: 13px !important;
+      color: #405571 !important;
+      font-size: 13px !important;
+      font-weight: 760 !important;
+      text-decoration: none !important;
+      overflow-wrap: anywhere !important;
+    }
+
+    .axp-side-link:hover,
+    .axp-side-link.is-active {
+      background: linear-gradient(100deg, rgba(118, 139, 235, .12), rgba(70, 194, 194, .12)) !important;
+      border-color: rgba(119, 145, 205, .2) !important;
+      color: #4053a1 !important;
+    }
+
+    .axp-nav-icon {
+      flex: 0 0 30px !important;
+      width: 30px !important;
+      height: 30px !important;
+      display: grid !important;
+      place-items: center !important;
+      border-radius: 10px !important;
+      background: #edf2ff !important;
+      color: #6262c7 !important;
+      font-size: 17px !important;
+    }
+
+    .axp-nav-arrow {
+      margin-left: auto !important;
+      color: #91a0b5 !important;
+      font-size: 20px !important;
+    }
+
+    .axp-drawer-bottom {
+      display: flex !important;
+      align-items: center !important;
+      gap: 8px !important;
+      margin-top: auto !important;
+      padding-top: 16px !important;
+      color: #7c8ba2 !important;
+      font-size: 10px !important;
+      font-weight: 750 !important;
+    }
+
+    .axp-online-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #28bd96;
+      box-shadow: 0 0 0 4px rgba(40, 189, 150, .12);
+    }
+
+    /* SEARCHABLE LANGUAGE SELECTOR */
+    .axp-language {
+      width: 100% !important;
+      margin: 6px 0 0 !important;
+      padding: 13px !important;
+      border: 1px solid rgba(126, 151, 190, .24) !important;
+      border-radius: 17px !important;
+      background: linear-gradient(135deg, rgba(234, 243, 255, .92), rgba(235, 252, 248, .94)) !important;
+      color: #314863 !important;
+    }
+
+    .axp-language-heading {
+      display: flex !important;
+      align-items: center !important;
+      gap: 9px !important;
+      margin-bottom: 10px !important;
+      color: #263d5c !important;
+    }
+
+    .axp-language-heading b {
+      display: block;
+      color: #263d5c !important;
+      font-size: 13px !important;
+    }
+
+    .axp-language-heading small {
+      display: block;
+      color: #71839d !important;
+      font-size: 10px !important;
+      margin-top: 2px;
+    }
+
+    .axp-language-search {
+      display: block !important;
+      width: 100% !important;
+      min-height: 40px !important;
+      margin: 0 0 8px !important;
+      padding: 9px 11px !important;
+      border: 1px solid rgba(126, 151, 190, .34) !important;
+      border-radius: 11px !important;
+      background: #fff !important;
+      color: #263d5c !important;
+      font-size: 12px !important;
+      font-weight: 600 !important;
+    }
+
+    .axp-language-active {
+      display: flex !important;
+      align-items: center !important;
+      gap: 8px !important;
+      min-height: 43px !important;
+      margin: 0 0 8px !important;
+      padding: 9px 11px !important;
+      border: 1px solid rgba(98, 164, 167, .28) !important;
+      border-radius: 11px !important;
+      background: rgba(255, 255, 255, .76) !important;
+      color: #526782 !important;
+      font-size: 11px !important;
+      line-height: 1.4 !important;
+    }
+
+    .axp-language-active strong {
+      color: #203b5d !important;
+      font-size: 12px !important;
+    }
+
+    #google_translate_element {
+      display: block !important;
+      min-height: 42px !important;
+    }
+
+    #google_translate_element .goog-te-gadget {
+      font-size: 0 !important;
+      color: transparent !important;
+    }
+
+    #google_translate_element .goog-te-gadget span,
+    #google_translate_element .goog-logo-link {
+      display: none !important;
+    }
+
+    #google_translate_element .goog-te-combo {
+      display: none !important;
+    }
+
+    #google_translate_element .neo-select-shell {
+      display: block !important;
+      width: 100% !important;
+    }
+
+    #google_translate_element .neo-select-trigger {
+      display: flex !important;
+      width: 100% !important;
+      min-height: 42px !important;
+      align-items: center !important;
+      justify-content: space-between !important;
+      gap: 10px !important;
+      padding: 9px 11px !important;
+      border: 1px solid rgba(126, 151, 190, .34) !important;
+      border-radius: 11px !important;
+      background: #fff !important;
+      color: #263d5c !important;
+      box-shadow: 0 3px 10px rgba(50, 80, 130, .045) !important;
+      font-size: 12px !important;
+      font-weight: 700 !important;
+      cursor: pointer !important;
+    }
+
+    #google_translate_element .neo-select-trigger-label {
+      color: #263d5c !important;
+      text-align: left !important;
+    }
+
+    #google_translate_element .neo-select-trigger-arrow {
+      display: inline-grid;
+      place-items: center;
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      background: #eef3ff !important;
+      color: #536bb2 !important;
+      font-size: 12px;
+    }
+
+    .neo-select-native {
+      position: absolute !important;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0 !important;
+      pointer-events: none !important;
+    }
+
+    .neo-select-portal-menu {
+      position: fixed !important;
+      z-index: 2000002 !important;
+      display: flex !important;
+      flex-direction: column !important;
+      gap: 6px !important;
+      padding: 14px !important;
+      max-height: min(64dvh, 620px) !important;
+      overflow-y: auto !important;
+      background: linear-gradient(145deg, #fbfdff, #f1f7ff 55%, #edfffb) !important;
+      border: 1px solid rgba(126, 151, 190, .28) !important;
+      border-radius: 18px 18px 0 0 !important;
+      box-shadow: 0 -18px 50px rgba(25, 48, 88, .18) !important;
+    }
+
+    .neo-select-portal-menu[hidden],
+    .axp-select-backdrop[hidden] {
+      display: none !important;
+    }
+
+    .neo-select-option {
+      min-height: 43px !important;
+      padding: 10px 12px !important;
+      border: 1px solid rgba(126, 151, 190, .2) !important;
+      border-radius: 11px !important;
+      background: #fff !important;
+      color: #263d5c !important;
+      font-size: 13px !important;
+      font-weight: 700 !important;
+      text-align: left !important;
+      cursor: pointer !important;
+    }
+
+    .neo-select-option[aria-selected=true] {
+      border-color: rgba(81, 145, 213, .38) !important;
+      background: #e9f3ff !important;
+      color: #203f68 !important;
+    }
+
+    .axp-select-backdrop {
+      position: fixed !important;
+      inset: 0 !important;
+      z-index: 2000001 !important;
+      background: rgba(17, 31, 56, .42) !important;
+      backdrop-filter: blur(3px) !important;
+    }
+
+    .axp-language > p {
+      margin: 8px 0 0 !important;
+      color: #788aa2 !important;
+      font-size: 10px !important;
+      line-height: 1.5 !important;
+    }
+
+    .goog-te-banner-frame,
+    .goog-te-balloon-frame,
+    body > .skiptranslate {
+      display: none !important;
+    }
+
+    /* AURORA GLASS CARDS & QRIS COMPONENTS */
+    .aurora-glass-card {
+      background: linear-gradient(145deg, rgba(255, 255, 255, .94), rgba(239, 247, 255, .89));
+      border: 1px solid rgba(133, 159, 201, .30);
+      border-radius: 24px;
+      box-shadow: var(--axp-shadow), 0 2px 8px rgba(255, 255, 255, .7) inset;
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+    }
+
+    .aurora-sub-box {
+      background: rgba(246, 250, 255, .88);
+      border: 1px solid rgba(133, 159, 201, .26);
+      border-radius: 16px;
+    }
+
+    .aurora-input {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 13px;
+      border: 1px solid rgba(126, 153, 193, .42);
+      background: rgba(255, 255, 255, .96);
+      color: #192f50;
+      font-size: 13.5px;
+      font-weight: 700;
+      transition: border-color .16s ease, box-shadow .16s ease;
+    }
+
+    .aurora-input:focus {
+      outline: none;
+      border-color: #3b82f6;
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, .16);
+    }
+
+    .aurora-btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 13px 18px;
+      border: 0;
+      border-radius: 14px;
+      background: linear-gradient(110deg, #2563eb, #14969c);
+      color: #fff;
+      font-weight: 850;
+      font-size: 13px;
+      box-shadow: 0 10px 24px rgba(37, 99, 235, .22);
+      cursor: pointer;
+      transition: transform .15s ease, filter .15s ease;
+    }
+
+    .aurora-btn-primary:hover:not(:disabled) {
+      transform: translateY(-1px);
+      filter: brightness(1.03);
+    }
+
+    .aurora-btn-primary:disabled {
+      opacity: .6;
+      cursor: not-allowed;
+    }
+
+    .aurora-btn-mint {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 13px 18px;
+      border: 1px solid rgba(13, 148, 136, .25);
+      border-radius: 14px;
+      background: linear-gradient(110deg, #10b981, #0d9488);
+      color: #fff;
+      font-weight: 850;
+      font-size: 13px;
+      box-shadow: 0 10px 24px rgba(16, 185, 129, .22);
+      cursor: pointer;
+      transition: transform .15s ease, filter .15s ease;
+    }
+
+    .aurora-btn-mint:hover:not(:disabled) {
+      transform: translateY(-1px);
+      filter: brightness(1.03);
+    }
+
+    .aurora-btn-mint:disabled {
+      opacity: .6;
+      cursor: not-allowed;
+    }
+
+    .aurora-btn-cyan {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 16px;
+      border: 1px solid rgba(56, 189, 248, .35);
+      border-radius: 14px;
+      background: linear-gradient(110deg, #e0f5ff, #dcfaf4);
+      color: #0f4c6c;
+      font-weight: 850;
+      font-size: 12.5px;
+      box-shadow: 0 6px 16px rgba(37, 99, 235, .08);
+      cursor: pointer;
+      transition: transform .15s ease, background .15s ease;
+    }
+
+    .aurora-btn-cyan:hover:not(:disabled) {
+      transform: translateY(-1px);
+      background: linear-gradient(110deg, #d2f0ff, #cef6ee);
+    }
+
+    .aurora-btn-danger {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 16px;
+      border: 1px solid rgba(244, 63, 94, .28);
+      border-radius: 14px;
+      background: linear-gradient(110deg, #fff1f3, #ffe4e8);
+      color: #be123c;
+      font-weight: 850;
+      font-size: 12.5px;
+      cursor: pointer;
+      transition: transform .15s ease, background .15s ease;
+    }
+
+    .aurora-btn-danger:hover:not(:disabled) {
+      transform: translateY(-1px);
+      background: #ffe0e5;
+    }
+
+    .expiry-chip {
+      padding: 6px 11px;
+      border-radius: 10px;
+      border: 1px solid rgba(126, 153, 193, .32);
+      background: #fff;
+      color: #344b68;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all .14s ease;
+    }
+
+    .expiry-chip.active,
+    .expiry-chip:hover {
+      background: linear-gradient(100deg, #e6f0ff, #e3fbf5);
+      border-color: #3b82f6;
+      color: #1d4ed8;
+    }
+
+    /* DISCONNECTED STATE PANEL (IDENTIK DASHBOARD) */
+    .merchant-connect-panel {
+      padding: 24px;
+      border: 1px solid rgba(133, 159, 201, .32);
+      border-radius: 24px;
+      background: linear-gradient(145deg, rgba(255, 255, 255, .95), rgba(240, 247, 255, .90));
+      box-shadow: var(--axp-shadow);
+    }
+
+    .connect-icon {
+      display: grid;
+      place-items: center;
+      flex: none;
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      background: #fff2df;
+      color: #d97706;
+      font-size: 22px;
+      font-weight: 900;
+    }
+
+    .merchant-connect-panel ol {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      padding: 0;
+      margin: 20px 0;
+      list-style: none;
+      counter-reset: step;
+    }
+
+    .merchant-connect-panel li {
+      counter-increment: step;
+      background: #f6f9fd;
+      border: 1px solid #e4edf7;
+      border-radius: 15px;
+      padding: 14px;
+      font-size: 12px;
+      color: #192f50;
+    }
+
+    .merchant-connect-panel li:before {
+      content: counter(step);
+      display: grid;
+      place-items: center;
+      width: 24px;
+      height: 24px;
+      border-radius: 8px;
+      background: #e3edff;
+      color: #2563eb;
+      font-weight: 900;
+      margin-bottom: 9px;
+    }
+
+    .merchant-connect-panel li span {
+      display: block;
+      color: #64748b;
+      margin-top: 4px;
+      line-height: 1.5;
+      font-size: 11.5px;
+    }
+
+    /* QRIS INVOICE CARD (SESUAI GAMBAR DENGAN STYLE AURORA) */
+    .qris-aurora-sheet {
+      border-radius: 26px;
+      overflow: hidden;
+      background: linear-gradient(155deg, rgba(255, 255, 255, .97), rgba(241, 248, 255, .94));
+      border: 1px solid rgba(133, 159, 201, .34);
+      box-shadow: 0 22px 54px rgba(32, 60, 108, .13);
+    }
+
+    .qris-sheet-topbar {
+      padding: 14px 20px;
+      background: linear-gradient(100deg, rgba(232, 243, 255, .95), rgba(232, 251, 246, .95));
+      border-bottom: 1px solid rgba(133, 159, 201, .24);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .qris-inner-frame {
+      border-radius: 20px;
+      overflow: hidden;
+      border: 1px solid rgba(133, 159, 201, .32);
+      background: #ffffff;
+      box-shadow: 0 12px 30px rgba(35, 63, 104, .08);
+    }
+
+    .qris-merchant-bar {
+      padding: 12px 16px;
+      background: linear-gradient(125deg, #16325c, #24569e 58%, #138288);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .qris-code-box {
+      padding: 16px;
+      border-radius: 18px;
+      border: 1px solid rgba(133, 159, 201, .32);
+      background: linear-gradient(145deg, #ffffff, #f6faff);
+      box-shadow: 0 8px 22px rgba(34, 57, 92, .07);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .provider-pill {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 6px;
+      border-radius: 11px;
+      background: #ffffff;
+      border: 1px solid rgba(133, 159, 201, .28);
+      box-shadow: 0 3px 10px rgba(35, 63, 104, .05);
+      font-size: 11px;
+      font-weight: 850;
+      white-space: nowrap;
+    }
+
+    .provider-dot {
+      width: 16px;
+      height: 16px;
+      border-radius: 5px;
+      display: inline-grid;
+      place-items: center;
+      color: #fff;
+      font-size: 9px;
+      font-weight: 900;
+      flex-shrink: 0;
+    }
+
+    /* FOOTER (IDENTIK DASHBOARD) */
+    .gp-footer {
+      display: block !important;
+      width: min(1240px, calc(100% - 32px)) !important;
+      max-width: 1240px !important;
+      margin: 48px auto 96px !important;
+      padding: 0 !important;
+      border: 1px solid rgba(132, 157, 199, .25) !important;
+      border-radius: 23px !important;
+      background: rgba(255, 255, 255, .84) !important;
+      color: #455a75 !important;
+      box-shadow: 0 16px 42px rgba(46, 72, 116, .09) !important;
+      backdrop-filter: blur(18px) !important;
+      overflow: hidden !important;
+    }
+
+    .gp-footer-inner {
+      width: 100% !important;
+      max-width: none !important;
+      margin: 0 !important;
+    }
+
+    .gp-footer-top {
+      display: grid !important;
+      grid-template-columns: minmax(0, 1.7fr) minmax(130px, .65fr) minmax(150px, .8fr) !important;
+      align-items: start !important;
+      gap: 28px !important;
+      padding: 28px 30px 24px !important;
+    }
+
+    .gp-footer-about {
+      min-width: 0 !important;
+    }
+
+    .gp-footer-brand {
+      display: flex !important;
+      align-items: center !important;
+      gap: 10px !important;
+      color: #1e3557 !important;
+      font-size: 17px !important;
+      font-weight: 900 !important;
+    }
+
+    .gp-footer-mark {
+      display: inline-grid !important;
+      place-items: center !important;
+      width: 36px !important;
+      height: 36px !important;
+      border-radius: 12px !important;
+      background: linear-gradient(135deg, #6c8bf0, #43c6c4) !important;
+      color: #fff !important;
+      font-weight: 950 !important;
+      box-shadow: 0 7px 18px rgba(95, 129, 221, .2) !important;
+    }
+
+    .gp-footer p {
+      max-width: 430px !important;
+      margin: 13px 0 14px !important;
+      color: #647791 !important;
+      font-size: 12px !important;
+      line-height: 1.75 !important;
+    }
+
+    .gp-socials {
+      display: flex !important;
+      align-items: center !important;
+      flex-wrap: wrap !important;
+      gap: 8px !important;
+    }
+
+    .gp-socials a {
+      display: grid !important;
+      place-items: center !important;
+      width: 34px !important;
+      height: 34px !important;
+      border: 1px solid rgba(126, 151, 190, .22) !important;
+      border-radius: 11px !important;
+      background: linear-gradient(135deg, #f4f7ff, #eaf8f7) !important;
+      color: #506b9e !important;
+      text-decoration: none !important;
+      transition: transform .15s ease, box-shadow .15s ease;
+    }
+
+    .gp-socials a:hover {
+      background: #ffffff !important;
+      color: #2563eb !important;
+      transform: translateY(-2px);
+      box-shadow: 0 6px 14px rgba(37, 99, 235, 0.14);
+    }
+
+    .gp-socials svg {
+      display: block !important;
+      width: 18px !important;
+      height: 18px !important;
+      fill: currentColor !important;
+      stroke: none !important;
+    }
+
+    .gp-footer-column {
+      display: flex !important;
+      flex-direction: column !important;
+      align-items: flex-start !important;
+      gap: 10px !important;
+      min-width: 0 !important;
+    }
+
+    .gp-footer-column strong {
+      margin: 2px 0 5px !important;
+      color: #263e5e !important;
+      font-size: 10px !important;
+      font-weight: 900 !important;
+      letter-spacing: .12em !important;
+    }
+
+    .gp-footer-column a {
+      display: block !important;
+      color: #60748e !important;
+      font-size: 12px !important;
+      line-height: 1.45 !important;
+      font-weight: 650 !important;
+      text-decoration: none !important;
+      overflow-wrap: anywhere !important;
+    }
+
+    .gp-footer-column a:hover {
+      color: #367eaa !important;
+    }
+
+    .gp-footer-bottom {
+      display: flex !important;
+      align-items: center !important;
+      justify-content: space-between !important;
+      gap: 10px 24px !important;
+      flex-wrap: wrap !important;
+      padding: 15px 30px !important;
+      border-top: 1px solid rgba(132, 157, 199, .18) !important;
+      background: rgba(237, 245, 255, .64) !important;
+      color: #7789a0 !important;
+      font-size: 10px !important;
+      line-height: 1.6 !important;
+    }
+
+    /* LIVE CHAT WHATSAPP STYLE (IDENTIK DASHBOARD) */
+    #axpLiveChat {
+      position: fixed !important;
+      right: 20px !important;
+      bottom: 20px !important;
+      z-index: 9999 !important;
+      color: #243a59 !important;
+      font-family: inherit !important;
+    }
+
+    #axpChatToggle {
+      border: 1px solid rgba(255, 255, 255, .45) !important;
+      border-radius: 999px !important;
+      padding: 13px 18px !important;
+      background: linear-gradient(115deg, #3f9bd0, #776bd4) !important;
+      color: #fff !important;
+      font-weight: 850 !important;
+      font-size: 13px !important;
+      box-shadow: 0 12px 32px rgba(67, 103, 174, .28) !important;
+      cursor: pointer;
+    }
+
+    #axpChatPanel {
+      display: none;
+      position: absolute !important;
+      right: 0 !important;
+      bottom: 64px !important;
+      width: min(370px, calc(100vw - 32px)) !important;
+      height: min(560px, 70vh) !important;
+      border: 1px solid rgba(125, 151, 193, .28) !important;
+      border-radius: 22px !important;
+      background: linear-gradient(150deg, rgba(255, 255, 255, .98), rgba(237, 246, 255, .98)) !important;
+      color: #263d5c !important;
+      box-shadow: 0 24px 65px rgba(28, 49, 87, .22) !important;
+      overflow: hidden !important;
+      backdrop-filter: blur(20px) !important;
+    }
+
+    #axpChatPanel.open {
+      display: flex !important;
+      flex-direction: column !important;
+    }
+
+    .axp-chat-head {
+      display: flex !important;
+      align-items: center !important;
+      justify-content: space-between !important;
+      gap: 10px !important;
+      padding: 14px 16px !important;
+      background: linear-gradient(110deg, #4b9ed1, #8274d9) !important;
+      color: #fff !important;
+      font-weight: 850 !important;
+    }
+
+    .axp-chat-head button {
+      color: #fff !important;
+      background: rgba(255, 255, 255, .18) !important;
+      border: 1px solid rgba(255, 255, 255, .25) !important;
+      border-radius: 9px !important;
+      min-width: 30px;
+      min-height: 30px;
+      cursor: pointer;
+    }
+
+    .axp-chat-body {
+      display: flex !important;
+      flex: 1 !important;
+      flex-direction: column !important;
+      gap: 10px !important;
+      padding: 14px !important;
+      overflow: auto !important;
+      color: #344b68 !important;
+      background: linear-gradient(180deg, rgba(238, 245, 252, .72), rgba(232, 247, 243, .65)) !important;
+    }
+
+    .axp-chat-msg {
+      max-width: 84% !important;
+      padding: 10px 13px !important;
+      border: 1px solid rgba(126, 151, 190, .18) !important;
+      border-radius: 16px 16px 16px 4px !important;
+      background: #fff !important;
+      color: #314966 !important;
+      overflow-wrap: anywhere !important;
+      box-shadow: 0 3px 10px rgba(44, 70, 111, .06) !important;
+      font-size: 13px !important;
+      line-height: 1.5 !important;
+    }
+
+    .axp-chat-msg.mine {
+      align-self: flex-end !important;
+      border-radius: 16px 16px 4px 16px !important;
+      background: linear-gradient(135deg, #00a884, #0d9488) !important;
+      color: #fff !important;
+      border-color: transparent !important;
+    }
+
+    .axp-chat-msg small {
+      display: block !important;
+      margin-top: 4px !important;
+      color: #71839b !important;
+      font-size: 10px !important;
+      text-align: right !important;
+    }
+
+    .axp-chat-msg.mine small {
+      color: rgba(255, 255, 255, .86) !important;
+    }
+
+    .axp-chat-msg img {
+      display: block !important;
+      max-width: 100% !important;
+      max-height: 180px !important;
+      margin-bottom: 6px !important;
+      border-radius: 10px !important;
+    }
+
+    .axp-chat-quick {
+      display: flex !important;
+      flex-wrap: wrap !important;
+      gap: 6px !important;
+      padding: 8px 12px !important;
+      background: rgba(255, 255, 255, .65) !important;
+      border-top: 1px solid rgba(126, 151, 190, .14) !important;
+    }
+
+    .axp-chat-quick button {
+      border: 1px solid rgba(97, 151, 202, .25) !important;
+      border-radius: 20px !important;
+      padding: 5px 10px !important;
+      background: #edf5ff !important;
+      color: #365b80 !important;
+      font-size: 11px !important;
+      font-weight: 700 !important;
+      cursor: pointer;
+    }
+
+    .axp-chat-compose {
+      display: flex !important;
+      align-items: center !important;
+      gap: 8px !important;
+      padding: 9px 11px !important;
+      border-top: 1px solid rgba(126, 151, 190, .2) !important;
+      background: #f0f4f9 !important;
+    }
+
+    .axp-wa-input-pill {
+      display: flex !important;
+      align-items: center !important;
+      flex: 1 !important;
+      min-width: 0 !important;
+      background: #ffffff !important;
+      border: 1px solid rgba(126, 151, 190, .28) !important;
+      border-radius: 9999px !important;
+      padding: 3px 6px 3px 14px !important;
+      box-shadow: 0 2px 6px rgba(24, 45, 80, .05) !important;
+    }
+
+    .axp-wa-input-pill #axpChatText {
+      min-width: 0 !important;
+      flex: 1 !important;
+      border: 0 !important;
+      outline: none !important;
+      box-shadow: none !important;
+      background: transparent !important;
+      padding: 7px 6px 7px 0 !important;
+      font-size: 13px !important;
+      color: #1e3352 !important;
+    }
+
+    .axp-wa-attach-btn {
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      flex: 0 0 34px !important;
+      width: 34px !important;
+      height: 34px !important;
+      border-radius: 50% !important;
+      color: #54656f !important;
+      background: transparent !important;
+      cursor: pointer !important;
+    }
+
+    .axp-wa-attach-btn:hover {
+      background: #eef3f9 !important;
+      color: #00a884 !important;
+    }
+
+    .axp-wa-send-btn {
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      flex: 0 0 42px !important;
+      width: 42px !important;
+      height: 42px !important;
+      padding: 0 !important;
+      border: 0 !important;
+      border-radius: 50% !important;
+      background: linear-gradient(135deg, #00a884, #087653) !important;
+      color: #ffffff !important;
+      box-shadow: 0 4px 12px rgba(0, 168, 132, .32) !important;
+      cursor: pointer !important;
+    }
+
+    .axp-wa-send-btn:disabled {
+      opacity: 0.6 !important;
+      cursor: not-allowed !important;
+    }
+
+    #axpChatPreview {
+      max-height: 84px !important;
+      padding: 6px 12px !important;
+      background: #f0f4f9 !important;
+    }
+
+    #axpChatPreview:empty {
+      display: none !important;
+    }
+
+    #axpChatPreview img {
+      height: 68px !important;
+      border-radius: 10px !important;
+      border: 1px solid rgba(126, 151, 190, .3) !important;
+    }
+
+    @media (max-width: 700px) {
+      .axp-topbar { min-height: 66px !important; padding: 9px 15px !important; }
+      .axp-menu-toggle { flex-basis: 43px !important; width: 43px !important; height: 43px !important; }
+      .axp-sidebar, #axpRightDrawer { width: 50vw !important; max-width: 50% !important; padding-left: 11px !important; padding-right: 11px !important; }
+      .axp-drawer-title { font-size: 12px !important; }
+      .axp-side-link { min-height: 45px !important; gap: 6px !important; padding: 7px 5px !important; font-size: 11px !important; }
+      .axp-nav-icon { flex-basis: 27px !important; width: 27px !important; height: 27px !important; font-size: 15px !important; }
+      .axp-language { padding: 10px !important; }
+      .axp-language-heading .axp-nav-icon { display: none !important; }
+      .axp-language-search { padding: 8px !important; font-size: 10px !important; }
+      .axp-language-active { padding: 8px !important; font-size: 9px !important; }
+      .merchant-connect-panel ol { grid-template-columns: 1fr; }
+      .gp-footer { width: calc(100% - 24px) !important; margin: 34px 12px 88px !important; border-radius: 19px !important; }
+      .gp-footer-top { grid-template-columns: 1fr 1fr !important; gap: 20px 14px !important; padding: 19px !important; }
+      .gp-footer-about { grid-column: 1 / -1 !important; }
+      .gp-footer-column a { font-size: 11px !important; }
+      .gp-footer-bottom { flex-direction: column !important; align-items: flex-start !important; padding: 13px 19px !important; }
+      #axpLiveChat { right: 14px !important; bottom: 14px !important; }
+    }
+  </style>
+</head>
+
+<body class="antialiased min-h-screen">
+
+  <!-- HEADER UTAMA: IDENTIK DENGAN DASHBOARD -->
+  <header class="axp-topbar" role="banner">
+    <a class="axp-top-brand" href="/" aria-label="ArulzXD Pay — Beranda">
+      <span class="axp-top-mark" aria-hidden="true">A</span>
+      <span class="axp-top-wordmark">ArulzXD <b>Pay</b></span>
+    </a>
+
+    <button class="axp-menu-toggle" id="axpMenuToggle" type="button" aria-label="Buka menu navigasi" aria-controls="axpRightDrawer" aria-expanded="false">
+      <span></span>
+      <span></span>
+      <span></span>
+    </button>
+  </header>
+
+  <main class="max-w-3xl mx-auto px-4 py-6 space-y-6">
+
+    <!-- PAGE HEADER -->
+    <div class="flex flex-wrap items-start justify-between gap-3">
+      <div>
+        <span class="text-[10px] font-black tracking-[.16em] uppercase text-[#248eaa]">ARULZXD PAY · QRIS GENERATOR</span>
+        <h1 class="text-2xl sm:text-3xl font-black tracking-tight text-[#192f50] mt-1">
+          Buat QRIS <span class="text-[#2563eb]">Dinamis</span>
+        </h1>
+        <p class="text-xs sm:text-sm text-[#64748b] mt-1">
+          Generate kode QRIS instan dengan nominal otomatis, masa berlaku fleksibel, dan verifikasi mutasi real-time.
+        </p>
+      </div>
+
+      <span id="merchantStatusPill" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-white/90 border border-slate-200/80 text-xs font-extrabold text-[#4a607d] shadow-xs">
+        <span id="merchantStatusDot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+        <span id="merchantStatusText">Memuat status...</span>
+      </span>
+    </div>
+
+    <!-- LOADING STATE -->
+    <section id="loadingState" class="aurora-glass-card p-6 text-center space-y-2">
+      <div class="w-9 h-9 mx-auto rounded-full border-4 border-blue-200 border-t-blue-600 animate-spin"></div>
+      <p class="text-xs font-bold text-[#64748b]">Memeriksa koneksi GoPay Merchant (GoBiz)...</p>
+    </section>
+
+    <!-- STATE 1: JIKA BELUM TERKONEKSI KE GOPAY MERCHANT (GOBIZ) -->
+    <section id="disconnectedState" class="hidden merchant-connect-panel">
+      <div class="flex items-start gap-3.5">
+        <span class="connect-icon">↗</span>
+        <div>
+          <b class="text-base font-black text-[#192f50]">Belum Terhubung ke GoPay Merchant (GoBiz)</b>
+          <p class="text-xs text-[#64748b] mt-1 leading-relaxed">
+            Fitur pembuatan invoice QRIS dinamis hanya tersedia setelah akun GoBiz dan QRIS Statis Anda terhubung.
+          </p>
+        </div>
+      </div>
+
+      <ol>
+        <li>
+          <b>Hubungkan GoBiz</b>
+          <span>Masuk menggunakan Email &amp; Password, OTP HP, atau Token GoBiz di halaman Project.</span>
+        </li>
+        <li>
+          <b>Simpan QRIS Statis</b>
+          <span>Upload gambar QRIS GoPay Merchant atau tempel payload string QRIS statis Anda.</span>
+        </li>
+        <li>
+          <b>Buat Invoice QRIS</b>
+          <span>Setelah terhubung, Anda dapat membuat QRIS dinamis dengan masa kadaluarsa kustom.</span>
+        </li>
+      </ol>
+
+      <div class="flex flex-col sm:flex-row gap-2.5">
+        <a href="/dashboard#merchantConnectForm" class="aurora-btn-primary flex-1 text-center no-underline">
+          Hubungkan Akun GoBiz Sekarang <span>→</span>
+        </a>
+        <a href="/profile" class="aurora-btn-cyan text-center no-underline">
+          Pengaturan QRIS di Profile
+        </a>
+      </div>
+    </section>
+
+    <!-- STATE 2: JIKA SUDAH TERKONEKSI (FORM + HASIL QRIS SESUAI GAMBAR) -->
+    <div id="connectedWorkspace" class="hidden space-y-6">
+
+      <!-- INFO MERCHANT TERHUBUNG -->
+      <section class="rounded-2xl p-4 sm:p-5 text-white shadow-lg flex flex-wrap items-center justify-between gap-3"
+        style="background: linear-gradient(125deg, #075b4d, #087e78 58%, #2563a8);">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-11 h-11 rounded-xl bg-white/15 border border-white/25 grid place-items-center text-xl shrink-0">▦</div>
+          <div class="min-w-0">
+            <p class="text-[10px] font-extrabold uppercase tracking-wider text-white/75">MERCHANT TERHUBUNG</p>
+            <p id="connectedMerchantName" class="font-cyber font-extrabold text-base sm:text-lg truncate">-</p>
+            <p id="connectedMerchantPhone" class="font-mono text-xs text-white/80">-</p>
+          </div>
+        </div>
+        <span class="px-3 py-1.5 rounded-full bg-emerald-200/25 border border-white/25 text-[11px] font-black tracking-wide">
+          ● AKUN AKTIF
+        </span>
+      </section>
+
+      <!-- FORM PEMBUATAN INVOICE QRIS (DENGAN EDIT KADALUARSA) -->
+      <section class="aurora-glass-card p-5 sm:p-6">
+        <div class="flex items-center justify-between gap-2 pb-4 mb-4 border-b border-slate-200/70">
+          <div>
+            <h2 class="font-cyber font-extrabold text-base text-[#192f50]">Parameter Invoice QRIS</h2>
+            <p class="text-xs text-[#64748b]">Atur nominal, ID referensi, dan batas waktu kadaluarsa QRIS.</p>
+          </div>
+          <span class="px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-[10px] font-black uppercase">
+            0 FEE · REAL-TIME
+          </span>
+        </div>
+
+        <form id="invoiceForm" class="space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-extrabold text-[#344b68] mb-1.5" for="amount">
+                Nominal Invoice (Rp)
+              </label>
+              <input class="aurora-input font-mono" id="amount" max="100000000" min="100" required step="1" type="number" value="10000" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-extrabold text-[#344b68] mb-1.5" for="reference">
+                Reference ID (Opsional)
+              </label>
+              <input class="aurora-input font-mono" id="reference" maxlength="100" placeholder="ORDER-001" type="text" />
+            </div>
+          </div>
+
+          <!-- EDIT KADALUARSA -->
+          <div>
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+              <label class="block text-xs font-extrabold text-[#344b68]" for="expiryMinutes">
+                Masa Berlaku / Kadaluarsa (Menit)
+              </label>
+              <div class="flex items-center gap-1.5">
+                <button type="button" class="expiry-chip" data-min="5">5 mnt</button>
+                <button type="button" class="expiry-chip active" data-min="15">15 mnt</button>
+                <button type="button" class="expiry-chip" data-min="30">30 mnt</button>
+                <button type="button" class="expiry-chip" data-min="60">60 mnt</button>
+              </div>
+            </div>
+            <input class="aurora-input font-mono" id="expiryMinutes" max="1440" min="1" required step="1" type="number" value="15" />
+            <p class="text-[11px] text-[#64748b] mt-1">
+              Dapat diedit bebas antara <strong>1 hingga 1.440 menit</strong> (24 jam).
+            </p>
+          </div>
+
+          <button id="btnGenerateQris" class="aurora-btn-primary w-full py-3.5 text-sm" type="submit">
+            ⚡ Buat Invoice QRIS Dinamis
+          </button>
+        </form>
+      </section>
+
+      <!-- HASIL INVOICE QRIS (SESUAI GAMBAR 1 & 2 DALAM STYLE AURORA GRADIENT) -->
+      <section id="invoiceResult" class="hidden qris-aurora-sheet">
+        <!-- Top Header Bar -->
+        <div class="qris-sheet-topbar">
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-rose-400"></span>
+            <span class="w-2.5 h-2.5 rounded-full bg-sky-400"></span>
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+            <span class="font-cyber font-extrabold text-xs uppercase tracking-wider text-[#192f50] ml-1">
+              INVOICE // QRIS DINAMIS
+            </span>
+          </div>
+
+          <button id="btnCloseInvoiceCard" type="button" aria-label="Tutup kartu invoice"
+            class="w-8 h-8 rounded-xl bg-white border border-slate-200 text-[#344b68] font-black text-sm grid place-items-center hover:bg-slate-50 cursor-pointer">
+            ✕
+          </button>
+        </div>
+
+        <div class="p-4 sm:p-6 space-y-4">
+          <!-- Invoice ID & Status Box -->
+          <div class="aurora-sub-box p-3.5 sm:p-4 flex items-center justify-between gap-3">
+            <div class="min-w-0">
+              <p class="text-[10px] font-extrabold uppercase tracking-wider text-[#64748b]">INVOICE ID</p>
+              <p id="resInvoiceId" class="font-mono font-extrabold text-xs sm:text-sm text-[#192f50] truncate mt-0.5">-</p>
+              <p id="resExpiryText" class="text-[11px] font-semibold text-[#5c708b] mt-1">Berlaku s/d -</p>
+            </div>
+            <div class="text-right shrink-0">
+              <p class="text-[10px] font-extrabold uppercase tracking-wider text-[#64748b]">STATUS</p>
+              <span id="resStatusBadge" class="inline-block mt-1 px-3 py-1 rounded-full bg-amber-100 text-amber-800 border border-amber-200 font-cyber font-extrabold text-xs uppercase">
+                PENDING
+              </span>
+            </div>
+          </div>
+
+          <!-- Inner QRIS Card -->
+          <div class="qris-inner-frame">
+            <div class="qris-merchant-bar">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="px-2 py-0.5 rounded-md bg-white/20 border border-white/30 font-cyber font-extrabold text-[11px] tracking-wider">
+                  QRIS
+                </span>
+                <span id="resMerchantName" class="font-cyber font-extrabold text-xs sm:text-sm uppercase truncate">
+                  ARULZXD PAY
+                </span>
+              </div>
+              <span id="resFeeBadge" class="px-2.5 py-1 rounded-full bg-emerald-300/25 border border-emerald-200/40 font-mono font-extrabold text-[10px] shrink-0">
+                BEBAS FEE • RP 0
+              </span>
+            </div>
+
+            <div class="p-5 sm:p-6 flex flex-col items-center justify-center bg-gradient-to-b from-white to-[#f6faff]">
+              <div id="resQrContainer" class="qris-code-box"></div>
+              <p class="text-xs font-bold text-center text-[#405671] mt-3.5 max-w-xs">
+                Scan QRIS di atas dengan GoPay / DANA / OVO / ShopeePay / Mobile Banking
+              </p>
+            </div>
+
+            <div class="px-4 py-3.5 bg-gradient-to-r from-[#eef5ff] to-[#eafbf7] border-t border-dashed border-slate-300 flex items-center justify-between gap-3">
+              <div>
+                <span class="block text-[10px] font-black uppercase tracking-wider text-[#405671]">TOTAL PEMBAYARAN</span>
+                <span id="resAmountBreakdown" class="block text-[11px] font-semibold text-[#5c708b] mt-0.5">
+                  Nominal: Rp 0 • Fee: Rp 0
+                </span>
+              </div>
+
+              <div class="flex items-center gap-2">
+                <span id="resTotalAmount" class="font-cyber font-extrabold text-xl sm:text-2xl text-[#0b6e66]">
+                  Rp 0
+                </span>
+                <button id="btnCopyTotal" type="button" title="Salin Nominal"
+                  class="w-8 h-8 rounded-xl bg-white border border-slate-200/90 text-[#1d4ed8] grid place-items-center shadow-xs hover:bg-blue-50 cursor-pointer">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <rect height="13" rx="2" width="13" x="9" y="9"></rect>
+                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                  </svg>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Simpan Gambar QRIS Button -->
+          <button id="btnDownloadQris" type="button" class="aurora-btn-cyan w-full py-3 uppercase tracking-wide">
+            ⬇ Simpan Gambar QRIS
+          </button>
+
+          <!-- QRIS STRING (EMVCO) -->
+          <div class="aurora-sub-box p-3.5 space-y-2">
+            <label class="block text-[11px] font-black uppercase tracking-wider text-[#344b68]" for="qrisString">
+              QRIS STRING (EMVCO)
+            </label>
+            <div class="flex items-center gap-2">
+              <input id="qrisString" type="text" readonly
+                class="flex-1 min-w-0 px-3 py-2.5 rounded-xl bg-white border border-slate-200/90 font-mono text-xs font-semibold text-[#192f50]" />
+              <button id="copyQris" type="button" title="Salin QRIS String"
+                class="w-10 h-10 shrink-0 rounded-xl bg-white border border-slate-200/90 text-[#1d4ed8] grid place-items-center shadow-xs hover:bg-blue-50 cursor-pointer">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <rect height="13" rx="2" width="13" x="9" y="9"></rect>
+                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- E-WALLET & MOBILE BANKING YANG DIDUKUNG -->
+          <div class="aurora-sub-box p-3.5 space-y-2.5">
+            <p class="text-center text-[10px] font-black uppercase tracking-wider text-[#405671]">
+              E-WALLET &amp; MOBILE BANKING YANG DIDUKUNG
+            </p>
+            <div class="grid grid-cols-5 gap-1.5 sm:gap-2">
+              <div class="provider-pill text-[#118EEA]"><span class="provider-dot bg-[#118EEA]">D</span>DANA</div>
+              <div class="provider-pill text-[#4C3494]"><span class="provider-dot bg-[#4C3494]">O</span>OVO</div>
+              <div class="provider-pill text-[#0088A8]"><span class="provider-dot bg-[#00AED6]">G</span>GOPAY</div>
+              <div class="provider-pill text-[#EE4D2D]"><span class="provider-dot bg-[#EE4D2D]">S</span>SHOPEE</div>
+              <div class="provider-pill text-[#E82529]"><span class="provider-dot bg-[#E82529]">L</span>LINKAJA</div>
+              <div class="provider-pill text-[#EA580C]"><span class="provider-dot bg-[#FF6B00]">SB</span>SEABANK</div>
+              <div class="provider-pill text-[#0060AF]"><span class="provider-dot bg-[#0060AF]">B</span>BCA</div>
+              <div class="provider-pill text-[#00529C]"><span class="provider-dot bg-[#00529C]">B</span>BRI</div>
+              <div class="provider-pill text-[#003D79]"><span class="provider-dot bg-[#003D79]">M</span>MANDIRI</div>
+              <div class="provider-pill text-[#006677]"><span class="provider-dot bg-[#006677]">46</span>BNI</div>
+            </div>
+          </div>
+
+          <!-- ACTION BUTTONS: CEK STATUS & BATALKAN TRANSAKSI -->
+          <div id="invoiceActionButtons" class="space-y-2.5 pt-1">
+            <button id="btnCheckInvoiceStatus" type="button" class="aurora-btn-mint w-full py-3.5 text-sm">
+              ↻ Cek Status Pembayaran
+            </button>
+            <button id="btnCancelInvoice" type="button" class="aurora-btn-danger w-full py-3 text-xs">
+              ✕ Batalkan Transaksi
+            </button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- RIGHT DRAWER NAVIGATION (IDENTIK DENGAN DASHBOARD) -->
+  <button class="axp-sidebar-scrim" id="axpDrawerScrim" type="button" aria-label="Tutup menu navigasi" tabindex="-1"></button>
+  <aside class="axp-sidebar" id="axpRightDrawer" aria-label="Menu navigasi utama" aria-hidden="true">
+    <div class="axp-drawer-top">
+      <div class="axp-drawer-title">
+        <span class="axp-top-mark" aria-hidden="true">A</span>
+        <span>Menu <b>ArulzXD Pay</b></span>
+      </div>
+      <button class="axp-drawer-close" id="axpDrawerClose" type="button" aria-label="Tutup menu">×</button>
+    </div>
+
+    <nav class="axp-drawer-nav" aria-label="Navigasi utama">
+      <a class="axp-side-link" data-route="/" href="/">
+        <span class="axp-nav-icon">⌂</span>
+        <span>Beranda</span>
+        <span class="axp-nav-arrow">›</span>
+      </a>
+      <a class="axp-side-link" data-route="/dashboard" href="/dashboard">
+        <span class="axp-nav-icon">▦</span>
+        <span>Project</span>
+        <span class="axp-nav-arrow">›</span>
+      </a>
+      <a class="axp-side-link" data-route="/docs" href="/docs">
+        <span class="axp-nav-icon">⌘</span>
+        <span>Dokumentasi API</span>
+        <span class="axp-nav-arrow">›</span>
+      </a>
+      <a class="axp-side-link" data-route="/plans" href="/plans">
+        <span class="axp-nav-icon">◇</span>
+        <span>Harga</span>
+        <span class="axp-nav-arrow">›</span>
+      </a>
+      <a class="axp-side-link" data-route="/profile" href="/profile">
+        <span class="axp-nav-icon">◎</span>
+        <span>Profil/Akun</span>
+        <span class="axp-nav-arrow">›</span>
+      </a>
+    </nav>
+
+    <section class="axp-language" aria-label="Pemilih bahasa">
+      <div class="axp-language-heading">
+        <span class="axp-nav-icon">文</span>
+        <span><b>Bahasa</b><small>Language preference</small></span>
+      </div>
+      <div id="google_translate_element"><span class="text-xs text-[#71809a]">Memuat pilihan bahasa…</span></div>
+      <p>Terjemahan tersedia untuk bahasa yang didukung Google Translate.</p>
+    </section>
+
+    <div class="axp-drawer-bottom">
+      <span class="axp-online-dot"></span> ArulzXD Pay · Merchant Workspace
+    </div>
+  </aside>
+
+  <!-- FOOTER (IDENTIK DENGAN DASHBOARD) -->
+  <footer class="gp-footer">
+    <div class="gp-footer-inner">
+      <div class="gp-footer-top">
+        <div class="gp-footer-about">
+          <div class="gp-footer-brand">
+            <span class="gp-footer-mark">A</span> ArulzXD Pay
+          </div>
+          <p>Layanan pembayaran QRIS dan pengelolaan transaksi untuk kebutuhan integrasi bisnis. Kelola koneksi merchant, invoice, dan API dalam satu workspace.</p>
+          <div class="gp-socials" aria-label="Media sosial ArulzXD Pay">
+            <a href="https://www.tiktok.com/@arulzxd8" aria-label="TikTok" target="_blank" rel="noopener noreferrer">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z"/>
+              </svg>
+            </a>
+            <a href="https://www.instagram.com/arulzz.xd" aria-label="Instagram" target="_blank" rel="noopener noreferrer">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/>
+              </svg>
+            </a>
+            <a href="https://t.me/arulzxd" aria-label="Telegram" target="_blank" rel="noopener noreferrer">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/>
+              </svg>
+            </a>
+            <a href="https://www.youtube.com/@arulzxd" aria-label="YouTube" target="_blank" rel="noopener noreferrer">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/>
+              </svg>
+            </a>
+            <a href="https://wa.me/6285122629940" aria-label="WhatsApp" target="_blank" rel="noopener noreferrer">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.1.824zm-3.423-14.416c-6.627 0-12 5.373-12 12s5.373 12 12 12 12-5.373 12-12-5.373-12-12-12zm.029 18.88c-1.161 0-2.305-.292-3.318-.844l-3.677.964.984-3.595c-.607-1.052-.927-2.246-.926-3.468.001-3.825 3.113-6.937 6.937-6.937 1.856.001 3.598.723 4.907 2.034 1.31 1.311 2.031 3.054 2.03 4.908-.001 3.825-3.113 6.938-6.937 6.938z"/>
+              </svg>
+            </a>
+          </div>
+        </div>
+
+        <div class="gp-footer-column">
+          <strong>NAVIGASI</strong>
+          <a href="/dashboard">Project</a>
+          <a href="/plans">Harga</a>
+          <a href="/qris">QRIS</a>
+          <a href="/docs">Dokumentasi API</a>
+          <a href="/profile">Profil</a>
+        </div>
+
+        <div class="gp-footer-column">
+          <strong>INFORMASI</strong>
+          <a href="/privacy">Kebijakan Privasi</a>
+          <a href="/terms">Syarat &amp; Ketentuan</a>
+          <a href="/transactions">Riwayat Transaksi</a>
+          <a href="/payout">Payout</a>
+        </div>
+      </div>
+
+      <div class="gp-footer-bottom">
+        <span>© <span class="gp-year"></span> ArulzXD Pay. Hak cipta dilindungi.</span>
+        <span>Pembayaran diproses melalui koneksi merchant yang terhubung.</span>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    const formatRp = (n) => 'Rp ' + Number(n || 0).toLocaleString('id-ID');
+    let apiKey = '';
+    let merchantInfo = null;
+    let currentInvoice = null;
+    let statusPollInterval = null;
+
+    function toast(icon, title) {
+      Swal.fire({
+        toast: true,
+        position: 'top-end',
+        icon,
+        title,
+        showConfirmButton: false,
+        timer: 1800
+      });
+    }
+
+    function renderCrispQris(containerEl, qrisText, displaySize = 230) {
+      if (!containerEl) return;
+      containerEl.innerHTML = '';
+      if (!qrisText) return;
+
+      const cleanPayload = String(qrisText).trim().replace(/\s+/g, '');
+      new QRCode(containerEl, {
+        text: cleanPayload,
+        width: 600,
+        height: 600,
+        colorDark: '#000000',
+        colorLight: '#ffffff',
+        correctLevel: QRCode.CorrectLevel.M
+      });
+
+      const img = containerEl.querySelector('img');
+      if (img) img.remove();
+      let canvas = containerEl.querySelector('canvas');
+      if (!canvas) {
+        canvas = document.createElement('canvas');
+        canvas.width = 600;
+        canvas.height = 600;
+        containerEl.appendChild(canvas);
+      }
+      canvas.style.display = 'block';
+      canvas.style.width = `${displaySize}px`;
+      canvas.style.height = `${displaySize}px`;
+      canvas.style.imageRendering = 'pixelated';
+    }
+
+    // Export Poster QRIS PNG (Aurora Theme)
+    function downloadAuroraQrisPosterPng() {
+      const qrCanvas = document.querySelector('#resQrContainer canvas');
+      if (!qrCanvas || !currentInvoice) return;
+
+      const W = 1200;
+      const H = 1680;
+      const canvas = document.createElement('canvas');
+      canvas.width = W;
+      canvas.height = H;
+      const ctx = canvas.getContext('2d', { alpha: false });
+
+      const bgGrad = ctx.createLinearGradient(0, 0, W, H);
+      bgGrad.addColorStop(0, '#eaf6ff');
+      bgGrad.addColorStop(0.5, '#f3efff');
+      bgGrad.addColorStop(1, '#e8fbf7');
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(0, 0, W, H);
+
+      // Card container
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.roundRect(64, 64, W - 128, H - 128, 44);
+      ctx.fill();
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = '#cfe0f5';
+      ctx.stroke();
+
+      // Header gradient
+      const headGrad = ctx.createLinearGradient(64, 64, W - 64, 260);
+      headGrad.addColorStop(0, '#16325c');
+      headGrad.addColorStop(0.6, '#24569e');
+      headGrad.addColorStop(1, '#138288');
+      ctx.fillStyle = headGrad;
+      ctx.beginPath();
+      ctx.roundRect(64, 64, W - 128, 210, [44, 44, 0, 0]);
+      ctx.fill();
+
+      ctx.fillStyle = '#ffffff';
+      ctx.textAlign = 'center';
+      ctx.font = '800 42px "Plus Jakarta Sans", sans-serif';
+      ctx.fillText(currentInvoice.merchant_name || 'ARULZXD PAY', W / 2, 155);
+      ctx.font = '700 22px "Plus Jakarta Sans", sans-serif';
+      ctx.fillStyle = '#cbe7ff';
+      ctx.fillText('PEMBAYARAN QRIS OTOMATIS • BEBAS FEE', W / 2, 205);
+
+      // Invoice ID
+      ctx.fillStyle = '#64748b';
+      ctx.font = '800 20px "Plus Jakarta Sans", sans-serif';
+      ctx.fillText('INVOICE ID', W / 2, 340);
+      ctx.fillStyle = '#192f50';
+      ctx.font = '800 30px monospace';
+      ctx.fillText(currentInvoice.invoice_id || '-', W / 2, 385);
+
+      // QR Frame
+      const qrBoxSize = 640;
+      const qrBoxX = (W - qrBoxSize) / 2;
+      const qrBoxY = 435;
+      ctx.fillStyle = '#f8fbff';
+      ctx.beginPath();
+      ctx.roundRect(qrBoxX, qrBoxY, qrBoxSize, qrBoxSize, 32);
+      ctx.fill();
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = '#cbdcf2';
+      ctx.stroke();
+
+      ctx.imageSmoothingEnabled = false;
+      ctx.drawImage(qrCanvas, qrBoxX + 45, qrBoxY + 45, qrBoxSize - 90, qrBoxSize - 90);
+      ctx.imageSmoothingEnabled = true;
+
+      // Total Box
+      ctx.fillStyle = '#eef7ff';
+      ctx.beginPath();
+      ctx.roundRect(120, 1130, W - 240, 210, 28);
+      ctx.fill();
+      ctx.strokeStyle = '#c4daf5';
+      ctx.stroke();
+
+      ctx.fillStyle = '#405671';
+      ctx.font = '800 24px "Plus Jakarta Sans", sans-serif';
+      ctx.fillText('TOTAL PEMBAYARAN', W / 2, 1190);
+
+      ctx.fillStyle = '#0b6e66';
+      ctx.font = '900 58px "Plus Jakarta Sans", sans-serif';
+      ctx.fillText(formatRp(currentInvoice.total_amount), W / 2, 1265);
+
+      ctx.fillStyle = '#64748b';
+      ctx.font = '700 20px "Plus Jakarta Sans", sans-serif';
+      ctx.fillText(`Berlaku sampai: ${new Date(currentInvoice.expired_at).toLocaleString('id-ID')} WIB`, W / 2, 1312);
+
+      // Footer
+      ctx.fillStyle = '#64748b';
+      ctx.font = '700 22px "Plus Jakarta Sans", sans-serif';
+      ctx.fillText('Mendukung GoPay, DANA, OVO, ShopeePay, LinkAja, SeaBank, BCA, BRI, Mandiri, BNI', W / 2, 1430);
+      ctx.fillStyle = '#2563eb';
+      ctx.font = '800 22px monospace';
+      ctx.fillText(window.location.origin, W / 2, 1510);
+
+      canvas.toBlob((blob) => {
+        if (!blob) return;
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `QRIS-${currentInvoice.invoice_id || 'ARULZXD'}.png`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1200);
+      }, 'image/png');
+    }
+
+    function updateStatusPill(isConnected, merchantName = '') {
+      const dot = document.getElementById('merchantStatusDot');
+      const txt = document.getElementById('merchantStatusText');
+      if (isConnected) {
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-500';
+        txt.textContent = `Terhubung · ${merchantName}`;
+      } else {
+        dot.className = 'w-2 h-2 rounded-full bg-amber-500';
+        txt.textContent = 'Belum Terhubung';
       }
     }
 
-    function close() {
-      if (!isOpen) return;
-      isOpen = false;
-      shell.classList.remove('is-open');
-      menu.hidden = true;
-      backdrop.hidden = true; document.body.classList.remove('axp-select-open');
-      trigger.setAttribute('aria-expanded', 'false');
+    function updateInvoiceStatusUi(status) {
+      const badge = document.getElementById('resStatusBadge');
+      const actions = document.getElementById('invoiceActionButtons');
+      const upper = String(status || 'pending').toUpperCase();
+      badge.textContent = upper;
+
+      if (upper === 'PAID') {
+        badge.className = 'inline-block mt-1 px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200 font-cyber font-extrabold text-xs uppercase';
+        actions.classList.add('hidden');
+        stopAutoPoll();
+      } else if (upper === 'CANCELLED' || upper === 'EXPIRED') {
+        badge.className = 'inline-block mt-1 px-3 py-1 rounded-full bg-rose-100 text-rose-700 border border-rose-200 font-cyber font-extrabold text-xs uppercase';
+        actions.classList.add('hidden');
+        stopAutoPoll();
+      } else {
+        badge.className = 'inline-block mt-1 px-3 py-1 rounded-full bg-amber-100 text-amber-800 border border-amber-200 font-cyber font-extrabold text-xs uppercase';
+        actions.classList.remove('hidden');
+      }
     }
 
-    function cleanup() {
-      close();
-      menu.remove(); backdrop.remove();
-      activeInstances.delete(instance);
+    function renderInvoiceResult(data) {
+      currentInvoice = data;
+      const card = document.getElementById('invoiceResult');
+      card.classList.remove('hidden');
+
+      document.getElementById('resInvoiceId').textContent = data.invoice_id || '-';
+      document.getElementById('resExpiryText').textContent =
+        'Berlaku s/d: ' + new Date(data.expired_at).toLocaleString('id-ID', {
+          day: '2-digit', month: 'short', year: 'numeric',
+          hour: '2-digit', minute: '2-digit', second: '2-digit'
+        }) + ' WIB';
+
+      document.getElementById('resMerchantName').textContent =
+        (data.merchant_name || merchantInfo?.merchantName || 'ARULZXD PAY').toUpperCase();
+
+      const baseAmt = Number(data.amount || 0);
+      const totalAmt = Number(data.total_amount || baseAmt);
+      const uniqueAmt = Number(data.unique_code || 0);
+      const feeAmt = Number(data.fee_amount || 0);
+
+      document.getElementById('resFeeBadge').textContent =
+        feeAmt > 0 ? `FEE ${formatRp(feeAmt)}` : 'BEBAS FEE • RP 0';
+      document.getElementById('resAmountBreakdown').textContent =
+        `Nominal: ${formatRp(baseAmt)}${uniqueAmt > 0 ? ` + Unik Rp ${uniqueAmt}` : ''} • Fee: ${formatRp(feeAmt)}`;
+      document.getElementById('resTotalAmount').textContent = formatRp(totalAmt);
+      document.getElementById('qrisString').value = data.qris_string || '';
+
+      renderCrispQris(document.getElementById('resQrContainer'), data.qris_string, 230);
+      updateInvoiceStatusUi(data.status || 'pending');
+      card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     }
 
-    function buildOptionButton(opt, flatIndex) {
-      const item = document.createElement('button');
-      item.type = 'button';
-      item.className = 'neo-select-option';
-      item.textContent = opt.textContent.trim();
-      item.disabled = opt.disabled || opt.parentElement?.disabled;
-      item.setAttribute('role', 'option');
-      item.setAttribute('aria-selected', String(opt.selected));
-      item.addEventListener('click', (e) => {
-        e.stopPropagation();
-        if (item.disabled) return;
-        select.selectedIndex = flatIndex;
-        select.dispatchEvent(new Event('change', { bubbles: true }));
-        refresh();
-        close();
-        trigger.focus();
+    async function checkInvoiceStatus(manual = false) {
+      if (!currentInvoice?.invoice_id) return;
+      const btn = document.getElementById('btnCheckInvoiceStatus');
+      if (manual && btn) {
+        btn.disabled = true;
+        btn.textContent = 'Memeriksa mutasi...';
+      }
+
+      try {
+        const res = await fetch(`/api/dashboard/transactions/${encodeURIComponent(currentInvoice.invoice_id)}/check`, {
+          method: 'POST'
+        });
+        const json = await res.json();
+        if (json.status && json.transaction) {
+          currentInvoice.status = json.transaction.status;
+          updateInvoiceStatusUi(json.transaction.status);
+          if (json.transaction.status === 'paid') {
+            Swal.fire({
+              icon: 'success',
+              title: 'Pembayaran Lunas!',
+              text: `Invoice ${currentInvoice.invoice_id} telah dibayar.`
+            });
+          } else if (manual) {
+            toast('info', json.message || 'Status masih PENDING');
+          }
+        }
+      } catch {
+        if (manual) toast('error', 'Gagal memeriksa status');
+      } finally {
+        if (manual && btn) {
+          btn.disabled = false;
+          btn.textContent = '↻ Cek Status Pembayaran';
+        }
+      }
+    }
+
+    function startAutoPoll() {
+      stopAutoPoll();
+      statusPollInterval = setInterval(() => {
+        if (currentInvoice?.status === 'pending') {
+          checkInvoiceStatus(false);
+        } else {
+          stopAutoPoll();
+        }
+      }, 6000);
+    }
+
+    function stopAutoPoll() {
+      if (statusPollInterval) {
+        clearInterval(statusPollInterval);
+        statusPollInterval = null;
+      }
+    }
+
+    // Load status koneksi merchant
+    fetch('/api/dashboard/me')
+      .then((r) => {
+        if (r.status === 401) {
+          location.href = '/login';
+          return null;
+        }
+        return r.json();
+      })
+      .then((d) => {
+        if (!d) return;
+        document.getElementById('loadingState').classList.add('hidden');
+        const g = d.user?.gopayMerchant || {};
+        apiKey = d.user?.apiKey || '';
+        merchantInfo = g;
+
+        if (g.isConnected) {
+          updateStatusPill(true, g.merchantName || 'GoBiz Merchant');
+          document.getElementById('connectedMerchantName').textContent = g.merchantName || 'GoPay Merchant';
+          document.getElementById('connectedMerchantPhone').textContent = `${g.phoneNumber || '-'} · ID: ${g.merchantId || '-'}`;
+          document.getElementById('connectedWorkspace').classList.remove('hidden');
+        } else {
+          updateStatusPill(false);
+          document.getElementById('disconnectedState').classList.remove('hidden');
+        }
+      })
+      .catch(() => {
+        document.getElementById('loadingState').classList.add('hidden');
+        updateStatusPill(false);
+        document.getElementById('disconnectedState').classList.remove('hidden');
       });
-      return item;
-    }
 
-    function refresh() {
-      const selectedOpt = select.selectedOptions[0];
-      label.textContent = selectedOpt?.textContent?.trim() || select.getAttribute('placeholder') || 'Pilih opsi';
-      menu.replaceChildren();
+    // Preset chip masa berlaku / kadaluarsa
+    const expiryInput = document.getElementById('expiryMinutes');
+    document.querySelectorAll('.expiry-chip').forEach((chip) => {
+      chip.addEventListener('click', () => {
+        document.querySelectorAll('.expiry-chip').forEach((c) => c.classList.remove('active'));
+        chip.classList.add('active');
+        expiryInput.value = chip.dataset.min;
+      });
+    });
 
-      let flatIndex = 0;
-      Array.from(select.children).forEach((child) => {
-        if (child.tagName === 'OPTGROUP') {
-          const grp = document.createElement('div');
-          grp.className = 'neo-select-group-label';
-          grp.textContent = child.label || '';
-          menu.appendChild(grp);
-          Array.from(child.children).forEach((opt) => {
-            if (opt.tagName === 'OPTION') {
-              menu.appendChild(buildOptionButton(opt, flatIndex++));
-            }
+    expiryInput?.addEventListener('input', () => {
+      const val = String(expiryInput.value);
+      document.querySelectorAll('.expiry-chip').forEach((c) => {
+        c.classList.toggle('active', c.dataset.min === val);
+      });
+    });
+
+    // Submit form pembuatan QRIS
+    document.getElementById('invoiceForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById('btnGenerateQris');
+      const expiryMinutes = Math.max(1, Math.min(1440, Math.round(Number(expiryInput.value) || 15)));
+      btn.disabled = true;
+      btn.textContent = 'Membuat QRIS Dinamis...';
+
+      try {
+        const r = await fetch('/api/v1/qris/create', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-API-Key': apiKey
+          },
+          body: JSON.stringify({
+            amount: Number(document.getElementById('amount').value),
+            reference_id: document.getElementById('reference').value.trim(),
+            expiry_minutes: expiryMinutes,
+            unique_code: true
+          })
+        });
+        const d = await r.json();
+        if (!r.ok || !d.status) throw new Error(d.message || 'Invoice gagal dibuat.');
+
+        renderInvoiceResult(d);
+        startAutoPoll();
+        toast('success', 'Invoice QRIS berhasil dibuat!');
+      } catch (err) {
+        Swal.fire({ icon: 'error', title: 'Gagal Membuat QRIS', text: err.message });
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '⚡ Buat Invoice QRIS Dinamis';
+      }
+    });
+
+    document.getElementById('btnCopyTotal').addEventListener('click', () => {
+      if (!currentInvoice) return;
+      navigator.clipboard.writeText(String(currentInvoice.total_amount || currentInvoice.amount || 0));
+      toast('success', 'Total nominal disalin!');
+    });
+
+    document.getElementById('copyQris').addEventListener('click', () => {
+      const val = document.getElementById('qrisString').value;
+      if (!val) return;
+      navigator.clipboard.writeText(val);
+      toast('success', 'QRIS String EMVCo disalin!');
+    });
+
+    document.getElementById('btnDownloadQris').addEventListener('click', downloadAuroraQrisPosterPng);
+    document.getElementById('btnCheckInvoiceStatus').addEventListener('click', () => checkInvoiceStatus(true));
+
+    document.getElementById('btnCancelInvoice').addEventListener('click', async () => {
+      if (!currentInvoice?.invoice_id) return;
+      const confirm = await Swal.fire({
+        icon: 'warning',
+        title: 'Batalkan Transaksi?',
+        text: `Invoice ${currentInvoice.invoice_id} akan dibatalkan dan tidak dapat dibayar lagi.`,
+        showCancelButton: true,
+        confirmButtonText: 'Ya, Batalkan',
+        cancelButtonText: 'Kembali'
+      });
+      if (!confirm.isConfirmed) return;
+
+      const btn = document.getElementById('btnCancelInvoice');
+      btn.disabled = true;
+      try {
+        const res = await fetch(`/api/transactions/${encodeURIComponent(currentInvoice.invoice_id)}/cancel`, {
+          method: 'POST'
+        });
+        const json = await res.json();
+        if (!res.ok || !json.status) throw new Error(json.message || 'Gagal membatalkan transaksi.');
+        currentInvoice.status = 'cancelled';
+        updateInvoiceStatusUi('cancelled');
+        toast('success', 'Transaksi dibatalkan');
+      } catch (err) {
+        Swal.fire({ icon: 'error', title: 'Gagal', text: err.message });
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    document.getElementById('btnCloseInvoiceCard').addEventListener('click', () => {
+      stopAutoPoll();
+      document.getElementById('invoiceResult').classList.add('hidden');
+    });
+  </script>
+
+  <!-- CUSTOM SELECT & NAVIGATION & TRANSLATE & LIVE CHAT (IDENTIK DASHBOARD) -->
+  <script id="arulzxd-custom-select">
+    (() => {
+      const activeInstances = new Set();
+      function closeAll(except = null) {
+        activeInstances.forEach((inst) => { if (inst !== except) inst.close(); });
+      }
+      function enhance(select) {
+        if (!select || select.dataset.neoEnhanced === '1' || select.multiple || select.size > 1) return;
+        select.dataset.neoEnhanced = '1';
+
+        const shell = document.createElement('div');
+        shell.className = 'neo-select-shell';
+        select.parentNode.insertBefore(shell, select);
+        shell.appendChild(select);
+        select.classList.add('neo-select-native');
+
+        const trigger = document.createElement('button');
+        trigger.type = 'button';
+        trigger.className = 'neo-select-trigger';
+        trigger.setAttribute('aria-haspopup', 'listbox');
+        trigger.setAttribute('aria-expanded', 'false');
+
+        const label = document.createElement('span');
+        label.className = 'neo-select-trigger-label';
+        const arrow = document.createElement('span');
+        arrow.className = 'neo-select-trigger-arrow';
+        arrow.textContent = '▾';
+        trigger.append(label, arrow);
+
+        const menu = document.createElement('div');
+        menu.className = 'neo-select-portal-menu';
+        menu.hidden = true;
+        menu.setAttribute('role', 'listbox');
+
+        const backdrop = document.createElement('div');
+        backdrop.className = 'axp-select-backdrop';
+        backdrop.hidden = true;
+        backdrop.addEventListener('click', () => close());
+        document.body.appendChild(backdrop);
+        document.body.appendChild(menu);
+        shell.appendChild(trigger);
+
+        let isOpen = false;
+        function open() {
+          if (select.disabled || isOpen) return;
+          closeAll(instance);
+          isOpen = true;
+          menu.hidden = false;
+          backdrop.hidden = false;
+          menu.style.left = '0px';
+          menu.style.right = '0px';
+          menu.style.bottom = '0px';
+          menu.style.width = '100vw';
+          trigger.setAttribute('aria-expanded', 'true');
+        }
+        function close() {
+          if (!isOpen) return;
+          isOpen = false;
+          menu.hidden = true;
+          backdrop.hidden = true;
+          trigger.setAttribute('aria-expanded', 'false');
+        }
+        function refresh() {
+          const selectedOpt = select.selectedOptions[0];
+          label.textContent = selectedOpt?.textContent?.trim() || 'Pilih bahasa';
+          menu.replaceChildren();
+          Array.from(select.options).forEach((opt, idx) => {
+            if (opt.hidden) return;
+            const item = document.createElement('button');
+            item.type = 'button';
+            item.className = 'neo-select-option';
+            item.textContent = opt.textContent.trim();
+            item.setAttribute('aria-selected', String(opt.selected));
+            item.addEventListener('click', (e) => {
+              e.stopPropagation();
+              select.selectedIndex = idx;
+              select.dispatchEvent(new Event('change', { bubbles: true }));
+              refresh();
+              close();
+            });
+            menu.appendChild(item);
           });
-        } else if (child.tagName === 'OPTION') {
-          menu.appendChild(buildOptionButton(child, flatIndex++));
+        }
+        trigger.addEventListener('click', (e) => {
+          e.stopPropagation();
+          isOpen ? close() : open();
+        });
+        select.addEventListener('change', refresh);
+        new MutationObserver(refresh).observe(select, { childList: true, subtree: true, attributes: true });
+        const instance = { close };
+        activeInstances.add(instance);
+        refresh();
+      }
+      document.querySelectorAll('select').forEach(enhance);
+      new MutationObserver((records) => {
+        records.forEach((r) => r.addedNodes.forEach((n) => {
+          if (n.nodeType !== 1) return;
+          if (n.matches?.('select')) enhance(n);
+          n.querySelectorAll?.('select').forEach(enhance);
+        }));
+      }).observe(document.documentElement, { childList: true, subtree: true });
+    })();
+  </script>
+
+  <script id="axp-inline-navigation">
+    (() => {
+      const body = document.body;
+      const toggle = document.getElementById('axpMenuToggle');
+      const drawer = document.getElementById('axpRightDrawer');
+      const closeButton = document.getElementById('axpDrawerClose');
+      const scrim = document.getElementById('axpDrawerScrim');
+      if (!toggle || !drawer || !closeButton || !scrim) return;
+
+      const openDrawer = () => {
+        body.classList.add('axp-sidebar-open');
+        toggle.setAttribute('aria-expanded', 'true');
+        drawer.setAttribute('aria-hidden', 'false');
+        document.documentElement.classList.add('axp-menu-lock');
+      };
+      const closeDrawer = () => {
+        body.classList.remove('axp-sidebar-open');
+        toggle.setAttribute('aria-expanded', 'false');
+        drawer.setAttribute('aria-hidden', 'true');
+        document.documentElement.classList.remove('axp-menu-lock');
+      };
+      toggle.addEventListener('click', openDrawer);
+      closeButton.addEventListener('click', closeDrawer);
+      scrim.addEventListener('click', closeDrawer);
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && body.classList.contains('axp-sidebar-open')) closeDrawer();
+      });
+
+      const currentPath = (location.pathname.replace(/\/$/, '') || '/').toLowerCase();
+      drawer.querySelectorAll('[data-route]').forEach((link) => {
+        if (link.getAttribute('data-route') === currentPath) {
+          link.classList.add('is-active');
+          link.setAttribute('aria-current', 'page');
         }
       });
 
-      trigger.disabled = select.disabled;
-      if (select.disabled) close();
-      if (isOpen) positionMenu();
-    }
+      document.querySelectorAll('.gp-year').forEach((el) => { el.textContent = String(new Date().getFullYear()); });
 
-    trigger.addEventListener('click', (e) => {
-      e.stopPropagation();
-      if (isOpen) close();
-      else open();
-    });
+      const hasTranslatePreference = document.cookie.split(';').some((p) => p.trim().startsWith('googtrans='));
+      if (!hasTranslatePreference) document.cookie = 'googtrans=/id/id; path=/; SameSite=Lax';
 
-    select.addEventListener('change', refresh);
-    new MutationObserver(refresh).observe(select, { childList: true, subtree: true, attributes: true });
+      window.axpGoogleTranslateInit = () => {
+        if (!window.google?.translate?.TranslateElement) return;
+        const host = document.getElementById('google_translate_element');
+        if (!host || host.dataset.ready === '1') return;
+        host.dataset.ready = '1';
+        host.innerHTML = '';
+        new google.translate.TranslateElement({ pageLanguage: 'id', autoDisplay: false }, 'google_translate_element');
+      };
+      const s = document.createElement('script');
+      s.src = 'https://translate.google.com/translate_a/element.js?cb=axpGoogleTranslateInit';
+      s.async = true;
+      document.head.appendChild(s);
+    })();
+  </script>
 
-    trigger.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') {
-        close();
-      } else if (e.key === 'ArrowDown' || e.key === 'Enter' || e.key === ' ') {
-        if (!isOpen) {
-          e.preventDefault();
-          open();
-          menu.querySelector('.neo-select-option:not(:disabled)')?.focus();
+  <script id="neo-language-search">
+    (() => {
+      const meta = {
+        '': ['🇮🇩', 'Indonesia', 'ID'], id: ['🇮🇩', 'Indonesia', 'ID'], en: ['🇺🇸', 'English', 'US'],
+        ar: ['🇸🇦', 'العربية', 'SA'], zh: ['🇨🇳', '中文', 'CN'], ja: ['🇯🇵', '日本語', 'JP'],
+        ko: ['🇰🇷', '한국어', 'KR'], ms: ['🇲🇾', 'Bahasa Melayu', 'MY'], es: ['🇪🇸', 'Español', 'ES'],
+        fr: ['🇫🇷', 'Français', 'FR'], de: ['🇩🇪', 'Deutsch', 'DE'], ru: ['🇷🇺', 'Русский', 'RU']
+      };
+      const textFor = (o) => {
+        const m = meta[(o?.value || '').toLowerCase()];
+        return m ? `${m[0]} ${m[1]} (${m[2]})` : `🌐 ${(o?.textContent || 'Bahasa').trim()} (${(o?.value || 'xx').toUpperCase()})`;
+      };
+      function init() {
+        const host = document.getElementById('google_translate_element');
+        if (!host || host.dataset.searchReady) return;
+        host.dataset.searchReady = '1';
+        const wrap = host.parentElement || host;
+        const search = document.createElement('input');
+        search.type = 'search';
+        search.className = 'axp-language-search';
+        search.placeholder = 'Cari bahasa / negara…';
+        const active = document.createElement('div');
+        active.className = 'axp-language-active';
+        active.innerHTML = '<span>🇮🇩</span><span>Bahasa aktif: <strong>Indonesia (ID)</strong></span>';
+        wrap.insertBefore(search, host);
+        wrap.insertBefore(active, host);
+
+        const attach = () => {
+          const sel = host.querySelector('select.goog-te-combo') || document.querySelector('select.goog-te-combo');
+          if (!sel || sel.dataset.axpLanguageBound) return Boolean(sel);
+          sel.dataset.axpLanguageBound = '1';
+          const update = () => {
+            const opt = sel.options[sel.selectedIndex] || sel.options[0];
+            const label = textFor(opt);
+            const m = meta[(sel.value || '').toLowerCase()] || meta[''];
+            active.innerHTML = `<span>${m[0]}</span><span>Bahasa aktif: <strong>${label}</strong></span>`;
+            const visible = sel.closest('.neo-select-shell')?.querySelector('.neo-select-trigger-label');
+            if (visible) visible.textContent = label;
+            localStorage.setItem('axp-language', sel.value || 'id');
+            document.cookie = `googtrans=/id/${sel.value || 'id'}; path=/; SameSite=Lax`;
+          };
+          sel.addEventListener('change', update);
+          search.addEventListener('input', () => {
+            const q = search.value.trim().toLocaleLowerCase();
+            [...sel.options].forEach((o) => {
+              const l = textFor(o).toLocaleLowerCase();
+              o.hidden = !!q && !l.includes(q) && !o.value.toLocaleLowerCase().includes(q);
+            });
+          });
+          update();
+          return true;
+        };
+        if (!attach()) {
+          const mo = new MutationObserver(() => { if (attach()) mo.disconnect(); });
+          mo.observe(host, { childList: true, subtree: true });
+          setTimeout(() => mo.disconnect(), 20000);
         }
       }
-    });
+      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init, { once: true });
+      else init();
+    })();
+  </script>
 
-    menu.addEventListener('keydown', (e) => {
-      const items = Array.from(menu.querySelectorAll('.neo-select-option:not(:disabled)'));
-      const currentIdx = items.indexOf(document.activeElement);
-      if (e.key === 'Escape') {
-        e.preventDefault();
-        close();
-        trigger.focus();
-      } else if (e.key === 'ArrowDown') {
-        e.preventDefault();
-        const next = items[(currentIdx + 1) % items.length];
-        next?.focus();
-      } else if (e.key === 'ArrowUp') {
-        e.preventDefault();
-        const prev = items[(currentIdx - 1 + items.length) % items.length];
-        prev?.focus();
+  <!-- LIVE CHAT CUSTOMER SERVICE (WHATSAPP STYLE IDENTIK DASHBOARD) -->
+  <script id="neo-aurora-chat">
+    (() => {
+      if (document.getElementById('axpLiveChat')) return;
+      const root = document.createElement('div');
+      root.id = 'axpLiveChat';
+      root.innerHTML = `
+        <div id="axpChatPanel" aria-label="Live Chat Customer Service">
+          <div class="axp-chat-head">
+            <span>✦ Live Chat Service</span>
+            <button id="axpChatClose" type="button" aria-label="Tutup chat">×</button>
+          </div>
+          <div class="axp-chat-body" id="axpChatMessages">
+            <p style="color:#64748b;font-size:13px">Halo! Ada yang bisa kami bantu?</p>
+          </div>
+          <div class="axp-chat-quick" id="axpChatQuick">
+            <button type="button">Tanya Paket Kuota API</button>
+            <button type="button">Kendala Koneksi GoBiz</button>
+            <button type="button">Cara Setup Webhook</button>
+            <button type="button">Hubungi Admin</button>
+          </div>
+          <div id="axpChatPreview"></div>
+          <div class="axp-chat-compose">
+            <div class="axp-wa-input-pill">
+              <input id="axpChatText" type="text" placeholder="Ketik pesan..." maxlength="4000" />
+              <label class="axp-wa-attach-btn" title="Kirim foto">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"></path>
+                </svg>
+                <input id="axpChatFile" type="file" accept="image/png,image/jpeg,image/webp" hidden />
+              </label>
+            </div>
+            <button id="axpChatSend" type="button" class="axp-wa-send-btn" aria-label="Kirim pesan" title="Kirim">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="22" y1="2" x2="11" y2="13"></line>
+                <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+              </svg>
+            </button>
+          </div>
+        </div>
+        <button id="axpChatToggle" type="button">✦ Live Chat Service</button>
+      `;
+      document.body.appendChild(root);
+
+      const panel = root.querySelector('#axpChatPanel');
+      const body = root.querySelector('#axpChatMessages');
+      const input = root.querySelector('#axpChatText');
+      const file = root.querySelector('#axpChatFile');
+      const preview = root.querySelector('#axpChatPreview');
+      let picked = null, last = '';
+
+      const fmt = (d) => new Intl.DateTimeFormat('id-ID', {
+        day: '2-digit', month: 'short', year: 'numeric',
+        hour: '2-digit', minute: '2-digit', second: '2-digit',
+        hour12: false, timeZone: 'Asia/Jakarta'
+      }).format(new Date(d)) + ' WIB';
+
+      const esc = (s) => String(s || '').replace(/[&<>"']/g, (c) => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[c]));
+
+      async function load() {
+        try {
+          const r = await fetch('/api/chat', { credentials: 'same-origin' });
+          if (r.status === 401) {
+            body.innerHTML = '<p style="font-size:13px">Silakan <a href="/login" style="color:#2563eb;font-weight:700">login</a> untuk menghubungi CS.</p>';
+            return;
+          }
+          const j = await r.json();
+          const msgs = j.messages || [];
+          const sig = msgs.map((m) => m._id).join(',');
+          if (sig === last) return;
+          last = sig;
+          body.innerHTML = msgs.map((m) => `
+            <div class="axp-chat-msg ${m.senderRole === 'user' ? 'mine' : ''}">
+              ${m.imageUrl ? `<img src="${m.imageUrl}" alt="Foto pesan">` : ''}
+              ${esc(m.text)}
+              <small>${m.senderRole === 'admin' ? 'Customer Service' : 'Anda'} · ${fmt(m.createdAt)}</small>
+            </div>
+          `).join('') || '<p style="color:#64748b;font-size:13px">Mulai percakapan dengan memilih pertanyaan atau mengetik pesan.</p>';
+          body.scrollTop = body.scrollHeight;
+        } catch {}
       }
-    });
 
-    const instance = { shell, menu, close, positionMenu };
-    activeInstances.add(instance);
-    refresh();
-  }
-
-  document.addEventListener('click', (e) => {
-    activeInstances.forEach((inst) => {
-      if (!inst.shell.contains(e.target) && !inst.menu.contains(e.target)) {
-        inst.close();
+      async function send() {
+        if (!input.value.trim() && !picked) return;
+        const fd = new FormData();
+        fd.append('text', input.value);
+        if (picked) fd.append('image', picked);
+        const b = root.querySelector('#axpChatSend');
+        b.disabled = true;
+        try {
+          const r = await fetch('/api/chat/messages', { method: 'POST', body: fd, credentials: 'same-origin' });
+          const j = await r.json();
+          if (!r.ok) throw Error(j.message || 'Pesan gagal dikirim');
+          input.value = '';
+          picked = null;
+          file.value = '';
+          preview.innerHTML = '';
+          last = '';
+          await load();
+        } catch (e) {
+          alert(e.message);
+        } finally {
+          b.disabled = false;
+        }
       }
-    });
-  });
 
-  window.addEventListener('resize', () => {
-    activeInstances.forEach((inst) => inst.positionMenu());
-  });
+      root.querySelector('#axpChatToggle').onclick = () => {
+        panel.classList.toggle('open');
+        if (panel.classList.contains('open')) load();
+      };
+      root.querySelector('#axpChatClose').onclick = () => panel.classList.remove('open');
+      root.querySelector('#axpChatSend').onclick = send;
+      input.addEventListener('keydown', (e) => { if (e.key === 'Enter') send(); });
+      root.querySelector('#axpChatQuick').onclick = (e) => {
+        if (e.target.tagName === 'BUTTON') {
+          input.value = e.target.textContent;
+          send();
+        }
+      };
+      file.onchange = () => {
+        picked = file.files[0] || null;
+        preview.innerHTML = picked ? `<img src="${URL.createObjectURL(picked)}" alt="Preview foto">` : '';
+      };
+      setInterval(() => { if (panel.classList.contains('open')) load(); }, 4000);
+    })();
+  </script>
+</body>
 
-  window.addEventListener('scroll', (e) => {
-    activeInstances.forEach((inst) => {
-      if (e.target && inst.menu.contains(e.target)) return;
-      inst.positionMenu();
-    });
-  }, true);
-
-  document.querySelectorAll('select').forEach(enhance);
-  new MutationObserver((records) => {
-    records.forEach((r) => {
-      r.addedNodes.forEach((n) => {
-        if (n.nodeType !== 1) return;
-        if (n.matches?.('select')) enhance(n);
-        n.querySelectorAll?.('select').forEach(enhance);
-      });
-    });
-  }).observe(document.documentElement, { childList: true, subtree: true });
-})();
-</script>
-<script>document.querySelectorAll(".axp-year").forEach(x=>x.textContent=new Date().getFullYear())</script>
-<button class="axp-sidebar-scrim" id="axpDrawerScrim" type="button" aria-label="Tutup menu navigasi" tabindex="-1"></button>
-<aside class="axp-sidebar" id="axpRightDrawer" aria-label="Menu navigasi utama" aria-hidden="true">
-  <div class="axp-drawer-top">
-    <div class="axp-drawer-title"><span class="axp-top-mark" aria-hidden="true">A</span><span>Menu <b>ArulzXD Pay</b></span></div>
-    <button class="axp-drawer-close" id="axpDrawerClose" type="button" aria-label="Tutup menu">×</button>
-  </div>
-  <nav class="axp-drawer-nav" aria-label="Navigasi utama">
-    <a class="axp-side-link" data-route="/" href="/"><span class="axp-nav-icon">⌂</span><span>Beranda</span><span class="axp-nav-arrow">›</span></a>
-    <a class="axp-side-link" data-route="/dashboard" href="/dashboard"><span class="axp-nav-icon">▦</span><span>Project</span><span class="axp-nav-arrow">›</span></a>
-    <a class="axp-side-link" data-route="/docs" href="/docs"><span class="axp-nav-icon">⌘</span><span>Dokumentasi API</span><span class="axp-nav-arrow">›</span></a>
-    <a class="axp-side-link" data-route="/plans" href="/plans"><span class="axp-nav-icon">◇</span><span>Harga</span><span class="axp-nav-arrow">›</span></a>
-    <a class="axp-side-link" data-route="/profile" href="/profile"><span class="axp-nav-icon">◎</span><span>Profil/Akun</span><span class="axp-nav-arrow">›</span></a>
-  </nav>
-  <section class="axp-language" aria-label="Pemilih bahasa">
-    <div class="axp-language-heading"><span class="axp-nav-icon">文</span><span><b>Bahasa</b><small>Language preference</small></span></div>
-    <div id="google_translate_element"><span class="axp-translate-loading">Memuat pilihan bahasa…</span></div>
-    <p>Terjemahan tersedia untuk bahasa yang didukung Google Translate.</p>
-  </section>
-  <div class="axp-drawer-bottom"><span class="axp-online-dot"></span> ArulzXD Pay · Merchant Workspace</div>
-</aside>
-
-<footer class="gp-footer"><div class="gp-footer-inner">
- <div class="gp-footer-top"><div class="gp-footer-about"><div class="gp-footer-brand"><span class="gp-footer-mark">A</span> ArulzXD Pay</div><p>Layanan pembayaran QRIS dan pengelolaan transaksi untuk kebutuhan integrasi bisnis. Kelola koneksi merchant, invoice, dan API dalam satu workspace.</p><div class="gp-socials" aria-label="Media sosial ArulzXD Pay">
-<a href="https://www.tiktok.com/@arulzxd8" aria-label="TikTok" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.7 3c.3 2.1 1.5 3.5 3.3 3.9v3.1a8.2 8.2 0 0 1-3.3-1.1v6.3a6.2 6.2 0 1 1-6.2-6.2c.4 0 .8 0 1.2.1v3.2a3.1 3.1 0 1 0 1.9 2.9V3z"/></svg></a>
-<a href="https://www.instagram.com/arulzz.xd" aria-label="Instagram" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" class="fill"/></svg></a>
-<a href="https://t.me/arulzxd" aria-label="Telegram" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m21 4-3.2 16-6.1-4.4-3.1 3 .5-5.9L19 6.1 7.2 12.8 3 11.3z"/></svg></a>
-<a href="https://www.youtube.com/@arulzxd" aria-label="YouTube" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12s0-4-1-5-9-1-9-1-8 0-9 1-1 5-1 5 0 4 1 5 9 1 9 1 8 0 9-1 1-5 1-5z"/><path d="m10 9 5 3-5 3z"/></svg></a>
-<a href="https://wa.me/6285122629940" aria-label="WhatsApp" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 11.7a8.5 8.5 0 0 1-12.6 7.4L3 20l.9-4.7a8.5 8.5 0 1 1 16.6-3.6z"/><path d="M8.5 8.2c.3-.6.6-.6 1-.6h.4c.2 0 .4.1.5.4l.8 1.8c.1.2.1.4-.1.6l-.6.7c-.2.2-.2.4 0 .7.6 1 1.5 1.8 2.6 2.3.2.1.4.1.6-.1l.8-.9c.2-.2.4-.2.6-.1l1.7.8c.3.1.4.3.4.5 0 .4-.2 1.1-.6 1.4-.4.4-1 .6-1.6.6-1 0-2.5-.5-4.1-1.9-1.8-1.5-2.8-3.4-2.8-4.6 0-.7.3-1.2.6-1.6z"/></svg></a>
-</div></div>
- <div class="gp-footer-column"><strong>NAVIGASI</strong><a href="/dashboard">Project</a><a href="/plans">Harga</a><a href="/qris">QRIS</a><a href="/docs">Dokumentasi API</a><a href="/profile">Profil</a></div>
- <div class="gp-footer-column"><strong>INFORMASI</strong><a href="/privacy">Kebijakan Privasi</a><a href="/terms">Syarat &amp; Ketentuan</a><a href="/transactions">Riwayat Transaksi</a><a href="/payout">Payout</a></div></div>
- <div class="gp-footer-bottom"><span>© <span class="gp-year"></span> ArulzXD Pay. Hak cipta dilindungi.</span><span>Pembayaran diproses melalui koneksi merchant yang terhubung.</span></div></div></footer>
-<script id="axp-inline-navigation">
-(() => {
-  'use strict';
-  const body = document.body;
-  const toggle = document.getElementById('axpMenuToggle');
-  const drawer = document.getElementById('axpRightDrawer');
-  const closeButton = document.getElementById('axpDrawerClose');
-  const scrim = document.getElementById('axpDrawerScrim');
-  if (!toggle || !drawer || !closeButton || !scrim) return;
-
-  const openDrawer = () => {
-    body.classList.add('axp-sidebar-open');
-    toggle.setAttribute('aria-expanded', 'true');
-    drawer.setAttribute('aria-hidden', 'false');
-    scrim.setAttribute('tabindex', '0');
-    document.documentElement.classList.add('axp-menu-lock');
-    closeButton.focus({ preventScroll: true });
-  };
-  const closeDrawer = (restoreFocus = true) => {
-    body.classList.remove('axp-sidebar-open');
-    toggle.setAttribute('aria-expanded', 'false');
-    drawer.setAttribute('aria-hidden', 'true');
-    scrim.setAttribute('tabindex', '-1');
-    document.documentElement.classList.remove('axp-menu-lock');
-    if (restoreFocus) toggle.focus({ preventScroll: true });
-  };
-  toggle.addEventListener('click', openDrawer);
-  closeButton.addEventListener('click', () => closeDrawer());
-  scrim.addEventListener('click', () => closeDrawer());
-  drawer.querySelectorAll('a').forEach(a => a.addEventListener('click', () => closeDrawer(false)));
-  document.addEventListener('keydown', event => {
-    if (event.key === 'Escape' && body.classList.contains('axp-sidebar-open')) closeDrawer();
-  });
-  const currentPath = (location.pathname.replace(/\/$/, '') || '/').toLowerCase();
-  drawer.querySelectorAll('[data-route]').forEach(link => {
-    const route = link.getAttribute('data-route');
-    if (route === currentPath || (route === '/dashboard' && currentPath === '/dashboard')) {
-      link.classList.add('is-active');
-      link.setAttribute('aria-current', 'page');
-    }
-  });
-  document.querySelectorAll('.gp-year').forEach(el => el.textContent = String(new Date().getFullYear()));
-
-  // Indonesia is the default only when no translation preference has been saved.
-  const hasTranslatePreference = document.cookie.split(';').some(part => part.trim().startsWith('googtrans='));
-  if (!hasTranslatePreference) document.cookie = 'googtrans=/id/id; path=/; SameSite=Lax';
-
-  window.axpGoogleTranslateInit = () => {
-    if (!window.google || !google.translate || !google.translate.TranslateElement) return;
-    const host = document.getElementById('google_translate_element');
-    if (!host || host.dataset.ready === '1') return;
-    host.dataset.ready = '1';
-    host.innerHTML = '';
-    new google.translate.TranslateElement({ pageLanguage: 'id', autoDisplay: false }, 'google_translate_element');
-  };
-  const translateScript = document.createElement('script');
-  translateScript.src = 'https://translate.google.com/translate_a/element.js?cb=axpGoogleTranslateInit';
-  translateScript.async = true;
-  translateScript.onerror = () => {
-    const host = document.getElementById('google_translate_element');
-    if (host) host.innerHTML = '<span class="axp-translate-loading">Pemilih bahasa tidak dapat dimuat. Periksa koneksi internet.</span>';
-  };
-  document.head.appendChild(translateScript);
-})();
-</script>
-</body></html>
+</html>
