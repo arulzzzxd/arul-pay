@@ -14,10 +14,11 @@ import sharp from 'sharp';
 import jsQR from 'jsqr';
 import QRCode from 'qrcode';
 import nodemailer from 'nodemailer';
+import os from 'node:os';
 
 import { config, PLANS } from '../lib/config.js';
 import { connectDB } from '../lib/db.js';
-import { User, PlanOrder, Transaction, ApiLog } from '../lib/models.js';
+import { User, PlanOrder, Transaction, ApiLog, ChatSession } from '../lib/models.js';
 import {
     gobizRequestOtp,
     gobizVerifyOtp,
@@ -231,7 +232,7 @@ function sanitizeReturnTo(rawUrl, fallback = '/dashboard') {
     return trimmed;
 }
 
-app.use(express.json({ limit: '256kb' }));
+app.use(express.json({ limit: '256kb', verify: (req, _res, buffer) => { req.rawBody = Buffer.from(buffer); } }));
 app.use(express.urlencoded({ extended: true, limit: '64kb', parameterLimit: 100 }));
 app.use(cookieParser());
 const authLimiter = rateLimit({ windowMs: 15 * 60 * 1000, limit: 20, standardHeaders: true, legacyHeaders: false, message: { status: false, message: 'Terlalu banyak percobaan. Coba lagi 15 menit.' } });
@@ -239,8 +240,11 @@ const uploadLimiter = rateLimit({ windowMs: 10 * 60 * 1000, limit: 8, standardHe
 const apiLimiter = rateLimit({ windowMs: 60 * 1000, limit: 120, standardHeaders: true, legacyHeaders: false });
 app.use('/api/v1', apiLimiter);
 app.use('/api/merchant', authLimiter);
-app.use(['/api/auth/login', '/api/auth/register'], authLimiter);
-app.use(express.static(publicDir));
+app.use(['/api/auth/login', '/api/auth/register', '/api/auth/forgot-password'], authLimiter);
+app.use((req, res, next) => {
+    if (req.path === '/admin.html') return res.status(404).end();
+    return express.static(publicDir)(req, res, next);
+});
 app.use((req, res, next) => {
     if (!['POST', 'PUT', 'PATCH', 'DELETE'].includes(req.method)) return next();
     if (req.path.startsWith('/api/v1/')) return next();
@@ -522,9 +526,337 @@ async function verifySingleTransaction(user, trx) {
     return trx;
 }
 
+
 /* =========================================================================
-   1. AUTH ROUTES & SESSION CHECK
+   LIVE CHAT CUSTOMER SERVICE
    ========================================================================= */
+async function requireAdmin(req, res, next) {
+    await requireUser(req, res, async (err) => {
+        if (err) return next(err);
+        if (req.user?.role !== 'admin') return res.status(403).json({ status: false, message: 'Akses admin diperlukan.' });
+        next();
+    });
+}
+function chatPublic(session) {
+    return { id: session._id, userName: session.userName, userEmail: session.userEmail,
+        status: session.status, lastMessageAt: session.lastMessageAt, unreadAdmin: session.unreadAdmin,
+        unreadUser: session.unreadUser, messages: session.messages };
+}
+async function saveChatMessage(user, role, text, imageUrl = '') {
+    const cleanText = String(text || '').trim();
+    if (!cleanText && !imageUrl) throw new Error('Pesan teks atau foto wajib diisi.');
+    if (cleanText.length > 4000) throw new Error('Pesan maksimal 4.000 karakter.');
+    let session = await ChatSession.findOne({ userId: user._id });
+    if (!session) session = new ChatSession({ userId: user._id, userName: user.name, userEmail: user.email });
+    session.userName = user.name; session.userEmail = user.email;
+    session.messages.push({ senderRole: role, text: cleanText, imageUrl });
+    session.lastMessageAt = new Date();
+    if (role === 'user') session.unreadAdmin += 1;
+    else session.unreadUser += 1;
+    session.status = 'open';
+    await session.save();
+    return session;
+}
+async function compressedChatImage(req) {
+    if (!req.file) return '';
+    const output = await sharp(req.file.buffer).rotate().resize({ width: 1280, height: 1280, fit: 'inside', withoutEnlargement: true })
+        .jpeg({ quality: 76, mozjpeg: true }).toBuffer();
+    if (output.length > 900 * 1024) throw new Error('Foto terlalu besar setelah kompresi.');
+    return `data:image/jpeg;base64,${output.toString('base64')}`;
+}
+app.get('/api/chat', requireUser, async (req, res) => {
+    const session = await ChatSession.findOne({ userId: req.user._id });
+    if (!session) return res.json({ status: true, session: null, messages: [] });
+    session.unreadUser = 0; await session.save();
+    res.json({ status: true, session: chatPublic(session), messages: session.messages });
+});
+app.post('/api/chat/messages', requireUser, uploadLimiter, imageUpload.single('image'), async (req, res) => {
+    try {
+        const imageUrl = await compressedChatImage(req);
+        const session = await saveChatMessage(req.user, 'user', req.body.text, imageUrl);
+        res.json({ status: true, session: chatPublic(session) });
+    } catch (err) { res.status(400).json({ status: false, message: err.message }); }
+});
+app.get('/api/admin/chat/sessions', requireAdmin, async (_req, res) => {
+    const sessions = await ChatSession.find({}).sort({ lastMessageAt: -1 }).select('-messages').lean();
+    res.json({ status: true, sessions });
+});
+app.get('/api/admin/chat/:userId', requireAdmin, async (req, res) => {
+    const session = await ChatSession.findOne({ userId: req.params.userId });
+    if (!session) return res.status(404).json({ status: false, message: 'Percakapan tidak ditemukan.' });
+    session.unreadAdmin = 0; await session.save();
+    res.json({ status: true, session: chatPublic(session) });
+});
+app.post('/api/admin/chat/:userId/messages', requireAdmin, uploadLimiter, imageUpload.single('image'), async (req, res) => {
+    try {
+        const user = await User.findById(req.params.userId);
+        if (!user) return res.status(404).json({ status: false, message: 'User tidak ditemukan.' });
+        const imageUrl = await compressedChatImage(req);
+        const session = await saveChatMessage(user, 'admin', req.body.text, imageUrl);
+        res.json({ status: true, session: chatPublic(session) });
+    } catch (err) { res.status(400).json({ status: false, message: err.message }); }
+});
+app.get('/admin', requireAdmin, (_req, res) => res.sendFile(path.join(publicDir, 'admin.html')));
+
+/* =========================================================================
+   1. AUTH ROUTES, OTP 6-DIGIT AURORA EMAIL, COOLDOWN 1 MENIT & ANTI-SPAM
+   ========================================================================= */
+const otpChallengeStore = new Map();
+const otpSpamTracker = new Map();
+
+const OTP_RESEND_COOLDOWN_MS = 60 * 1000; // Jeda kirim ulang 1 menit (60 detik)
+const OTP_EXPIRY_MS = 10 * 60 * 1000; // Kode berlaku 10 menit
+const OTP_MAX_ATTEMPTS = 5; // Maksimal salah input kode OTP sebelum dikunci
+const SPAM_WINDOW_MS = 15 * 60 * 1000; // Jendela deteksi spam 15 menit
+const SPAM_MAX_REQUESTS = 5; // Maksimal 5x permintaan OTP per 15 menit
+const SPAM_BLOCK_MS = 30 * 60 * 1000; // Blokir spam selama 30 menit
+
+function escapeHtmlEmail(str) {
+    return String(str || '').replace(/[&<>"']/g, (c) => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;'
+    }[c]));
+}
+
+function getClientIp(req) {
+    const fwd = String(req.headers['x-forwarded-for'] || '').split(',')[0].trim();
+    return fwd || req.ip || 'unknown';
+}
+
+function checkAndRecordOtpSpam(email, ip, purpose) {
+    const now = Date.now();
+    const keys = [`email:${purpose}:${email}`, `ip:${ip}`];
+
+    for (const key of keys) {
+        const entry = otpSpamTracker.get(key);
+        if (entry?.blockedUntil && entry.blockedUntil > now) {
+            const waitMinutes = Math.ceil((entry.blockedUntil - now) / 60000);
+            throw Object.assign(
+                new Error(`Aktivitas spam terdeteksi. Permintaan OTP diblokir sementara selama ${waitMinutes} menit.`),
+                { statusCode: 429, isSpam: true }
+            );
+        }
+    }
+
+    const challengeKey = `${purpose}:${email}`;
+    const existingChallenge = otpChallengeStore.get(challengeKey);
+    if (existingChallenge && existingChallenge.resendAvailableAt > now) {
+        const retryAfter = Math.ceil((existingChallenge.resendAvailableAt - now) / 1000);
+        throw Object.assign(
+            new Error(`Tunggu ${retryAfter} detik sebelum meminta kode OTP baru.`),
+            { statusCode: 429, retryAfter }
+        );
+    }
+
+    for (const key of keys) {
+        const entry = otpSpamTracker.get(key) || { timestamps: [], blockedUntil: 0 };
+        entry.timestamps = entry.timestamps.filter((ts) => now - ts < SPAM_WINDOW_MS);
+        entry.timestamps.push(now);
+
+        const limit = key.startsWith('ip:') ? SPAM_MAX_REQUESTS * 2 : SPAM_MAX_REQUESTS;
+        if (entry.timestamps.length > limit) {
+            entry.blockedUntil = now + SPAM_BLOCK_MS;
+            otpSpamTracker.set(key, entry);
+            throw Object.assign(
+                new Error('Terlalu banyak permintaan kode OTP beruntun (terdeteksi spam). Coba lagi dalam 30 menit.'),
+                { statusCode: 429, isSpam: true }
+            );
+        }
+        otpSpamTracker.set(key, entry);
+    }
+}
+
+function buildAuroraOtpEmailHtml({ recipientName, otpCode, purposeLabel, headline, description }) {
+    const safeName = escapeHtmlEmail(recipientName || 'Merchant');
+    const digits = String(otpCode).split('');
+
+    const digitBoxes = digits.map((d) => `
+        <td style="padding:0 4px;">
+            <div style="width:44px;height:54px;line-height:54px;text-align:center;font-family:'JetBrains Mono',Consolas,monospace;font-size:26px;font-weight:900;color:#14223f;background:linear-gradient(145deg,#ffffff,#eef6ff);border:1.5px solid #93b4e8;border-radius:14px;box-shadow:0 6px 16px rgba(46,73,119,0.10);">
+                ${escapeHtmlEmail(d)}
+            </div>
+        </td>
+    `).join('');
+
+    return `<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Kode Verifikasi OTP — ArulzXD Pay</title>
+</head>
+<body style="margin:0;padding:24px 12px;background:linear-gradient(135deg,#eaf6ff 0%,#f3efff 48%,#e8fbf7 100%);font-family:'Plus Jakarta Sans',Arial,Helvetica,sans-serif;color:#192f50;">
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:540px;margin:0 auto;">
+    <tr>
+      <td style="background:linear-gradient(145deg,rgba(255,255,255,0.97),rgba(240,247,255,0.95));border:1px solid #c7d9f2;border-radius:26px;padding:30px 26px;box-shadow:0 18px 46px rgba(37,64,108,0.12);">
+        
+        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin-bottom:22px;">
+          <tr>
+            <td>
+              <span style="display:inline-block;width:36px;height:36px;line-height:36px;text-align:center;border-radius:11px;background:linear-gradient(135deg,#7165e9,#3bbdce);color:#ffffff;font-weight:900;font-size:18px;vertical-align:middle;">A</span>
+              <span style="font-size:18px;font-weight:900;color:#162541;vertical-align:middle;margin-left:8px;">ArulzXD <span style="color:#238f9e;">Pay</span></span>
+            </td>
+            <td align="right">
+              <span style="display:inline-block;padding:6px 12px;border-radius:999px;background:linear-gradient(100deg,#e9f1ff,#e6faf6);border:1px solid #bfd7f4;color:#2c568c;font-size:10px;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;">
+                ${escapeHtmlEmail(purposeLabel)}
+              </span>
+            </td>
+          </tr>
+        </table>
+
+        <div style="height:4px;border-radius:99px;background:linear-gradient(90deg,#4eb7ff,#a97eff,#4bdab9);margin-bottom:22px;"></div>
+
+        <h1 style="margin:0 0 10px;font-size:22px;line-height:1.3;font-weight:900;color:#152746;">
+          ${escapeHtmlEmail(headline)}
+        </h1>
+
+        <p style="margin:0 0 18px;font-size:14px;line-height:1.65;color:#405671;">
+          Halo <strong>${safeName}</strong>, ${escapeHtmlEmail(description)}
+        </p>
+
+        <div style="margin:22px 0;padding:20px 12px;border-radius:20px;background:linear-gradient(135deg,#eef6ff 0%,#f5f0ff 50%,#eafbf7 100%);border:1px solid #c9dcf5;text-align:center;">
+          <div style="font-size:11px;font-weight:800;letter-spacing:0.12em;text-transform:uppercase;color:#536b8c;margin-bottom:12px;">
+            KODE VERIFIKASI 6 DIGIT
+          </div>
+          <table role="presentation" cellspacing="0" cellpadding="0" style="margin:0 auto;">
+            <tr>${digitBoxes}</tr>
+          </table>
+          <div style="margin-top:12px;font-size:12px;font-weight:700;color:#087653;">
+            Berlaku selama 10 menit · Jangan bagikan kode ini kepada siapa pun
+          </div>
+        </div>
+
+        <div style="padding:13px 15px;border-radius:14px;background:#f4f8ff;border:1px solid #d7e5f8;font-size:12px;line-height:1.6;color:#5c708b;">
+          Jika Anda tidak merasa melakukan permintaan ini, abaikan email ini. Akun ArulzXD Pay Anda tetap aman dan tidak mengalami perubahan.
+        </div>
+
+        <p style="margin:22px 0 0;padding-top:16px;border-top:1px solid #e1ebf7;font-size:11px;color:#788aa2;text-align:center;">
+          © ${new Date().getFullYear()} ArulzXD Pay · Automated QRIS Payment Gateway
+        </p>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>`;
+}
+
+async function sendAuroraOtpEmail({ to, recipientName, otpCode, purpose }) {
+    if (!config.smtpHost || !config.smtpUser || !config.smtpPass) {
+        throw new Error('Layanan pengiriman email OTP (SMTP) belum dikonfigurasi di server.');
+    }
+
+    const metaMap = {
+        register: {
+            subject: `[${otpCode}] Kode Verifikasi Pendaftaran ArulzXD Pay`,
+            purposeLabel: 'PENDAFTARAN AKUN',
+            headline: 'Verifikasi Email Pendaftaran Anda',
+            description: 'masukkan kode OTP 6 digit di bawah ini untuk menyelesaikan pembuatan akun merchant ArulzXD Pay Anda.'
+        },
+        login: {
+            subject: `[${otpCode}] Kode OTP Masuk Akun ArulzXD Pay`,
+            purposeLabel: 'VERIFIKASI LOGIN',
+            headline: 'Konfirmasi Masuk ke Workspace',
+            description: 'kami mendeteksi percobaan masuk ke akun Anda. Masukkan kode OTP 6 digit di bawah ini untuk melanjutkan.'
+        },
+        reset: {
+            subject: `[${otpCode}] Kode OTP Reset Password ArulzXD Pay`,
+            purposeLabel: 'LUPA PASSWORD',
+            headline: 'Reset Password Akun Anda',
+            description: 'gunakan kode OTP 6 digit berikut untuk mengatur ulang password akun ArulzXD Pay Anda.'
+        }
+    };
+
+    const meta = metaMap[purpose] || metaMap.login;
+    const transporter = nodemailer.createTransport({
+        host: config.smtpHost,
+        port: config.smtpPort,
+        secure: config.smtpPort === 465,
+        auth: {
+            user: config.smtpUser,
+            pass: config.smtpPass
+        }
+    });
+
+    await transporter.sendMail({
+        from: config.smtpFrom,
+        to,
+        subject: meta.subject,
+        text: `Halo ${recipientName || 'Merchant'}, kode OTP 6 digit ArulzXD Pay Anda adalah: ${otpCode}. Berlaku selama 10 menit.`,
+        html: buildAuroraOtpEmailHtml({
+            recipientName,
+            otpCode,
+            purposeLabel: meta.purposeLabel,
+            headline: meta.headline,
+            description: meta.description
+        })
+    });
+}
+
+function issueOtpChallenge({ email, purpose, payload = {} }) {
+    const otpCode = String(crypto.randomInt(100000, 1000000));
+    const now = Date.now();
+    const challengeKey = `${purpose}:${email}`;
+
+    otpChallengeStore.set(challengeKey, {
+        otpCode,
+        payload,
+        attempts: 0,
+        expiresAt: now + OTP_EXPIRY_MS,
+        resendAvailableAt: now + OTP_RESEND_COOLDOWN_MS
+    });
+
+    return otpCode;
+}
+
+function consumeOtpChallenge({ email, purpose, otpCode }) {
+    const challengeKey = `${purpose}:${email}`;
+    const record = otpChallengeStore.get(challengeKey);
+    const now = Date.now();
+
+    if (!record) {
+        throw Object.assign(new Error('Sesi OTP tidak ditemukan atau sudah digunakan. Silakan kirim ulang kode OTP.'), { statusCode: 400 });
+    }
+    if (record.expiresAt <= now) {
+        otpChallengeStore.delete(challengeKey);
+        throw Object.assign(new Error('Kode OTP telah kedaluwarsa (lebih dari 10 menit). Silakan kirim ulang kode baru.'), { statusCode: 400 });
+    }
+    if (record.attempts >= OTP_MAX_ATTEMPTS) {
+        otpChallengeStore.delete(challengeKey);
+        otpSpamTracker.set(`email:${purpose}:${email}`, {
+            timestamps: [],
+            blockedUntil: now + SPAM_BLOCK_MS
+        });
+        throw Object.assign(
+            new Error('Terlalu banyak percobaan kode OTP salah (spam terdeteksi). Akun dikunci sementara 30 menit.'),
+            { statusCode: 429, isSpam: true }
+        );
+    }
+
+    const cleanCode = String(otpCode || '').replace(/\D/g, '');
+    if (cleanCode.length !== 6 || cleanCode !== record.otpCode) {
+        record.attempts += 1;
+        const sisa = Math.max(0, OTP_MAX_ATTEMPTS - record.attempts);
+        if (sisa === 0) {
+            otpChallengeStore.delete(challengeKey);
+            otpSpamTracker.set(`email:${purpose}:${email}`, {
+                timestamps: [],
+                blockedUntil: now + SPAM_BLOCK_MS
+            });
+            throw Object.assign(
+                new Error('Terlalu banyak percobaan kode OTP salah. Akses OTP diblokir 30 menit.'),
+                { statusCode: 429, isSpam: true }
+            );
+        }
+        throw Object.assign(new Error(`Kode OTP 6 digit salah. Sisa percobaan: ${sisa}x.`), { statusCode: 400 });
+    }
+
+    otpChallengeStore.delete(challengeKey);
+    return record.payload;
+}
+
 app.get('/api/auth/me', async (req, res) => {
     try {
         const token = req.cookies?.axp_session || (req.headers.authorization || '').replace('Bearer ', '');
@@ -563,51 +895,236 @@ app.get('/api/auth/config', (req, res) => {
     });
 });
 
-app.post('/api/auth/register', async (req, res) => {
+// 1A. REGISTER — KIRIM OTP 6 DIGIT KE EMAIL
+app.post('/api/auth/register/request-otp', async (req, res) => {
     try {
-        const { name, email, password } = req.body;
-        if (!name || !email || !password || password.length < 6) {
-            return res.status(400).json({ status: false, message: 'Nama, email, dan password minimal 6 karakter wajib diisi.' });
-        }
-        const exists = await User.findOne({ email: email.toLowerCase().trim() });
-        if (exists) {
-            return res.status(400).json({ status: false, message: 'Email sudah terdaftar. Silakan login.' });
+        const name = String(req.body.name || '').trim();
+        const email = String(req.body.email || '').toLowerCase().trim();
+        const password = String(req.body.password || '');
+
+        if (name.length < 2 || !email || !email.includes('@') || password.length < 6) {
+            return res.status(400).json({
+                status: false,
+                message: 'Nama merchant, email valid, dan password minimal 6 karakter wajib diisi.'
+            });
         }
 
+        const exists = await User.findOne({ email });
+        if (exists) {
+            return res.status(400).json({ status: false, message: 'Email sudah terdaftar. Silakan masuk akun.' });
+        }
+
+        checkAndRecordOtpSpam(email, getClientIp(req), 'register');
+
         const passwordHash = await bcrypt.hash(password, 10);
+        const otpCode = issueOtpChallenge({
+            email,
+            purpose: 'register',
+            payload: { name, email, passwordHash }
+        });
+
+        await sendAuroraOtpEmail({
+            to: email,
+            recipientName: name,
+            otpCode,
+            purpose: 'register'
+        });
+
+        return res.json({
+            status: true,
+            cooldownSeconds: 60,
+            message: `Kode OTP 6 digit telah dikirim ke ${email}.`
+        });
+    } catch (err) {
+        return res.status(err.statusCode || 500).json({
+            status: false,
+            retryAfter: err.retryAfter || 0,
+            isSpam: Boolean(err.isSpam),
+            message: err.message
+        });
+    }
+});
+
+// 1B. REGISTER — VERIFIKASI OTP & BUAT AKUN
+app.post('/api/auth/register/verify-otp', async (req, res) => {
+    try {
+        const email = String(req.body.email || '').toLowerCase().trim();
+        const otpCode = String(req.body.otpCode || '').trim();
+
+        const regData = consumeOtpChallenge({ email, purpose: 'register', otpCode });
+        const exists = await User.findOne({ email: regData.email });
+        if (exists) {
+            return res.status(400).json({ status: false, message: 'Email sudah terdaftar.' });
+        }
+
         const totalUsers = await User.countDocuments();
         const user = await User.create({
-            name: name.trim(),
-            email: email.toLowerCase().trim(),
-            passwordHash,
+            name: regData.name,
+            email: regData.email,
+            passwordHash: regData.passwordHash,
             role: totalUsers === 0 ? 'admin' : 'user'
         });
 
         setAuthCookie(res, user._id);
-        res.json({ status: true, message: 'Registrasi berhasil!' });
+        return res.json({ status: true, message: 'Verifikasi berhasil! Akun telah aktif.' });
     } catch (err) {
-        res.status(500).json({ status: false, message: err.message });
+        return res.status(err.statusCode || 400).json({
+            status: false,
+            isSpam: Boolean(err.isSpam),
+            message: err.message
+        });
     }
 });
 
-app.post('/api/auth/login', async (req, res) => {
+// 2A. LOGIN — CEK PASSWORD & KIRIM OTP 6 DIGIT KE EMAIL
+app.post('/api/auth/login/request-otp', async (req, res) => {
     try {
-        const { email, password } = req.body;
-        const user = await User.findOne({ email: String(email || '').toLowerCase().trim() });
+        const email = String(req.body.email || '').toLowerCase().trim();
+        const password = String(req.body.password || '');
+
+        const user = await User.findOne({ email });
         if (!user || !user.passwordHash) {
             return res.status(401).json({ status: false, message: 'Email atau password salah.' });
         }
 
-        const valid = await bcrypt.compare(String(password || ''), user.passwordHash);
+        const valid = await bcrypt.compare(password, user.passwordHash);
         if (!valid) {
             return res.status(401).json({ status: false, message: 'Email atau password salah.' });
         }
 
-        setAuthCookie(res, user._id);
-        res.json({ status: true, message: 'Login berhasil!' });
+        checkAndRecordOtpSpam(email, getClientIp(req), 'login');
+
+        const otpCode = issueOtpChallenge({
+            email,
+            purpose: 'login',
+            payload: { userId: String(user._id) }
+        });
+
+        await sendAuroraOtpEmail({
+            to: email,
+            recipientName: user.name,
+            otpCode,
+            purpose: 'login'
+        });
+
+        return res.json({
+            status: true,
+            cooldownSeconds: 60,
+            message: `Kode OTP 6 digit telah dikirim ke ${email}.`
+        });
     } catch (err) {
-        res.status(500).json({ status: false, message: err.message });
+        return res.status(err.statusCode || 500).json({
+            status: false,
+            retryAfter: err.retryAfter || 0,
+            isSpam: Boolean(err.isSpam),
+            message: err.message
+        });
     }
+});
+
+// 2B. LOGIN — VERIFIKASI OTP & BUAT SESI
+app.post('/api/auth/login/verify-otp', async (req, res) => {
+    try {
+        const email = String(req.body.email || '').toLowerCase().trim();
+        const otpCode = String(req.body.otpCode || '').trim();
+
+        const loginData = consumeOtpChallenge({ email, purpose: 'login', otpCode });
+        const user = await User.findById(loginData.userId);
+        if (!user) {
+            return res.status(404).json({ status: false, message: 'Akun tidak ditemukan.' });
+        }
+
+        setAuthCookie(res, user._id);
+        return res.json({ status: true, message: 'Verifikasi OTP berhasil! Mengalihkan...' });
+    } catch (err) {
+        return res.status(err.statusCode || 400).json({
+            status: false,
+            isSpam: Boolean(err.isSpam),
+            message: err.message
+        });
+    }
+});
+
+// 3A. LUPA PASSWORD — KIRIM OTP 6 DIGIT KE EMAIL
+app.post('/api/auth/forgot-password/request-otp', async (req, res) => {
+    try {
+        const email = String(req.body.email || '').toLowerCase().trim();
+        if (!email || !email.includes('@')) {
+            return res.status(400).json({ status: false, message: 'Masukkan alamat email yang valid.' });
+        }
+
+        const user = await User.findOne({ email });
+        if (!user) {
+            return res.status(404).json({ status: false, message: 'Email tidak terdaftar pada sistem ArulzXD Pay.' });
+        }
+
+        checkAndRecordOtpSpam(email, getClientIp(req), 'reset');
+
+        const otpCode = issueOtpChallenge({
+            email,
+            purpose: 'reset',
+            payload: { userId: String(user._id) }
+        });
+
+        await sendAuroraOtpEmail({
+            to: email,
+            recipientName: user.name,
+            otpCode,
+            purpose: 'reset'
+        });
+
+        return res.json({
+            status: true,
+            cooldownSeconds: 60,
+            message: `Kode OTP reset password 6 digit dikirim ke ${email}.`
+        });
+    } catch (err) {
+        return res.status(err.statusCode || 500).json({
+            status: false,
+            retryAfter: err.retryAfter || 0,
+            isSpam: Boolean(err.isSpam),
+            message: err.message
+        });
+    }
+});
+
+// 3B. LUPA PASSWORD — VERIFIKASI OTP & SIMPAN PASSWORD BARU
+app.post('/api/auth/forgot-password/verify-otp', async (req, res) => {
+    try {
+        const email = String(req.body.email || '').toLowerCase().trim();
+        const otpCode = String(req.body.otpCode || '').trim();
+        const newPassword = String(req.body.newPassword || '');
+
+        if (newPassword.length < 6) {
+            return res.status(400).json({ status: false, message: 'Password baru minimal 6 karakter.' });
+        }
+
+        const resetData = consumeOtpChallenge({ email, purpose: 'reset', otpCode });
+        const user = await User.findById(resetData.userId);
+        if (!user) {
+            return res.status(404).json({ status: false, message: 'Akun tidak ditemukan.' });
+        }
+
+        user.passwordHash = await bcrypt.hash(newPassword, 10);
+        await user.save();
+
+        setAuthCookie(res, user._id);
+        return res.json({ status: true, message: 'Password berhasil diperbarui dan Anda telah masuk!' });
+    } catch (err) {
+        return res.status(err.statusCode || 400).json({
+            status: false,
+            isSpam: Boolean(err.isSpam),
+            message: err.message
+        });
+    }
+});
+
+app.post('/api/auth/register', (_req, res) => {
+    return res.status(400).json({ status: false, message: 'Verifikasi OTP email wajib dilakukan saat pendaftaran.' });
+});
+
+app.post('/api/auth/login', (_req, res) => {
+    return res.status(400).json({ status: false, message: 'Verifikasi OTP email wajib dilakukan saat masuk akun.' });
 });
 
 app.get('/auth/google', (req, res) => {
@@ -726,7 +1243,7 @@ app.post('/api/auth/logout', (req, res) => {
 });
 
 /* =========================================================================
-   2. PLAN CATALOG & PEMBELIAN OTOMATIS QRIS / MANUAL (WA / TELEGRAM)
+   2. PLAN CATALOG & PEMBELIAN OTOMATIS MELALUI QRIS
    ========================================================================= */
 app.get('/api/plans', (req, res) => {
     res.json({
@@ -1309,8 +1826,15 @@ app.post('/api/v1/qris/create', requireApiKey, async (req, res) => {
         const referenceId = String(req.body.reference_id || '').trim().slice(0, 100);
         const useUniqueCode = req.body.unique_code !== false && req.body.unique_code !== 'false';
         const requestedExpiry = req.body.expiry_minutes == null ? 15 : Number(req.body.expiry_minutes);
-        if (!Number.isFinite(requestedExpiry) || requestedExpiry !== 15) return sendApiError(res, 400, 'INVALID_EXPIRY', 'Masa berlaku invoice ditetapkan 15 menit.');
-        const expiryMinutes = 15;
+        if (!Number.isInteger(requestedExpiry) || requestedExpiry < 1 || requestedExpiry > 1440) {
+            return sendApiError(
+                res,
+                400,
+                'INVALID_EXPIRY',
+                'Masa berlaku invoice harus berupa bilangan bulat antara 1 hingga 1440 menit.'
+            );
+        }
+        const expiryMinutes = requestedExpiry;
 
         if (!Number.isSafeInteger(amount) || amount < 100 || amount > 100000000) {
             return sendApiError(res, 400, 'INVALID_AMOUNT', 'Nominal transaksi harus berupa bilangan bulat antara Rp100 dan Rp100.000.000.');
@@ -1354,8 +1878,6 @@ app.post('/api/v1/qris/create', requireApiKey, async (req, res) => {
             expiredAt
         });
 
-        // Charge hanya setelah invoice berhasil dibuat: request invalid/gagal tidak
-        // menghabiskan kuota dan tidak membuat baris log request.
         const createCharged = await chargeSingleApiQuotaAndLog(user, req, 200, req.apiStartTime || Date.now());
         if (!createCharged) {
             await Transaction.deleteOne({ _id: trx._id }).catch(() => {});
@@ -1455,13 +1977,16 @@ async function handleInvoiceStatus(req, res) {
     }
 }
 
-app.post('/api/v1/qris/invoice/:invoiceId/cancel', requireApiKey, async (req,res) => {
+app.post('/api/v1/qris/invoice/:invoiceId/cancel', requireApiKey, async (req, res) => {
     try {
-        const trx=await Transaction.findOne({invoiceId:req.params.invoiceId,userId:req.merchantUser._id,status:'pending'});
-        if(!trx) return sendApiError(res,404,'INVOICE_NOT_FOUND','Invoice pending tidak ditemukan atau sudah diproses.');
-        trx.status='cancelled'; await trx.save();
-        return res.json({status:true,invoice_id:trx.invoiceId,status:'cancelled',message:'Invoice berhasil dibatalkan.'});
-    } catch(err){return sendApiError(res,500,'CANCEL_INVOICE_FAILED','Gagal membatalkan invoice.');}
+        const trx = await Transaction.findOne({ invoiceId: req.params.invoiceId, userId: req.merchantUser._id, status: 'pending' });
+        if (!trx) return sendApiError(res, 404, 'INVOICE_NOT_FOUND', 'Invoice pending tidak ditemukan atau sudah diproses.');
+        trx.status = 'cancelled';
+        await trx.save();
+        return res.json({ status: true, invoice_id: trx.invoiceId, invoice_status: 'cancelled', message: 'Invoice berhasil dibatalkan.' });
+    } catch {
+        return sendApiError(res, 500, 'CANCEL_INVOICE_FAILED', 'Gagal membatalkan invoice.');
+    }
 });
 
 app.get('/api/v1/qris/invoice/:invoiceId', requireApiKey, handleInvoiceStatus);
@@ -1571,6 +2096,84 @@ app.get('/privacy', (req,res)=>res.sendFile(path.join(publicDir,'privacy.html'))
 app.get('/terms', (req,res)=>res.sendFile(path.join(publicDir,'terms.html')));
 
 if (config.isProd && (!config.jwtSecret || config.jwtSecret.length < 32 || !config.adminSecretKey || config.adminSecretKey.length < 24)) throw new Error('JWT_SECRET (min 32 karakter) dan ADMIN_SECRET_KEY (min 24 karakter) wajib disetel di production.');
+
+/* =========================================================================
+   5. SERVER STATUS MONITOR (NODE.JS OS MODULE)
+   ========================================================================= */
+function formatUptimeSeconds(totalSeconds) {
+    const sec = Math.floor(Number(totalSeconds) || 0);
+    const days = Math.floor(sec / 86400);
+    const hours = Math.floor((sec % 86400) / 3600);
+    const minutes = Math.floor((sec % 3600) / 60);
+    const seconds = sec % 60;
+
+    const parts = [];
+    if (days > 0) parts.push(`${days}h`);
+    if (hours > 0 || days > 0) parts.push(`${hours}j`);
+    parts.push(`${minutes}m`);
+    parts.push(`${seconds}d`);
+    return parts.join(' ');
+}
+
+app.get('/api/server/status', (_req, res) => {
+    try {
+        const cpus = os.cpus() || [];
+        const totalMem = os.totalmem();
+        const freeMem = os.freemem();
+        const usedMem = Math.max(0, totalMem - freeMem);
+        const memPercent = totalMem > 0 ? Number(((usedMem / totalMem) * 100).toFixed(1)) : 0;
+
+        const loadAvg = os.loadavg();
+        const cores = cpus.length || 1;
+        const cpuLoadPercent = Math.min(100, Math.max(0, Number(((loadAvg[0] / cores) * 100).toFixed(1))));
+
+        const netInterfaces = os.networkInterfaces() || {};
+        const activeInterfaces = Object.entries(netInterfaces)
+            .flatMap(([name, items]) => (items || []).filter((i) => !i.internal).map((i) => ({
+                name,
+                family: i.family,
+                address: i.address
+            })));
+
+        res.set('Cache-Control', 'no-store');
+        return res.json({
+            status: true,
+            server: {
+                online: true,
+                hostname: os.hostname(),
+                platform: os.platform(),
+                osType: os.type(),
+                release: os.release(),
+                arch: os.arch(),
+                nodeVersion: process.version,
+                pid: process.pid,
+                uptimeSeconds: Math.floor(os.uptime()),
+                uptimeFormatted: formatUptimeSeconds(os.uptime()),
+                processUptimeFormatted: formatUptimeSeconds(process.uptime()),
+                cpu: {
+                    model: cpus[0]?.model?.trim() || 'Unknown CPU',
+                    cores,
+                    speedMhz: cpus[0]?.speed || 0,
+                    loadAvg: loadAvg.map((v) => Number(v.toFixed(2))),
+                    usagePercent: cpuLoadPercent
+                },
+                memory: {
+                    totalBytes: totalMem,
+                    usedBytes: usedMem,
+                    freeBytes: freeMem,
+                    usagePercent: memPercent
+                },
+                networkCount: activeInterfaces.length,
+                timestamp: new Date().toISOString()
+            }
+        });
+    } catch (err) {
+        return res.status(500).json({
+            status: false,
+            message: 'Gagal membaca status server.'
+        });
+    }
+});
 
 if (!process.env.VERCEL) {
     // Jalankan auto-checker setiap 15 detik otomatis di server VPS/Node
