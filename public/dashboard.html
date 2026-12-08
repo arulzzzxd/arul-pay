@@ -3647,22 +3647,25 @@
         <span class="merchant-live-pill"><i></i> Secure workspace</span>
       </div>
 
-      <!-- TOTAL OMZET LUNAS -->
+      <!-- TOTAL OMZET LUNAS (AKUMULASI INVOICE PAID ARULZXD PAY) -->
       <div class="neo-rect bg-neoCyan p-4">
-        <p class="text-[10px] font-black uppercase">TOTAL OMZET LUNAS</p>
+        <div class="flex items-center justify-between gap-2">
+          <p class="text-[10px] font-black uppercase">TOTAL OMZET LUNAS (GATEWAY)</p>
+          <span class="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-white/80 border border-slate-300/70">INVOICE PAID</span>
+        </div>
         <p class="font-cyber font-extrabold text-2xl mt-1" id="statTotalVolume">Rp 0</p>
         <p class="text-xs font-bold mt-1" id="statPaidCount">0 transaksi berhasil</p>
       </div>
 
-      <!-- VIRTUAL MERCHANT CARD -->
+      <!-- VIRTUAL MERCHANT CARD (SALDO RESMI GOPAY MERCHANT / GOBIZ) -->
       <div class="merchant-wallet-card" id="virtualMerchantCard">
         <div class="wallet-head">
-          <span>VIRTUAL MERCHANT CARD</span>
+          <span>VIRTUAL MERCHANT CARD • GOBIZ</span>
           <span class="wallet-chip">●●●</span>
         </div>
 
         <div class="wallet-brand">ArulzXD <b>Pay</b></div>
-        <div class="wallet-label">TOTAL OMZET / SALDO QRIS</div>
+        <div class="wallet-label">SALDO GOPAY MERCHANT (TERSEDIA)</div>
 
         <div class="wallet-balance-row">
           <strong id="virtualBalance">••••••••</strong>
@@ -3684,6 +3687,12 @@
           </button>
         </div>
 
+        <div class="mt-2 flex flex-wrap items-center gap-3 text-[11px] font-semibold text-white/85 relative z-[1]" id="virtualBalanceSubRow">
+          <span>Proses Settlement: <b id="virtualPendingBalance">••••••••</b></span>
+          <span>•</span>
+          <span id="virtualBalanceSource">GoBiz Official API</span>
+        </div>
+
         <div class="wallet-meta">
           <div>
             <small>NAMA MERCHANT</small>
@@ -3703,7 +3712,7 @@
 
       <!-- TOMBOL SYNC SALDO & PUTUSKAN AKUN DI BAWAH CARD (BUKAN DI DALAM CARD) -->
       <div class="merchant-card-actions" id="merchantCardActions">
-        <button class="merchant-card-action-btn is-sync" onclick="loadDashboard(true)" type="button">
+        <button class="merchant-card-action-btn is-sync" id="btnSyncMerchantBalance" onclick="syncMerchantBalanceNow()" type="button">
           <span>↻</span> Sync Saldo
         </button>
         <button class="merchant-card-action-btn is-disconnect" onclick="disconnectMerchant()" type="button">
@@ -4713,7 +4722,15 @@
         if (!json.status) return;
 
         currentDashboardData = json;
-        const { user, summary, recentTransactions, dailyLogs, recentLogs, planOrders } = json;
+        const { user, summary, merchantBalance, recentTransactions, dailyLogs, recentLogs, planOrders } = json;
+
+        latestMerchantBalance = merchantBalance || user?.gopayMerchant?.balance || {
+          availableBalance: 0,
+          pendingBalance: 0,
+          totalBalance: 0,
+          source: user?.gopayMerchant?.isConnected ? 'gobiz_wallet_api' : 'disconnected'
+        };
+        renderVirtualMerchantBalance();
 
         const volEl = document.getElementById('statTotalVolume');
         if (volEl) volEl.innerText = formatRp(summary.totalVolume);
@@ -5481,26 +5498,99 @@
   </script>
 
   <script>
-    (() => {
-      const eyeBtn = document.getElementById('toggleBalance');
+    let isVirtualBalanceVisible = false;
+    let latestMerchantBalance = {
+      availableBalance: 0,
+      pendingBalance: 0,
+      totalBalance: 0,
+      source: 'disconnected'
+    };
+
+    function renderVirtualMerchantBalance() {
       const balanceEl = document.getElementById('virtualBalance');
+      const pendingEl = document.getElementById('virtualPendingBalance');
+      const sourceEl = document.getElementById('virtualBalanceSource');
       const iconOpen = document.getElementById('iconEyeOpen');
       const iconClosed = document.getElementById('iconEyeClosed');
-      let visible = false;
+      const eyeBtn = document.getElementById('toggleBalance');
 
-      if (eyeBtn && balanceEl) {
+      if (!balanceEl) return;
+
+      if (isVirtualBalanceVisible) {
+        balanceEl.textContent = formatRp(latestMerchantBalance.availableBalance || 0);
+        if (pendingEl) pendingEl.textContent = formatRp(latestMerchantBalance.pendingBalance || 0);
+      } else {
+        balanceEl.textContent = '••••••••';
+        if (pendingEl) pendingEl.textContent = '••••••••';
+      }
+
+      if (sourceEl) {
+        const labelMap = {
+          gobiz_wallet_api: 'GoBiz Wallet API',
+          gobiz_journal_balance: 'GoBiz Journal Balance',
+          gobiz_journals: 'GoBiz Settlement Journals',
+          gobiz_unavailable: 'GoBiz Sync Pending',
+          disconnected: 'Belum Terhubung'
+        };
+        sourceEl.textContent = labelMap[latestMerchantBalance.source] || 'GoBiz Official API';
+      }
+
+      if (iconOpen && iconClosed) {
+        iconOpen.classList.toggle('hidden', !isVirtualBalanceVisible);
+        iconClosed.classList.toggle('hidden', isVirtualBalanceVisible);
+      }
+
+      if (eyeBtn) {
+        eyeBtn.setAttribute('aria-label', isVirtualBalanceVisible ? 'Sembunyikan saldo' : 'Tampilkan saldo');
+      }
+    }
+
+    async function syncMerchantBalanceNow() {
+      const btn = document.getElementById('btnSyncMerchantBalance');
+      if (btn) {
+        btn.disabled = true;
+        btn.innerHTML = '<span>⏳</span> Menyinkronkan...';
+      }
+
+      try {
+        const res = await fetch('/api/merchant/sync-balance', { method: 'POST' });
+        const data = await res.json();
+
+        if (data.status && data.merchantBalance) {
+          latestMerchantBalance = data.merchantBalance;
+          renderVirtualMerchantBalance();
+          Swal.fire({
+            toast: true,
+            position: 'top-end',
+            icon: 'success',
+            title: 'Saldo GoPay Merchant diperbarui!',
+            showConfirmButton: false,
+            timer: 1600
+          });
+        } else {
+          Swal.fire({
+            toast: true,
+            position: 'top-end',
+            icon: 'error',
+            title: data.message || 'Gagal sinkronisasi saldo',
+            showConfirmButton: false,
+            timer: 2000
+          });
+        }
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.innerHTML = '<span>↻</span> Sync Saldo';
+        }
+      }
+    }
+
+    (() => {
+      const eyeBtn = document.getElementById('toggleBalance');
+      if (eyeBtn) {
         eyeBtn.addEventListener('click', () => {
-          visible = !visible;
-          balanceEl.textContent = visible
-            ? (document.getElementById('statTotalVolume')?.textContent || 'Rp 0')
-            : '••••••••';
-
-          if (iconOpen && iconClosed) {
-            iconOpen.classList.toggle('hidden', !visible);
-            iconClosed.classList.toggle('hidden', visible);
-          }
-
-          eyeBtn.setAttribute('aria-label', visible ? 'Sembunyikan saldo' : 'Tampilkan saldo');
+          isVirtualBalanceVisible = !isVirtualBalanceVisible;
+          renderVirtualMerchantBalance();
         });
       }
     })();
