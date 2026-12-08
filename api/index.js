@@ -24,6 +24,7 @@ import {
     gobizVerifyOtp,
     gobizLoginWithPassword,
     gobizConnectWithToken,
+    fetchGobizMerchantBalance,
     checkGopayIncomingPayment
 } from '../lib/gopay.js';
 
@@ -1381,12 +1382,14 @@ app.get('/api/dashboard/me', requireUser, async (req, res) => {
         }
     }
 
-    const recentTransactions = await Transaction.find({ userId: u._id }).sort({ createdAt: -1 }).limit(15);
-    const planOrders = await PlanOrder.find({ userId: u._id }).sort({ createdAt: -1 }).limit(10);
-
-    const totalPaidAgg = await Transaction.aggregate([
-        { $match: { userId: u._id, status: 'paid' } },
-        { $group: { _id: null, totalVolume: { $sum: '$totalAmount' }, count: { $sum: 1 } } }
+    const [recentTransactions, planOrders, totalPaidAgg, merchantBalance] = await Promise.all([
+        Transaction.find({ userId: u._id }).sort({ createdAt: -1 }).limit(15),
+        PlanOrder.find({ userId: u._id }).sort({ createdAt: -1 }).limit(10),
+        Transaction.aggregate([
+            { $match: { userId: u._id, status: 'paid' } },
+            { $group: { _id: null, totalVolume: { $sum: '$totalAmount' }, count: { $sum: 1 } } }
+        ]),
+        fetchGobizMerchantBalance(u)
     ]);
 
     const sevenDaysAgo = new Date(Date.now() - 6 * 24 * 60 * 60 * 1000);
@@ -1433,7 +1436,8 @@ app.get('/api/dashboard/me', requireUser, async (req, res) => {
                 phoneNumber: u.gopayMerchant.phoneNumber,
                 merchantId: u.gopayMerchant.merchantId,
                 merchantName: u.gopayMerchant.merchantName,
-                hasStaticQris: Boolean(u.gopayMerchant.staticQris)
+                hasStaticQris: Boolean(u.gopayMerchant.staticQris),
+                balance: merchantBalance
             }
         },
         plans: PLANS,
@@ -1446,10 +1450,33 @@ app.get('/api/dashboard/me', requireUser, async (req, res) => {
             totalVolume: totalPaidAgg[0]?.totalVolume || 0,
             totalPaidCount: totalPaidAgg[0]?.count || 0
         },
+        merchantBalance,
         recentTransactions,
         dailyLogs,
         recentLogs
     });
+});
+
+app.post('/api/merchant/sync-balance', requireUser, async (req, res) => {
+    try {
+        if (!req.user.gopayMerchant?.isConnected) {
+            return res.status(400).json({
+                status: false,
+                message: 'Akun GoPay Merchant belum terhubung.'
+            });
+        }
+        const merchantBalance = await fetchGobizMerchantBalance(req.user);
+        return res.json({
+            status: true,
+            merchantBalance,
+            message: 'Saldo GoPay Merchant berhasil disinkronkan dari GoBiz.'
+        });
+    } catch (err) {
+        return res.status(500).json({
+            status: false,
+            message: err.message || 'Gagal menyinkronkan saldo GoPay Merchant.'
+        });
+    }
 });
 
 app.post('/api/dashboard/transactions/:invoiceId/check', requireUser, async (req, res) => {
